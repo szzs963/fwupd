@@ -38,7 +38,7 @@ használja; mysc-es projektben (`fwupdMYSC`) a mysc fejléceit.
 
 ## Beillesztés egy mysc-es projektbe (pl. rtum_io)
 
-1. Másolat: `bash /media/wrkvol/Projects/fwupd/tools/fwupd_copy.sh --port mysc
+1. Másolat: `bash /media/wrkvol/Projects/fwupd/tools/fwupd_copy.sh --rev vX.Y.Z --port mysc
    --modem sw_wan <projekt>/fwupd`. Az `info.txt` rögzíti a verziót és a
    fájlok sha256-ját; a következő másoláskor a szkript jelzi a kézi eltérést.
 2. A projektben marad (D-010):
