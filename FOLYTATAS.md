@@ -14,12 +14,12 @@
 
 ## Kire vár mi
 
-- **wan_host:** az első verzió (wanhost.c/.h, `wanhostCLIENT_ID()`,
-  `pcWanHostGetIp()`, `MQTT` konzolparancs).
-- **rtum_io:** átállás: `fwupd_copy.sh --transport mqtt --port mysc` a
+- **wan_host:** az első verzió kész (a6dd66a, 0.1.0-dev); a port elkészültét
+  jeleztem neki (1b1c436).
+- **rtum_io** (a lépéseket megkapta, `szzs-sw-rtum-io-0b`): átállás: `fwupd_copy.sh --transport mqtt --port mysc` a
   develop-ról (vagy a 0.2.0 tagről), `fwupd_config.h`-ba a két azonosító, a
   `fwupd_mqtt_port.h` megvalósítása a `wanhost`-ra, a rtum_io D-010 átvezetése.
-- **fw-szerver:** a `hw=` naplózása (a protokoll.md rögzíti).
+- **fw-szerver:** a `hw=` naplózása (szóltam: a protokoll.md rögzíti).
 - **Padpróba (holnap, 2026-12-04, a hardver mellett):** a rtum_io-ban a
   fwupd 0.2.0-dev + wanhost; letöltés végig, a status topic az IP-vel, `hw=`,
   az `FW` kimenetben `dev=`/`hw=`; a wanhost `MQTT`-jében `rxbad` =
