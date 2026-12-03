@@ -62,9 +62,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
-- `bash test/run.sh` hibátlan, új esettel: késve megjelenő azonosítók. Padpróba
-  és fogyasztó projektben fordítás még nincs (a rtum_io átállása a `wanhost`-ra
-  vár).
+- `bash test/run.sh` hibátlan, új esettel: késve megjelenő azonosítók.
+- A rtum_io-ban (be551b7, wanhost 0.1.0-dev 20f213a, illesztés:
+  *src/fwupd_mqtt_wanhost.c*) hibátlanul fordul (2026-12-03). Padpróba még
+  nincs.
 
 ## [0.1.0] - 2026-12-03 16:07
 

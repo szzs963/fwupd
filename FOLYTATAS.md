@@ -16,7 +16,9 @@
 
 - **wan_host:** az első verzió kész (a6dd66a, 0.1.0-dev); a port elkészültét
   jeleztem neki (1b1c436).
-- **rtum_io** (a lépéseket megkapta, `szzs-sw-rtum-io-0b`): átállás: `fwupd_copy.sh --transport mqtt --port mysc` a
+- **rtum_io** (`szzs-sw-rtum-io-0b`): átállt, hibátlanul fordul, még
+  commitolatlan (illesztés: `src/fwupd_mqtt_wanhost.c`; rtum_io D-012). Eredeti
+  lépések: `fwupd_copy.sh --transport mqtt --port mysc` a
   develop-ról (vagy a 0.2.0 tagről), `fwupd_config.h`-ba a két azonosító, a
   `fwupd_mqtt_port.h` megvalósítása a `wanhost`-ra, a rtum_io D-010 átvezetése.
 - **fw-szerver:** a `hw=` naplózása (szóltam: a protokoll.md rögzíti).
