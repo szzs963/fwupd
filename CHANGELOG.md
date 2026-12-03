@@ -9,6 +9,24 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+### Dependencies
+
+### Verification
+
+## [0.1.0] - 2026-12-03 16:07
+
+### Added
+
 - A csomag a rtum_io develop 01469df `fwmqtt` és `wanmqtt` moduljából, rétegekre
   bontva: mag (`src/core`), portolási réteg (`fwupd_port.h`), MQTT-szállítás
   (`src/mqtt`), MQTT-felület (`mqtt_if.h`), sw_wan-megvalósítás
@@ -23,12 +41,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   eltérés jelzésével.
 - Gazdagépes próba (`test/`).
 
-### Changed
-
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - A `req` puffere a leghosszabb kliensazonosítóra és a teljes ablakra kicsi volt
@@ -37,10 +49,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   `fwupdCLIENT_ID_MAX`-ból számolt; a csonka `req` és `status` nem megy ki, a
   `trunc=` számláló (FW) mutatja. A gazdagépes próba a valódi hosszú
   kliensazonosítóval és 64 B-os ablakkal fut.
-
-### Security
-
-### Dependencies
 
 ### Verification
 
