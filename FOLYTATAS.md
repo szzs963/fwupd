@@ -1,11 +1,35 @@
-# Folytatás (2026-12-03)
+# Folytatás (2026-12-03 este)
 
-Hol tartunk: a 0.1.0 kiadva (tag `v0.1.0`, `main`), padon igazolva a rtum_io-ban.
-A develop `0.1.1-dev`.
+## Hol tartunk
 
-Következő lépés: a rtum_io a `v0.1.0`-ra áll (`fwupd_copy.sh --rev v0.1.0`,
-a rtum_io munkamenete). Utána TODO.md: az rxbad bontása, Quectel
-(BC660K a trzj-ben, BG az RTU6 ccmod-on), nem mysc-es port.
+- A 0.1.0 kiadva és pusholva (tag `v0.1.0` = 261e311, `main`); padon igazolva
+  a rtum_io-ban (rtum_io `docs/notes/2026-12-03-fwupd-p2-padproba.md`).
+- A develop `0.1.1-dev`; benne: `tools/fwupd_copy.sh --rev <tag>`.
+- A rtum_io munkamenetének (`szzs-sw-rtum-io-c7`) szóltam, hogy a
+  `v0.1.0`-ra álljon (`fwupd_copy.sh --rev v0.1.0 --port mysc --modem sw_wan`);
+  hogy megtette-e, azt a rtum_io repója mutatja (`fwupd/info.txt`).
+- A szerver (`szzs_sw_fw_server`) a p=2-t beszéli; a protokoll leírása itt van:
+  `docs/protokoll.md`.
 
-A felhasználóra vár: a push (develop, main, tag); a BC660K `+QMTRECV` vételi
-korlátjának mérése (eszköz kell).
+## Következő lépések (TODO.md)
+
+1. wanmqtt: az `rxbad` bontása (`rxbadto`, `rxbadtrail`); kicsi, a
+   wanmqtt.c-ben a két `ulRxBad++` helyén. Padpróba a rtum_io-ban, utána 0.1.1.
+2. Quectel MQTT-megvalósítás (`src/modem/quectel/`): BC660K (trzj,
+   `/media/wrkvol/Projects/satrax/sw/trzj/src/drivers/bc660k/`), BG (RTU6 ccmod).
+   Előtte a BC660K `+QMTRECV` vételi korlátjának mérése.
+3. Nem mysc-es portolási réteg (trzj), a `fwupd_port.h` szerint.
+
+## Hasznos
+
+- Gazdagépes próba: `bash test/run.sh`.
+- ARM-fordítás próbája a rtum_io flagjeivel: a `build_satA/CMakeFiles/
+  rtum_io_app.elf.dir/flags.make` `C_FLAGS`-a, include: a config-minták +
+  `src/{core,mqtt,port/mysc,modem/sw_wan}` + a rtum_io include-jai.
+- Kiadás: `/media/wrkvol/Projects/claude/sw/kiadas_sw.md`; a verziót a
+  felhasználó hagyja jóvá, a pusht ő végzi.
+
+## A felhasználóra vár
+
+- Ennek a commitnak a pusholása (`git push origin develop`).
+- A BC660K `+QMTRECV` vételi korlátjának mérése (eszköz kell).
