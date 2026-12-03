@@ -9,4 +9,4 @@ kiemelése, a v2 megvalósítása, 0.1.0 (TODO.md). A rtum_io a beállító fejl
 mintáját kéri.
 
 A felhasználóra vár: a BC660K `+QMTRECV` vételi korlátjának mérése (eszköz kell).
-Nincs remote, push nincs.
+Remote: origin (GitHub). A develop pusholása a felhasználóé.
