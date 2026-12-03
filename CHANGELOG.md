@@ -48,5 +48,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   a segédek és a szállítás C++17-ként is hiba nélkül fordul.
 - ARM-ra a rtum_io `build_satA` beállításaival (arm-gnu-toolchain 14.3, mysc
   1.22.1.dev.1) minden forrás figyelmeztetés nélkül fordul (a mysc `thread.h`
-  szokásos fall-through jelzésén kívül). Linkelés és padpróba még nincs: a
-  rtum_io átállításával jön.
+  szokásos fall-through jelzésén kívül).
+- Padon (839ca47, RTUM_IO, rtum_io d11905a, sw_wan, fw_server p=2): chunk=1024
+  kb. 40 s; chunk=32 hat ablakkal, WAN-megszakítás után folytatás törlés
+  nélkül; idegen kulccsal aláírt kép: `why=sig`; csonka `req` nem volt. Jegyzet:
+  rtum_io `docs/notes/2026-12-03-fwupd-p2-padproba.md`.
