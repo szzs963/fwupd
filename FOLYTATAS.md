@@ -20,6 +20,14 @@
    Előtte a BC660K `+QMTRECV` vételi korlátjának mérése.
 3. Nem mysc-es portolási réteg (trzj), a `fwupd_port.h` szerint.
 
+## Új kérés (2026-12-03, a fw-szerver munkamenetétől)
+
+Azonosítók az alkalmazástól: kliensazonosító (`client_id`), eszközazonosító
+(`device_id`, a topicban) és hardverazonosító (`hw_id`, új `hw=` mező a
+`status`-ban); a fwupd csak a keretet adja (átadás az
+alkalmazástól). Részletek: `TODO.md`. Sorrend (a felhasználó döntése): az 1. pont
+(rxbad) után, a Quectel előtt.
+
 ## Hasznos
 
 - Gazdagépes próba: `bash test/run.sh`.
