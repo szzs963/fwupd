@@ -86,11 +86,11 @@ static int iSubRemoves;
 void vFwupdMqttPortSubscribe(fwupd_mqtt_sub_t *px_sub) {
   int i;
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { return; } }
-  for (i = 0; i < 4; i++) { if (pxaSubs[i] == NULL) { pxaSubs[i] = px_sub; px_sub->eConfirmed = E_BOOL_TRUE; iSubAdds++; return; } }
+  for (i = 0; i < 4; i++) { if (pxaSubs[i] == NULL) { pxaSubs[i] = px_sub; iSubAdds++; return; } }
 }
 void vFwupdMqttPortUnsubscribe(fwupd_mqtt_sub_t *px_sub) {
   int i;
-  for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { pxaSubs[i] = NULL; px_sub->eConfirmed = E_BOOL_FALSE; iSubRemoves++; } }
+  for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { pxaSubs[i] = NULL; iSubRemoves++; } }
 }
 E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len, uint8_t uc_qos, E_BOOL_T e_retain, fwupd_mqtt_pub_done_t v_done) {
   (void)uc_qos; (void)e_retain;
@@ -104,6 +104,11 @@ E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, ui
   vPendingDone = v_done;
   iPendingDone = 1;
   return E_BOOL_TRUE;
+}
+E_BOOL_T eFwupdMqttPortIsSubscribed(const fwupd_mqtt_sub_t *px_sub) {
+  int i;
+  for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { return E_BOOL_TRUE; } }
+  return E_BOOL_FALSE;
 }
 E_BOOL_T eFwupdMqttPortIsConnected(void) { return E_BOOL_TRUE; }
 E_BOOL_T eFwupdMqttPortIsIdle(void) { return E_BOOL_TRUE; }

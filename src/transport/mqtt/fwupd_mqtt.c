@@ -20,7 +20,7 @@ static uint32_t ulInfoLen;
 static E_BOOL_T eInfoNew;
 
 /* letoltes */
-static E_BOOL_T eDataSubAdded;   /* a feliratkozas kerve (ujrahivasa torolne az eConfirmed-et) */
+static E_BOOL_T eDataSubAdded;   /* a feliratkozas kerve (ujrahivasa felesleges) */
 static E_BOOL_T eDlRunning;      /* a feliratkozas megerositve, a req-ek mennek */
 static uint32_t ulSubTime;
 static uint32_t ulLastProgress;  /* az utolso beirt darab */
@@ -407,7 +407,7 @@ void vFwupdMqttTask(void) {
       } else { ; }
     }
     else if (eDlRunning not_eq E_BOOL_TRUE) {
-      if (xSubData.eConfirmed eq_eq E_BOOL_TRUE) {
+      if (eFwupdMqttPortIsSubscribed(ptr(xSubData)) eq_eq E_BOOL_TRUE) {
         eDlRunning = E_BOOL_TRUE;
         ulLastProgress = ulFwupdPortMs();
         ulLastReqOrProg = ulLastProgress;

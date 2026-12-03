@@ -35,8 +35,9 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   projekt valósít meg a saját MQTT-kliensére.
   - függvények: `vFwupdMqttPortSubscribe`, `vFwupdMqttPortUnsubscribe`,
     `eFwupdMqttPortPublish`, `eFwupdMqttPortIsConnected`,
-    `eFwupdMqttPortIsIdle`, `ulFwupdMqttPortRxMax`; típus: `fwupd_mqtt_sub_t`
-    (a `pxNext` és `ulResult` helyett `pvImpl`)
+    `eFwupdMqttPortIsIdle`, `ulFwupdMqttPortRxMax`, és az `eConfirmed` mező
+    helyett `eFwupdMqttPortIsSubscribed`; típus: `fwupd_mqtt_sub_t` (a
+    megvalósítás mezői helyett egy `pvImpl`)
   - a `pcMqttIfGetClientId()` megszűnt: a kliensazonosító a kliens beállítása
   - másolás: `fwupd_copy.sh --transport mqtt --port mysc` (a `--modem` helyett);
     a szkript a korábbi másolat megszűnt könyvtárait is törli
