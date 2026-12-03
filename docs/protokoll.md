@@ -113,7 +113,8 @@ p=2 img=<8 hexa> i=<darabindex> crc=<8 hexa> d=<Base64>
 - `img`: a kép MD5-jének első 4 bájtja (az `md5=` hexájának első 8 jegye). Csak
   gyors szűrés; a teljes MD5 a CRC-be számít bele (lent), így egy azonos
   `img`-ű, de más kép darabja is hibás CRC-t ad.
-- `i`: a darab indexe (mint a `req` `from=`-ja); az offset `i * chunk`.
+- `i`: a darab indexe (mint a `req` `from=`-ja), `0 <= i < n`; különben a
+  darab hibás. Az offset `i * chunk`.
 - `d`: az adat Base64-ben. A dekódolt hossz `chunk`, az utolsó darabnál
   `len - i * chunk`. Más hossz hibás darab.
 - `crc`: CRC-32/MPEG-2 (lent) erre a bájtsorra: a teljes, 16 bájtos MD5 (az
