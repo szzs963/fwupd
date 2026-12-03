@@ -43,6 +43,9 @@
 #ifndef fwupdT_RUNSTAT_MS
 #define fwupdT_RUNSTAT_MS     (600000UL)
 #endif
+#ifndef fwupdCLIENT_ID_MAX
+#define fwupdCLIENT_ID_MAX    (64UL)      /* a kliensazonosito leghosszabb alakja (req, status topic) */
+#endif
 #ifndef fwupdBAD_MAX
 #define fwupdBAD_MAX          (4UL)       /* a tiltolista hossza */
 #endif

@@ -15,6 +15,7 @@ typedef struct {
   char *pcBuf;
   uint32_t ulSize;
   uint32_t ulLen;
+  E_BOOL_T eOverflow;  /* valami nem fert el (a szoveg csonka) */
 } fwupd_txt_t;
 
 void vFwupdTxtInit(fwupd_txt_t *px_txt, char *pc_buf, uint32_t ul_size);

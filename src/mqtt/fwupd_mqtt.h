@@ -24,6 +24,7 @@ typedef struct {
   uint32_t ulCrcErr;
   uint32_t ulOther;    /* mas kep darabja (img) */
   uint32_t ulReqs;     /* elkuldott req */
+  uint32_t ulTrunc;    /* csonka (el nem kuldott) req vagy status: hibas meretezes */
 } fwupd_mqtt_stat_t;
 
 E_BOOL_T eFwupdMqttInit(void);

@@ -31,6 +31,13 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Fixed
 
+- A `req` puffere a leghosszabb kliensazonosítóra és a teljes ablakra kicsi volt
+  (224 B): a `miss=` vége csonkult, a szerver eldobta a kérést, a letöltés
+  1000/3004 darabnál megállt (padpróba, chunk=32). A puffer most
+  `fwupdCLIENT_ID_MAX`-ból számolt; a csonka `req` és `status` nem megy ki, a
+  `trunc=` számláló (FW) mutatja. A gazdagépes próba a valódi hosszú
+  kliensazonosítóval és 64 B-os ablakkal fut.
+
 ### Security
 
 ### Dependencies

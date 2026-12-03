@@ -7,6 +7,7 @@ void vFwupdTxtInit(fwupd_txt_t *px_txt, char *pc_buf, uint32_t ul_size) {
   px_txt->pcBuf = pc_buf;
   px_txt->ulSize = ul_size;
   px_txt->ulLen = 0UL;
+  px_txt->eOverflow = E_BOOL_FALSE;
   pc_buf[0] = (char)CHAR_CODE_NULL;
 }
 /*----------------------------------------------------------------------------*/
@@ -16,7 +17,7 @@ void vFwupdTxtChar(fwupd_txt_t *px_txt, char c_char) {
     px_txt->pcBuf[px_txt->ulLen] = c_char;
     px_txt->ulLen++;
     px_txt->pcBuf[px_txt->ulLen] = (char)CHAR_CODE_NULL;
-  } else { ; }
+  } else { px_txt->eOverflow = E_BOOL_TRUE; }
 }
 /*----------------------------------------------------------------------------*/
 

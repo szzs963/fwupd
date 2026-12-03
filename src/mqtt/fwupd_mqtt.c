@@ -10,7 +10,7 @@
 static char caTopicInfo[48];
 static char caTopicReq[48];
 static char caTopicData[48];
-static char caTopicStatus[112];
+static char caTopicStatus[16UL + (sizeof fwupdTYPE) + fwupdCLIENT_ID_MAX];
 static mqttif_sub_t xSubInfo;
 static mqttif_sub_t xSubData;
 
@@ -33,7 +33,8 @@ static uint32_t ulWinEnd;
 static char caStatus[200];
 static E_BOOL_T eStatusDue;
 static E_BOOL_T eRebootQueued;   /* az st=reboot kuldese elindult */
-static char caReq[96UL + (2UL * fwupdWIN_BYTES)];
+/* "p=2 id=" 7, kliens, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
+static char caReq[80UL + fwupdCLIENT_ID_MAX + (2UL * fwupdWIN_BYTES)];
 static E_BOOL_T eReqDue;
 static E_BOOL_T eRunSent;
 static uint32_t ulRunSentAt;
@@ -90,6 +91,7 @@ static void prvvStatus(const char *pc_st, const char *pc_why) {
     } else { ; }
   }
   if (pc_why not_eq ptrNULL) { vFwupdTxtStr(ptr(x_Txt), " why="); vFwupdTxtStr(ptr(x_Txt), pc_why); } else { ; }
+  if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { xStat.ulTrunc++; return; } else { ; }
   eStatusDue = E_BOOL_TRUE;
 }
 /*----------------------------------------------------------------------------*/
@@ -138,6 +140,8 @@ static E_BOOL_T prveBuildReq(void) {
     }
     vFwupdTxtHex(ptr(x_Txt), ptr(uc_Miss), 1UL);
   }
+  /* csonka kerest nem kuldunk (a szerver rossz ablakot kapna) */
+  if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
   return E_BOOL_TRUE;
 }
 /*----------------------------------------------------------------------------*/
@@ -433,6 +437,7 @@ void vFwupdMqttStatusText(fwupd_txt_t *px_txt) {
   vFwupdTxtStr(px_txt, " aborts="); vFwupdTxtDec(px_txt, px_C->ulAborts);
   vFwupdTxtStr(px_txt, " bad="); vFwupdTxtDec(px_txt, px_C->ulBadImages);
   vFwupdTxtStr(px_txt, " why="); vFwupdTxtStr(px_txt, pcFwupdCoreWhy());
+  vFwupdTxtStr(px_txt, " trunc="); vFwupdTxtDec(px_txt, xStat.ulTrunc);
 }
 /*----------------------------------------------------------------------------*/
 
@@ -457,6 +462,7 @@ E_BOOL_T eFwupdMqttInit(void) {
   vFwupdTxtInit(ptr(x_Txt), caTopicData, (uint32_t)(sizeof caTopicData)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/data");
   vFwupdTxtInit(ptr(x_Txt), caTopicStatus, (uint32_t)(sizeof caTopicStatus));
   vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/"); vFwupdTxtStr(ptr(x_Txt), pcMqttIfGetClientId()); vFwupdTxtStr(ptr(x_Txt), "/status");
+  if ((x_Txt.eOverflow eq_eq E_BOOL_TRUE) or (ulFwupdStrLen(pcMqttIfGetClientId()) > fwupdCLIENT_ID_MAX)) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
   /* az info-ra mindig, a data-ra csak letoltes kozben */
   xSubInfo.pcFilter = caTopicInfo;
   xSubInfo.ucQos = 0U;
@@ -465,7 +471,8 @@ E_BOOL_T eFwupdMqttInit(void) {
   xSubData.pcFilter = caTopicData;
   xSubData.ucQos = 0U;
   xSubData.vReceive = prvvOnData;
-  /* a modem nem fogad akkora uzenetet, amekkora darabot elfogadnank */
+  /* hamis: a kliensazonosito hosszabb fwupdCLIENT_ID_MAX-nal, vagy a modem nem
+   * fogad akkora uzenetet, amekkora darabot elfogadnank */
   return ((fwupdCHUNK_MAX * 4UL / 3UL) + 80UL <= ulMqttIfRxMax()) ? E_BOOL_TRUE : E_BOOL_FALSE;
 }
 /*----------------------------------------------------------------------------*/

@@ -103,7 +103,7 @@ E_BOOL_T eMqttIfPublish(const char *pc_topic, const uint8_t *puc_data, uint32_t 
 }
 E_BOOL_T eMqttIfIsConnected(void) { return E_BOOL_TRUE; }
 E_BOOL_T eMqttIfIsIdle(void) { return E_BOOL_TRUE; }
-const char *pcMqttIfGetClientId(void) { return "test-1"; }
+const char *pcMqttIfGetClientId(void) { return "rtumio-343436373435511700380052"; }
 uint32_t ulMqttIfRxMax(void) { return 2048; }
 
 static int iDeliver(const char *pc_topic, const char *pc_msg) {
@@ -161,7 +161,7 @@ static void vSrvReq(void) {
   uint32_t ul_From, ul_I, ul_N;
   iReqNew = 0;
   vHex(ca_Id, ucaImgId, 16);
-  sprintf(ca_Want, "p=2 id=test-1 md5=%s chunk=%u from=", ca_Id, ulSrvChunk);
+  sprintf(ca_Want, "p=2 id=rtumio-343436373435511700380052 md5=%s chunk=%u from=", ca_Id, ulSrvChunk);
   CHECK(strncmp(caLastReq, ca_Want, strlen(ca_Want)) == 0);
   ul_From = (uint32_t)strtoul(caLastReq + strlen(ca_Want), NULL, 10);
   pc_M = strstr(caLastReq, " miss=");
@@ -353,6 +353,7 @@ int main(void) {
   CHECK(pxFwupdMqttStat()->ulInfoErr >= 1);
   CHECK(iReset == 1);
 
+  CHECK(pxFwupdMqttStat()->ulTrunc == 0);
   printf("%s (%d hiba)\n", (iFails == 0) ? "OK" : "HIBAS", iFails);
   return (iFails == 0) ? 0 : 1;
 }

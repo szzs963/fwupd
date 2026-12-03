@@ -5,5 +5,5 @@
 #define fwupdSTORE_SIZE       (65536UL)
 #define fwupdCHUNK_MIN        (32UL)
 #define fwupdCHUNK_MAX        (1024UL)
-#define fwupdWIN_BYTES        (16UL)
+#define fwupdWIN_BYTES        (64UL)  /* a legnagyobb ablak: a req a leghosszabb */
 #endif

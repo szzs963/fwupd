@@ -63,7 +63,7 @@ használja; mysc-es projektben (`fwupdMYSC`) a mysc fejléceit.
 state=dl/run type=rtumio p=2 own=<a futó program MD5-je>
 target=<cél MD5> v=<verzió> valid=1 got=16256/40000 chunks=508/1250 chunk=32 win=384-512
 infos= infoerr= rx= ok= fmterr= crcerr= other= dup= busy=
-reqs= wrerr= aborts= bad= why=
+reqs= wrerr= aborts= bad= why= trunc=
 ```
 
 - `state`: a mag állapota (`init idle erase dl verify baderase reboot`); `/sub`:
@@ -76,6 +76,7 @@ reqs= wrerr= aborts= bad= why=
   jelentették be), `newimg`, `sub` (a feliratkozás nem erősödött meg),
   `noprog` (`fwupdT_NOPROGRESS_MS` darab nélkül), `cmd`, `verify` (a
   visszaolvasás eltért), `erase`, `md5`, `sig`, `len`, `chunk`.
+- `trunc`: csonka (ki nem küldött) `req` vagy `status`; 0-nál több méretezési hiba.
 
 ## Próba
 
