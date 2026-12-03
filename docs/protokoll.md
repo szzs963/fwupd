@@ -96,7 +96,10 @@ Hossz: kb. 100 B + a bittérkép (64 B-os ablakkal kb. 230 B).
 **Az ablak menete az eszközön:**
 1. A letöltés kezdetén (a `data`-feliratkozás után) azonnal `req`.
 2. Új `req`, ha az előző ablak minden darabja megérkezett, vagy ha
-   `fwupdT_REQ_MS` óta nem ment `req` és még hiányzik valami.
+   `fwupdT_REQ_MS` óta nem érkezett új darab és még hiányzik valami
+   (előrehaladás nélküli idő, nem az előző `req` óta mérve: egy nagy ablak
+   kiküldése tovább tarthat, és az ismételt `req` a már úton lévő darabokat
+   is újraküldetné).
 3. Egyszerre egy ablak van kint. Az ablak mérete egyben folyamatszabályozás:
    a szerver egyszerre legfeljebb ennyi darabot küld egy eszköz kérésére, ami a
    kis vételi tárú modemeknél (BC660K) számít.
@@ -152,7 +155,7 @@ Az eszköz idői a projekt beállító fejlécében (D-010); az alapértékek:
 
 | Név | Alap | Mi |
 |---|---|---|
-| `fwupdT_REQ_MS` | 10 s | `req` ismétlése, ha az ablak nem telt meg |
+| `fwupdT_REQ_MS` | 10 s | `req` ismétlése, ha ennyi ideig nem jött új darab |
 | `fwupdT_DLSTAT_MS` | 5 s | `st=dl` |
 | `fwupdT_NOPROGRESS_MS` | 60 s | ennyi ideig nincs új darab: megszakítás |
 | `fwupdT_SUBWAIT_MS` | 5 s | a `data`-feliratkozás megerősítésére |
@@ -160,8 +163,10 @@ Az eszköz idői a projekt beállító fejlécében (D-010); az alapértékek:
 | `fwupdCHUNK_MAX` | 1024 | a legnagyobb elfogadott `chunk` (a vételi puffer mérete) |
 | `fwupdWIN_BYTES` | 64 | a `req` bittérképének legnagyobb hossza |
 
-A szerver eszköztípusonként: `chunk`, a darabok küldési üteme, az `info` üteme
-(60 s), a leállás `req` nélkül (30 s).
+A szerver eszköztípusonként: `chunk` és a darabok küldési üteme
+(`config.toml` `[type.<típus>]`, alapérték a `[server]` táblából). Ez az átvitel
+tulajdonsága, nem a képé, ezért nincs a kép kísérőfájljában. Globális: az
+`info` üteme (60 s) és a leállás `req` nélkül (30 s).
 
 ## A szerver menete
 
@@ -174,4 +179,8 @@ hogy egy `req` csak az ablakát teszi a halmazba.
 - **A BC660K vételi korlátja** (`+QMTRECV`): a dokumentáció csak a küldést adja
   meg (1460 B szöveges módban; ez csak a kicsi `req`-et és `status`-t érinti). Mérendő, mielőtt a felület végleges; ettől függ a
   BC660K-s típusok `chunk`-ja és `fwupdCHUNK_MAX`-ja.
+- **Átállás az 1. változatról:** a `p=2`-es szerver a `p=1`-es firmware-t nem
+  tudja frissíteni. Ma csak pad-eszközök futtatnak `p=1`-et (debuggerrel
+  frissíthetők). Ha terepre `p=1`-es eszköz kerülne, a szervernek egy ideig
+  mindkét változatot ki kell szolgálnia.
 - A mysc-es képazonosító leírása ide (`docs/mysc.md`) a rtum_io-ból.
