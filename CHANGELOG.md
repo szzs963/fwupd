@@ -9,6 +9,20 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- A csomag a rtum_io develop 01469df `fwmqtt` és `wanmqtt` moduljából, rétegekre
+  bontva: mag (`src/core`), portolási réteg (`fwupd_port.h`), MQTT-szállítás
+  (`src/mqtt`), MQTT-felület (`mqtt_if.h`), sw_wan-megvalósítás
+  (`src/modem/sw_wan`), mysc-es illesztés (`src/port/mysc`).
+- Az MQTT-darabprotokoll 2. változata (`docs/protokoll.md`): `p=2` mező,
+  szöveges `data` Base64-gyel (`img=`, `i=`, `crc=`, `d=`), darabméret 32–1024,
+  ablakos `req` (`from=`, legfeljebb `fwupdWIN_BYTES` bájtos bittérkép), a
+  `req` ismétlése előrehaladás nélküli idő után.
+- Beállító fejlécek a projektben: `fwupd_config.h`, `wanmqtt_config.h`
+  (minták a `config/`-ban), alapértékek a `fwupd_config_default.h`-ban.
+- `tools/fwupd_copy.sh`: rögzített verziójú másolat `info.txt`-vel, a kézi
+  eltérés jelzésével.
+- Gazdagépes próba (`test/`).
+
 ### Changed
 
 ### Deprecated
@@ -22,3 +36,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- Gazdagépen: `bash test/run.sh` hibátlan (gcc 13, ASan/UBSan, 7 eset); a mag,
+  a segédek és a szállítás C++17-ként is hiba nélkül fordul.
+- ARM-ra a rtum_io `build_satA` beállításaival (arm-gnu-toolchain 14.3, mysc
+  1.22.1.dev.1) minden forrás figyelmeztetés nélkül fordul (a mysc `thread.h`
+  szokásos fall-through jelzésén kívül). Linkelés és padpróba még nincs: a
+  rtum_io átállításával jön.

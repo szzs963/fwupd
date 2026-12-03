@@ -1,0 +1,56 @@
+#!/bin/bash
+# A fwupd rogzitett verzioju masolata egy projektbe (D-010).
+#
+#   bash tools/fwupd_copy.sh [--port mysc] [--modem sw_wan] [--force] <cel-konyvtar>
+#
+# Masolja: src/core, src/mqtt, es a megadott port / modem konyvtarat a
+# <cel-konyvtar> ala (core/, mqtt/, port/<p>/, modem/<m>/), es megirja az
+# info.txt-t (verzio, commit, fajlok sha256-a). Ha a celban mar van info.txt,
+# elobb ellenorzi, hogy a fajlok azonosak-e az ott feljegyzettel: kezi
+# eltereskor megall (--force: felulirja).
+set -euo pipefail
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+PORT=""; MODEM=""; FORCE=0; DST=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) PORT="$2"; shift 2 ;;
+    --modem) MODEM="$2"; shift 2 ;;
+    --force) FORCE=1; shift ;;
+    -*) echo "ismeretlen kapcsolo: $1" >&2; exit 2 ;;
+    *) DST="$1"; shift ;;
+  esac
+done
+[ -n "$DST" ] || { echo "hasznalat: $0 [--port mysc] [--modem sw_wan] [--force] <cel>" >&2; exit 2; }
+DIRS="core mqtt"
+[ -n "$PORT" ] && { [ -d "$SRC/src/port/$PORT" ] || { echo "nincs ilyen port: $PORT" >&2; exit 2; }; DIRS="$DIRS port/$PORT"; }
+[ -n "$MODEM" ] && { [ -d "$SRC/src/modem/$MODEM" ] || { echo "nincs ilyen modem: $MODEM" >&2; exit 2; }; DIRS="$DIRS modem/$MODEM"; }
+
+# kezi elteres a korabbi masolathoz kepest
+if [ -f "$DST/info.txt" ]; then
+  BAD=0
+  while read -r SUM FILE; do
+    if [ ! -f "$DST/$FILE" ]; then echo "hianyzik: $FILE"; BAD=1
+    elif [ "$(sha256sum "$DST/$FILE" | cut -d' ' -f1)" != "$SUM" ]; then echo "kezzel modositva: $FILE"; BAD=1; fi
+  done < <(sed -n 's/^sha256 //p' "$DST/info.txt")
+  if [ $BAD -ne 0 ] && [ $FORCE -ne 1 ]; then
+    echo "A masolat kezzel modositott; a valtozast vidd vissza a fwupd-be, vagy --force." >&2; exit 1
+  fi
+fi
+
+VER=$(sed -n 's/^#define fwupdVERSION *"\(.*\)".*/\1/p' "$SRC/src/core/fwupd_version.h")
+COMMIT=$(git -C "$SRC" describe --always --dirty --tags 2>/dev/null || echo "ismeretlen")
+for D in $DIRS; do
+  rm -rf "${DST:?}/$D"
+  mkdir -p "$DST/$D"
+  cp "$SRC/src/$D/"*.[ch] "$DST/$D/"
+done
+{
+  echo "fwupd $VER"
+  echo "forras: $SRC ($COMMIT)"
+  echo "masolva: $(date '+%Y-%m-%d %H:%M')"
+  echo "reszek: $DIRS"
+  echo "A fajlok kezzel nem modosithatok: a valtozas a fwupd-ben keszul (tools/fwupd_copy.sh)."
+  (cd "$DST" && for D in $DIRS; do for f in "$D"/*; do echo "sha256 $(sha256sum "$f" | cut -d' ' -f1) $f"; done; done)
+} > "$DST/info.txt"
+echo "kesz: fwupd $VER ($COMMIT) -> $DST [$DIRS]"
+case "$COMMIT" in *dirty*) echo "FIGYELEM: a fwupd munkakonyvtara commitolatlan valtozast tartalmaz" >&2 ;; esac

@@ -1,0 +1,111 @@
+#ifndef FWUPD_CORE_H
+#define FWUPD_CORE_H
+
+/*------------------------------------------------------------------------------
+ * A frissites magja, a szallitastol fuggetlenul: a bejelentett kep elbiralasa,
+ * a tar torlese, a darabok beirasa es nyilvantartasa, az ellenorzes (a kep
+ * azonositoja + Ed25519), a tiltolista, az ujrainditas.
+ *
+ * A szallitas (pl. src/mqtt/fwupd_mqtt.c) hivja: a bejelentest az
+ * eFwupdCoreOffer()-rel adja at, a darabot a pucFwupdCoreChunkBuf() pufferbe
+ * dekodolja, es az eFwupdCoreChunkPut()-tal adja at; a feladatabol hivja a
+ * eFwupdCoreStep()-et, es az esemenyei szerint jelent.
+ *----------------------------------------------------------------------------*/
+
+#include "fwupd_defs.h"
+
+typedef enum {
+  E_FWUPD_ST_INIT = 0,   /* indulas: ha a tar elavult, torles */
+  E_FWUPD_ST_IDLE,       /* nincs letoltes */
+  E_FWUPD_ST_ERASE,      /* a tar torlese a letoltes elott */
+  E_FWUPD_ST_DL,         /* letoltes: a szallitas darabokat ad */
+  E_FWUPD_ST_VERIFY,     /* a kep ellenorzese */
+  E_FWUPD_ST_BADERASE,   /* rossz kep: a tar torlese (kulonben a bootloader telepitene) */
+  E_FWUPD_ST_REBOOT      /* jo kep: a szallitas jelent, utana ujrainditas */
+} E_FWUPD_ST_T;
+
+/* A bejelentes elbiralasa */
+typedef enum {
+  E_FWUPD_OFFER_IGNORE = 0, /* tiltott kep, vagy most nem valthatunk (torles, ellenorzes) */
+  E_FWUPD_OFFER_OWN,        /* a futo program: nincs teendo (egy folyo letoltes megszakad) */
+  E_FWUPD_OFFER_SAME,       /* ezt toltjuk mar (az alairas a legujabb bejelentese) */
+  E_FWUPD_OFFER_START,      /* uj kep: torles, utana letoltes */
+  E_FWUPD_OFFER_RESUME,     /* felbehagyott letoltes folytatasa (torles nelkul) */
+  E_FWUPD_OFFER_BAD_LEN,    /* rossz kep: tiltolistara kerult */
+  E_FWUPD_OFFER_BAD_CHUNK,
+  E_FWUPD_OFFER_BAD_SIG     /* nincs alairas */
+} E_FWUPD_OFFER_T;
+
+/* Egy darab atadasa */
+typedef enum {
+  E_FWUPD_CHUNK_OK = 0,     /* elfogadva, a beiras elindul */
+  E_FWUPD_CHUNK_BAD,        /* rossz index vagy hossz, vagy nem letoltes allapot */
+  E_FWUPD_CHUNK_DUP         /* mar megvan */
+} E_FWUPD_CHUNK_T;
+
+/* A lepes esemenyei: a szallitas ezek szerint jelent */
+typedef enum {
+  E_FWUPD_EV_NONE = 0,
+  E_FWUPD_EV_DL,            /* a torles kesz: a letoltes indulhat */
+  E_FWUPD_EV_ABORT,         /* a letoltes megszakadt (iras- vagy torleshiba; ok: pcFwupdCoreWhy) */
+  E_FWUPD_EV_PROGRESS,      /* egy darab beirva */
+  E_FWUPD_EV_VERIFY,        /* minden darab megvan, ellenorzes */
+  E_FWUPD_EV_BAD_MD5,       /* a kep azonositoja rossz */
+  E_FWUPD_EV_BAD_SIG,       /* az alairas rossz */
+  E_FWUPD_EV_REBOOT         /* jo kep: st=reboot, utana vFwupdCoreRebootSent() */
+} E_FWUPD_EV_T;
+
+/* A bejelentes adatai */
+typedef struct {
+  uint8_t ucaId[16];
+  uint8_t ucaSig[64];
+  E_BOOL_T eHasSig;
+  uint32_t ulLen;
+  uint32_t ulChunk;
+  char caVer[24];
+} fwupd_offer_t;
+
+/* Szamlalok (a konzolhoz) */
+typedef struct {
+  uint32_t ulChunks;    /* elfogadott darab */
+  uint32_t ulDup;
+  uint32_t ulBadChunk;
+  uint32_t ulBusy;      /* a puffer foglalt volt */
+  uint32_t ulWriteErr;
+  uint32_t ulAborts;
+  uint32_t ulBadImages;
+} fwupd_core_stat_t;
+
+void vFwupdCoreInit(void);
+/* A torles elott a szallitas ezzel jelzi, hogy a modem csendes (ptrNULL: mindig). */
+void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
+
+E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer);
+void vFwupdCoreAbort(const char *pc_why);
+E_FWUPD_EV_T eFwupdCoreStep(void);
+void vFwupdCoreRebootSent(void);
+
+/* A darab puffere (fwupdCHUNK_MAX bajt); ptrNULL, ha nem letoltes allapot
+ * vagy a puffer foglalt (az elozo darab beirasa tart). */
+uint8_t *pucFwupdCoreChunkBuf(void);
+/* A pufferbe dekodolt darab atadasa; a CRC-t a szallitas ellenorizte. */
+E_FWUPD_CHUNK_T eFwupdCoreChunkPut(uint32_t ul_idx, uint32_t ul_len);
+/* Az ul_idx. darab elvart hossza (0, ha nincs ilyen darab). */
+uint32_t ulFwupdCoreChunkLen(uint32_t ul_idx);
+E_BOOL_T eFwupdCoreHave(uint32_t ul_idx);
+
+E_FWUPD_ST_T eFwupdCoreState(void);
+const char *pcFwupdCoreStateName(void);
+const uint8_t *pucFwupdCoreTargetId(void);
+const char *pcFwupdCoreTargetVer(void);
+E_BOOL_T eFwupdCoreTargetValid(void);
+uint32_t ulFwupdCoreLen(void);
+uint32_t ulFwupdCoreChunk(void);
+uint32_t ulFwupdCoreChunkCount(void);
+uint32_t ulFwupdCoreGotBytes(void);
+uint32_t ulFwupdCoreGotChunks(void);
+E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id);
+const char *pcFwupdCoreWhy(void);
+const fwupd_core_stat_t *pxFwupdCoreStat(void);
+
+#endif /* not defined FWUPD_CORE_H */

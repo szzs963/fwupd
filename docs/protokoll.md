@@ -49,8 +49,7 @@ Az eszköz az `info`-ra mindig, a `data`-ra csak letöltés közben iratkozik fe
   hogyan számolódik; a szerver típusonként tudja.
   - mysc-es eszköz (bootloader + programinformációs tábla): a tábla MD5-je
     szabványos alakban (a kép 0-tól a programhosszig, a tábla MD5 mezőjének
-    16 bájtja helyén nullákkal). Részletek: `docs/mysc.md` (készül; addig a
-    rtum_io `docs/fw_mqtt.md`, „Alapok”).
+    16 bájtja helyén nullákkal). Részletek: `docs/mysc.md`.
   - más eszköz: a kép fájljának MD5-je, ha a portolási réteg nem mond mást.
 - **`sig`:** Ed25519 (RFC 8032, pure) a teljes képre, ahogy a flash-be kerül
   (D-009). Kötelező; nélküle `st=bad why=sig`, a kép tiltólistára kerül.
@@ -184,4 +183,3 @@ hogy egy `req` csak az ablakát teszi a halmazba.
   tudja frissíteni. Ma csak pad-eszközök futtatnak `p=1`-et (debuggerrel
   frissíthetők). Ha terepre `p=1`-es eszköz kerülne, a szervernek egy ideig
   mindkét változatot ki kell szolgálnia.
-- A mysc-es képazonosító leírása ide (`docs/mysc.md`) a rtum_io-ból.

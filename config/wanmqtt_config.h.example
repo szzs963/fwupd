@@ -1,0 +1,25 @@
+#ifndef WANMQTT_CONFIG_H
+#define WANMQTT_CONFIG_H
+
+/*------------------------------------------------------------------------------
+ * A sw_wan MQTT-megvalositas (src/modem/sw_wan) beallitasa: a projektben
+ * marad. Masold a projekt include-konyvtaraba wanmqtt_config.h neven.
+ * Pelda: rtum_io.
+ *----------------------------------------------------------------------------*/
+
+#include "board.h"   /* vBoardSetWanPower, eBoardGetWanPower */
+#include "main.h"    /* strUID */
+
+/* Az AT-port: USART6 (J5.1 / J5.2), 115200 8N1 */
+#define wanmqttRX_FIFO          (ptr(xgUart6RxFifo))
+#define wanmqttTX_FIFO          (ptr(xgUart6TxFifo))
+
+/* Kliensazonosito: elotag + UID, legfeljebb 31 karakter (a kartya hatara) */
+#define wanmqttCLIENT_PREFIX    "rtumio-"
+#define wanmqttUID              strUID
+
+/* A WAN-kartya tapja */
+#define wanmqttPOWER_SET(e)     vBoardSetWanPower(e)
+#define wanmqttPOWER_GET()      eBoardGetWanPower()
+
+#endif /* not defined WANMQTT_CONFIG_H */

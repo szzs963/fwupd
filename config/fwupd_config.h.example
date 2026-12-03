@@ -1,0 +1,44 @@
+#ifndef FWUPD_CONFIG_H
+#define FWUPD_CONFIG_H
+
+/*------------------------------------------------------------------------------
+ * A fwupd beallitasa: a projektben marad (D-010), a csomag nem irja felul.
+ * Masold a projekt include-konyvtaraba fwupd_config.h neven. Ami nincs
+ * megadva, annak alaperteke a fwupd_config_default.h-ban van.
+ *----------------------------------------------------------------------------*/
+
+/* mysc-es projekt: a mysc fejlecei, a mysc-es portolasi reteg (src/port/mysc) */
+#define fwupdMYSC
+
+/* A topic-ag: fw/<tipus>/... (docs/protokoll.md) */
+#define fwupdTYPE             "rtumio"
+
+/* A tar (mysc: AppStore) */
+#define fwupdSTORE_ADDR       (IFLASH_ADDR + IFLASH_APPSTORE_RELATIVE_ADDR)
+#define fwupdSTORE_SIZE       (IFLASH_APPSTORE_SIZE)
+
+/* Darabmeret: a legkisebb (a bitterkep merete: STORE_SIZE / CHUNK_MIN / 8 bajt)
+ * es a legnagyobb (a vetel pufferei) elfogadott ertek. */
+#define fwupdCHUNK_MIN        (32UL)
+#define fwupdCHUNK_MAX        (1024UL)
+
+/* A req bitterkepenek legnagyobb hossza bajtban (1..64) */
+#define fwupdWIN_BYTES        (64UL)
+
+/* Idok (ms) */
+#define fwupdT_REQ_MS         (10000UL)   /* req ismetlese, ha ennyi ideig nem jott uj darab */
+#define fwupdT_DLSTAT_MS      (5000UL)    /* st=dl */
+#define fwupdT_NOPROGRESS_MS  (60000UL)   /* ennyi ideig nincs uj darab: megszakitas */
+#define fwupdT_SUBWAIT_MS     (5000UL)    /* a data-feliratkozas megerositesere */
+#define fwupdT_IDLEWAIT_MS    (2000UL)    /* torles elott a modem csendjere legfeljebb */
+#define fwupdT_REBOOT_MS      (3000UL)    /* st=reboot kikuldesere */
+#define fwupdT_RUNSTAT_MS     (600000UL)  /* st=run legfeljebb ilyen suruen */
+
+/* Az Ed25519 nyilvanos kulcs (32 bajt): a fejlec es a tomb neve (D-009) */
+#define fwupdPUBKEY_HEADER    "fw_pubkey.h"
+#define fwupdPUBKEY           ucaFwPubKey
+
+/* mysc: a konzolparancs (FW) szalazonositojanak alapja (app_thread_id.h) */
+/* #define fwupdTHREAD_ID_BASE ... az app_thread_id.h-ban */
+
+#endif /* not defined FWUPD_CONFIG_H */

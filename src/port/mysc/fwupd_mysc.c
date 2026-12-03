@@ -1,0 +1,240 @@
+#include "fwupd_defs.h"
+#include "flash.h"
+#include "hashes.h"
+#include "ed25519.h"
+#include "fwupd_port.h"
+#include "fwupd_util.h"
+#include "fwupd_mqtt.h"
+#include "fwupd_mysc.h"
+#include fwupdPUBKEY_HEADER
+
+/*------------------------------------------------------------------------------
+ * Allapot
+ *----------------------------------------------------------------------------*/
+static const char strFwupdTaskName[] = "FWUPD";
+static const char strCmdFwName[] = "FW";
+static const char strCmdFwDesc[] = "firmware update over MQTT";
+static const char strCmdFwHelp[] = "FW               : status\r\n"
+                                   "FW ABORT         : abort the download";
+static const char strFwCrLf[] = "\r\n";
+
+static sys_task_t xTaskFwupd;
+static cli_cmd_t xCliCmdFw;
+
+static hash_t xMd5;
+static uint32_t ulIdStep;
+static uint32_t ulIdPos;
+static uint32_t ulTableIdx;
+static ed25519_verify_t xSigVer;
+
+/*------------------------------------------------------------------------------
+ * Segedek
+ *----------------------------------------------------------------------------*/
+/* A flash adat-cache uritese: az F4 a programozas / torles utan nem
+ * ervenyteleniti (RM0090 3.5.2); a visszaolvasas es az ellenorzes elott. */
+static void prvvFlushDCache(void) {
+  if ((FLASH->ACR bitand FLASH_ACR_DCEN) not_eq 0UL) {
+    FLASH->ACR and_eq compl(FLASH_ACR_DCEN);
+    FLASH->ACR or_eq FLASH_ACR_DCRST;
+    FLASH->ACR and_eq compl(FLASH_ACR_DCRST);
+    FLASH->ACR or_eq FLASH_ACR_DCEN;
+  } else {
+    FLASH->ACR or_eq FLASH_ACR_DCRST;
+    FLASH->ACR and_eq compl(FLASH_ACR_DCRST);
+  }
+}
+/*----------------------------------------------------------------------------*/
+
+/* Egy mysc-szal (threadFUNCTION) eredmenye: csak az ENDED es az EXITED a vege
+ * (WAITING-et es YIELDING-et is adhat). */
+static E_FWUPD_RES_T prveThreadRes(E_THREAD_RET_T e_ret) {
+  if (e_ret eq_eq E_THREAD_ENDED) { prvvFlushDCache(); return E_FWUPD_RES_OK; } else { ; }
+  if (e_ret eq_eq E_THREAD_EXITED) { prvvFlushDCache(); return E_FWUPD_RES_ERR; } else { ; }
+  return E_FWUPD_RES_BUSY;
+}
+/*----------------------------------------------------------------------------*/
+
+static uint32_t prvulLe32(const uint8_t *puc_p) {
+  return ((uint32_t)puc_p[0]) bitor ((uint32_t)puc_p[1] << 8) bitor ((uint32_t)puc_p[2] << 16) bitor ((uint32_t)puc_p[3] << 24);
+}
+/*----------------------------------------------------------------------------*/
+
+/* Az MD5 a szabvanyos bajtsorrendben (H0..H3, mindegyik little endian). */
+static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t *puc_out) {
+  uint32_t ula_H[4];
+  uint32_t ul_I;
+
+  ula_H[0] = ul_h0; ula_H[1] = ul_h1; ula_H[2] = ul_h2; ula_H[3] = ul_h3;
+  for (ul_I = 0UL; ul_I < 4UL; ul_I++) {
+    puc_out[(4UL * ul_I) + 0UL] = (uint8_t)(ula_H[ul_I] bitand 0xffUL);
+    puc_out[(4UL * ul_I) + 1UL] = (uint8_t)((ula_H[ul_I] >> 8) bitand 0xffUL);
+    puc_out[(4UL * ul_I) + 2UL] = (uint8_t)((ula_H[ul_I] >> 16) bitand 0xffUL);
+    puc_out[(4UL * ul_I) + 3UL] = (uint8_t)((ula_H[ul_I] >> 24) bitand 0xffUL);
+  }
+}
+/*----------------------------------------------------------------------------*/
+
+/*------------------------------------------------------------------------------
+ * Portolasi reteg (fwupd_port.h)
+ *----------------------------------------------------------------------------*/
+E_FWUPD_RES_T eFwupdPortErase(void) {
+  return prveThreadRes(eFlashErase(fwupdSTORE_ADDR, fwupdSTORE_SIZE));
+}
+/*----------------------------------------------------------------------------*/
+
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len) {
+  return prveThreadRes(eFlashWrite(fwupdSTORE_ADDR + ul_ofs, (uint8_t *)puc_data, ul_len));
+}
+/*----------------------------------------------------------------------------*/
+
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len) {
+  vFwupdBytesCopy(puc_data, (const uint8_t *)(fwupdSTORE_ADDR + ul_ofs), ul_len);
+}
+/*----------------------------------------------------------------------------*/
+
+/* A mysc-es kep azonositoja: a bootloader modszere (mysc bootloader.c). MD5 a
+ * kep 0-tol a programhosszig, a programinformacios tabla MD5-mezojenek 16
+ * bajtja helyen nullakkal; a tablaban az MD5 forditott bajtsorrendben all, a
+ * programhossz a bejelentett hossz. Lepesenkent fwupdmyscMD5_STEP bajt. */
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len) {
+  static const uint8_t ucas_Zero[16] = { 0U };
+  const uint8_t *puc_Img;
+  uint8_t uca_Md5[16];
+  uint32_t ul_End;
+  uint32_t ul_N;
+  uint32_t ul_I;
+
+  puc_Img = (const uint8_t *)fwupdSTORE_ADDR;
+  if (ulIdStep eq_eq 0UL) {
+    prvvFlushDCache();
+    /* a tabla: 55 55 55 55 ... aa aa aa aa */
+    for (ulTableIdx = 0UL; ulTableIdx < (fwupdmyscTABLE_SEARCH - 32UL); ulTableIdx++) {
+      if ((prvulLe32(ptr(puc_Img[ulTableIdx])) eq_eq 0x55555555UL) and (prvulLe32(ptr(puc_Img[ulTableIdx + 28UL])) eq_eq 0xaaaaaaaaUL)) { break; } else { ; }
+    }
+    if ((ulTableIdx >= (fwupdmyscTABLE_SEARCH - 32UL)) or (prvulLe32(ptr(puc_Img[ulTableIdx + 8UL])) not_eq ul_len)) { return E_FWUPD_RES_ERR; } else { ; }
+    for (ul_I = 0UL; ul_I < 16UL; ul_I++) {
+      if (puc_Img[ulTableIdx + 12UL + ul_I] not_eq puc_id[15UL - ul_I]) { return E_FWUPD_RES_ERR; } else { ; }
+    }
+    vHashMd5Iitialize(ptr(xMd5));
+    ulIdPos = 0UL;
+    ulIdStep = 1UL;
+    return E_FWUPD_RES_BUSY;
+  } else { ; }
+  if (ulIdPos < ul_len) {
+    if (ulIdPos eq_eq (ulTableIdx + 12UL)) {
+      vHashMd5AddData(ptr(xMd5), (uint8_t *)ucas_Zero, 16UL);
+      ulIdPos += 16UL;
+    } else {
+      ul_End = (ulIdPos < (ulTableIdx + 12UL)) ? (ulTableIdx + 12UL) : ul_len;
+      ul_N = ul_End - ulIdPos;
+      if (ul_N > fwupdmyscMD5_STEP) { ul_N = fwupdmyscMD5_STEP; } else { ; }
+      vHashMd5AddData(ptr(xMd5), (uint8_t *)ptr(puc_Img[ulIdPos]), ul_N);
+      ulIdPos += ul_N;
+    }
+    return E_FWUPD_RES_BUSY;
+  } else { ; }
+  ulIdStep = 0UL;
+  vHashMd5Calculate(ptr(xMd5));
+  prvvMd5Bytes(xMd5.ulH0, xMd5.ulH1, xMd5.ulH2, xMd5.ulH3, uca_Md5);
+  return (eFwupdBytesEq(uca_Md5, puc_id, 16UL) eq_eq E_BOOL_TRUE) ? E_FWUPD_RES_OK : E_FWUPD_RES_ERR;
+}
+/*----------------------------------------------------------------------------*/
+
+/* A futo program MD5-je: a bootloader szamolta (xgNoInitRam). */
+E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id) {
+  prvvMd5Bytes(xgNoInitRam.ulaMd5App[0], xgNoInitRam.ulaMd5App[1], xgNoInitRam.ulaMd5App[2], xgNoInitRam.ulaMd5App[3], puc_id);
+  return ((xgNoInitRam.ulMd5Status bitand 0xff00ff00UL) eq_eq 0x5500aa00UL) ? E_BOOL_TRUE : E_BOOL_FALSE;
+}
+/*----------------------------------------------------------------------------*/
+
+/* Az AppStore ervenyes es a futo programmal egyezik (egy frissites utan). */
+E_BOOL_T eFwupdPortStoreStale(void) {
+  return (((xgNoInitRam.ulMd5Status bitand 0xffff0000UL) eq_eq 0x55aa0000UL)
+          and (xgNoInitRam.ulaMd5AppStore[0] eq_eq xgNoInitRam.ulaMd5App[0]) and (xgNoInitRam.ulaMd5AppStore[1] eq_eq xgNoInitRam.ulaMd5App[1])
+          and (xgNoInitRam.ulaMd5AppStore[2] eq_eq xgNoInitRam.ulaMd5App[2]) and (xgNoInitRam.ulaMd5AppStore[3] eq_eq xgNoInitRam.ulaMd5App[3]))
+         ? E_BOOL_TRUE : E_BOOL_FALSE;
+}
+/*----------------------------------------------------------------------------*/
+
+const char *pcFwupdPortVersion(void) {
+  return fwupdSW_VERSION;
+}
+/*----------------------------------------------------------------------------*/
+
+void vFwupdPortSigStart(const uint8_t *puc_sig) {
+  vEd25519VerifyStart(ptr(xSigVer), puc_sig, fwupdPUBKEY);
+}
+/*----------------------------------------------------------------------------*/
+
+void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len) {
+  vEd25519VerifyAddData(ptr(xSigVer), puc_data, ul_len);
+}
+/*----------------------------------------------------------------------------*/
+
+E_BOOL_T eFwupdPortSigFinish(void) {
+  return eEd25519VerifyFinish(ptr(xSigVer));
+}
+/*----------------------------------------------------------------------------*/
+
+uint32_t ulFwupdPortMs(void) {
+  return ulGetTickInMs();
+}
+/*----------------------------------------------------------------------------*/
+
+void vFwupdPortReset(void) {
+  systemRESET();
+}
+/*----------------------------------------------------------------------------*/
+
+/*------------------------------------------------------------------------------
+ * Feladat es konzol
+ *----------------------------------------------------------------------------*/
+static void prvvTask(sys_task_vars_t *px_pars) {
+  (void)px_pars;
+  vFwupdMqttTask();
+}
+/*----------------------------------------------------------------------------*/
+
+threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars)) {
+  fwupd_txt_t x_Txt;
+  E_BOOL_T e_Ok;
+
+  threadBEGIN(ptr(px_vars->xPt), fwupdTHREAD_ID_CMD_FW)
+  px_vars->pcStr = (char *)strFwCrLf;
+  threadYIELD(ptr(px_vars->xPt))
+  e_Ok = E_BOOL_TRUE;
+  if (uy_argc eq_eq 1U) { ; }
+  else if ((uy_argc eq_eq 2U) and (yMylibStringCompare2(pca_argv[1], "ABORT") eq_eq 0)) { vFwupdMqttAbort(); }
+  else { e_Ok = E_BOOL_FALSE; }
+  if (uy_argc not_eq 1U) {
+    px_vars->pcStr = (e_Ok eq_eq E_BOOL_TRUE) ? (char *)"OK" : (char *)"ERROR";
+    threadYIELD(ptr(px_vars->xPt))
+  } else {
+    vFwupdTxtInit(ptr(x_Txt), (char *)px_vars->ucaBuffer, cliVARS_BUFFER_ARRAY_SIZE);
+    vFwupdMqttStatusText(ptr(x_Txt));
+    px_vars->pcStr = (char *)px_vars->ucaBuffer;
+    threadYIELD(ptr(px_vars->xPt))
+  }
+  threadEND(ptr(px_vars->xPt))
+}
+/*----------------------------------------------------------------------------*/
+
+/* A modem MQTT-megvalositasanak PostInitialize-a utan (a kliensazonosito ott
+ * keszul). Hamis, ha a modem nem fogad akkora uzenetet, amekkora darabot a
+ * beallitas enged (fwupdCHUNK_MAX). */
+E_BOOL_T eFwupdMyscInitialize(void) {
+  E_BOOL_T e_Ok;
+
+  ulIdStep = 0UL;
+  e_Ok = eFwupdMqttInit();
+  xTaskFwupd.pcTaskName = strFwupdTaskName;
+  xTaskFwupd.vHandler = prvvTask;
+  vMyscAddTask(ptr(xTaskFwupd));
+  xCliCmdFw.pcCmdName = strCmdFwName;
+  xCliCmdFw.pcCmdDesc = strCmdFwDesc;
+  xCliCmdFw.pcCmdHelp = strCmdFwHelp;
+  xCliCmdFw.eHandler = prveCliCmdFw;
+  vCliAddCmd(ptr(xCliCmdFw));
+  return e_Ok;
+}
+/*----------------------------------------------------------------------------*/
