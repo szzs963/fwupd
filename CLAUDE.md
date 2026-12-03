@@ -8,8 +8,9 @@
 
 ## A projekt sajátosságai
 
-- A közös csomag a firmware-frissítéshez és az MQTT-hez (D-010 a rtum_io
-  `DECISIONS.md`-jében). A projektekbe rögzített verziójú másolatként kerül.
+- Csak firmware-frissítés (D-001); a kapcsolat (MQTT-kliens) és a platform a
+  projekté, portokon át. A projektekbe rögzített verziójú másolatként kerül
+  (rtum_io D-010).
 - A protokoll egyetlen leírása: `docs/protokoll.md`; a fw_server
   (`../satrax/MasterGoodProject/szzs_sw_fw_server`) erre hivatkozik.
 - Első fogyasztó, padpróbával: a rtum_io (`szzs-sw-rtum-io-*` munkamenet; a

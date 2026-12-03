@@ -6,7 +6,7 @@
  * a tar torlese, a darabok beirasa es nyilvantartasa, az ellenorzes (a kep
  * azonositoja + Ed25519), a tiltolista, az ujrainditas.
  *
- * A szallitas (pl. src/mqtt/fwupd_mqtt.c) hivja: a bejelentest az
+ * A szallitas (pl. src/transport/mqtt/fwupd_mqtt.c) hivja: a bejelentest az
  * eFwupdCoreOffer()-rel adja at, a darabot a pucFwupdCoreChunkBuf() pufferbe
  * dekodolja, es az eFwupdCoreChunkPut()-tal adja at; a feladatabol hivja a
  * eFwupdCoreStep()-et, es az esemenyei szerint jelent.
@@ -77,7 +77,7 @@ typedef struct {
 } fwupd_core_stat_t;
 
 void vFwupdCoreInit(void);
-/* A torles elott a szallitas ezzel jelzi, hogy a modem csendes (ptrNULL: mindig). */
+/* A torles elott a szallitas ezzel jelzi, hogy a kapcsolat csendes (ptrNULL: mindig). */
 void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
 
 E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer);

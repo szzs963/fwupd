@@ -13,6 +13,15 @@
 /* A topic-ag: fw/<tipus>/... (docs/protokoll.md) */
 #define fwupdTYPE             "rtumio"
 
+/* Az azonositok (kotelezo, D-002): const char *, [A-Za-z0-9_.-], legfeljebb
+ * fwupdDEVICE_ID_MAX / fwupdHW_ID_MAX (64) karakter; amig valamelyik ures,
+ * sem status, sem req nem megy ki. A kepzesuk a projekte; MasterGood:
+ * ../satrax/MasterGoodProject/szzs_sys_mqtt_protocol/docs/mqtt.md. */
+const char *pcWanHostGetIp(void);   /* szzs_sw_eth_ksz8863_wan_host */
+const char *pcAppHwId(void);        /* a projekt sajat fuggvenye */
+#define fwupdDEVICE_ID()      pcWanHostGetIp()     /* eszkozazonosito: a fix IP */
+#define fwupdHW_ID()          pcAppHwId()          /* hardverazonosito: MG-<UID base64url> */
+
 /* A tar (mysc: AppStore) */
 #define fwupdSTORE_ADDR       (IFLASH_ADDR + IFLASH_APPSTORE_RELATIVE_ADDR)
 #define fwupdSTORE_SIZE       (IFLASH_APPSTORE_SIZE)
@@ -30,7 +39,7 @@
 #define fwupdT_DLSTAT_MS      (5000UL)    /* st=dl */
 #define fwupdT_NOPROGRESS_MS  (60000UL)   /* ennyi ideig nincs uj darab: megszakitas */
 #define fwupdT_SUBWAIT_MS     (5000UL)    /* a data-feliratkozas megerositesere */
-#define fwupdT_IDLEWAIT_MS    (2000UL)    /* torles elott a modem csendjere legfeljebb */
+#define fwupdT_IDLEWAIT_MS    (2000UL)    /* torles elott a kapcsolat csendjere legfeljebb */
 #define fwupdT_REBOOT_MS      (3000UL)    /* st=reboot kikuldesere */
 #define fwupdT_RUNSTAT_MS     (600000UL)  /* st=run legfeljebb ilyen suruen */
 

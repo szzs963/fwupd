@@ -7,7 +7,8 @@
  *
  * A projektben: fwupd_config.h (fwupdMYSC, fwupdTYPE, fwupdSTORE_*), az
  * app_thread_id.h-ban fwupdTHREAD_ID_BASE, a fwupdPUBKEY_HEADER fejlec. Inditas:
- * a modem MQTT-megvalositasanak PostInitialize-a utan eFwupdMyscInitialize().
+ * a projekt MQTT-kliensenek inditasa utan eFwupdMyscInitialize(). Az MQTT-
+ * kapcsolatot (fwupd_mqtt_port.h) a projekt adja.
  *----------------------------------------------------------------------------*/
 
 #include "fwupd_defs.h"

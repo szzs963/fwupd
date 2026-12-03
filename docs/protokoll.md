@@ -1,7 +1,7 @@
 # MQTT-darabprotokoll, 2. változat
 
 **Állapot:** tervezet (2026-12-03), egyeztetés alatt a fw_server munkamenettel
-(`szzs-sw-fw-server-1b`). A protokoll leírása csak itt található (D-010); a
+(`szzs-sw-fw-server-1b`). A protokoll leírása csak itt található (rtum_io D-010); a
 szerver és a projektek erre hivatkoznak. Az 1. változat (bináris `data`, teljes
 bittérkép a `req`-ben, `../satrax/MasterGoodProject/szzs_sw_rtum_io/docs/fw_mqtt.md`)
 megszűnik: sem az eszköz, sem a szerver nem tartja meg, mert nincs terepi eszköz.
@@ -36,12 +36,35 @@ ellenőrzés, a tiltólista, az állapotjelentés.
 | `fw/<típus>/info` | szerver | 0 | bejelentés, 60 s-onként, retain nélkül |
 | `fw/<típus>/req` | eszköz | 1 | kérés: mi hiányzik egy ablakban |
 | `fw/<típus>/data` | szerver | 0 | egy darab |
-| `fw/<típus>/<kliensazonosító>/status` | eszköz | 0 | hol tart |
+| `fw/<típus>/<eszközazonosító>/status` | eszköz | 0 | hol tart |
 
-`<típus>`: rövid eszköztípus-név (pl. `rtumio`, `rtumsw`, `rtucsl`). A
-kliensazonosító a MQTT-kliens azonosítója (pl. `rtumio-3434...0052`).
+`<típus>`: rövid eszköztípus-név (pl. `rtumio`, `rtumsw`, `rtucsl`).
 
 Az eszköz az `info`-ra mindig, a `data`-ra csak letöltés közben iratkozik fel.
+
+## Azonosítók
+
+Három azonosító van; mindhármat az eszköz alkalmazása adja, a képzésük
+rendszerenként más (D-002). Egyik sem tételezhető fel egyenlőnek a másikkal.
+
+| Azonosító | Mi | Hol | Példa (MasterGood) |
+|---|---|---|---|
+| kliensazonosító | az MQTT-kapcsolat neve a brókeren | csak a kapcsolódásban; ebben a protokollban nem szerepel | `MG-FgA8AANRNTIxODMy` |
+| eszközazonosító | az eszköz helye a rendszerben; cserénél nem változik | a status topic, a `req` `id=` mezője | `10.0.0.5` (a fix IP) |
+| hardverazonosító | a fizikai panel; cserénél változik | a `status` `hw=` mezője (D-003) | `MG-FgA8AANRNTIxODMy` |
+
+- Az eszköz- és a hardverazonosító 1–64 karakter az `[A-Za-z0-9_.-]`
+  halmazból. Amíg az eszköz valamelyiket nem ismeri, nem küld sem `status`-t,
+  sem `req`-et.
+- Hardvercsere: ugyanaz az eszközazonosító új `hw=`-vel jelentkezik.
+
+## Hozzáférés
+
+A bróker elérése (belépés, ACL, TLS) és az azonosítók képzése a rendszer
+szabálya, nem ennek a protokollnak a része. A MasterGoodé:
+`../satrax/MasterGoodProject/szzs_sys_mqtt_protocol/docs/mqtt.md` (belépés: 1.,
+kliens- és hardverazonosító: 2., eszközazonosító: 3.). A képek hitelességét a
+bróker beállításától függetlenül az Ed25519-aláírás adja (rtum_io D-009; „A kép azonosítója és ellenőrzése”).
 
 ## A kép azonosítója és ellenőrzése
 
@@ -52,7 +75,7 @@ Az eszköz az `info`-ra mindig, a `data`-ra csak letöltés közben iratkozik fe
     16 bájtja helyén nullákkal). Részletek: `docs/mysc.md`.
   - más eszköz: a kép fájljának MD5-je, ha a portolási réteg nem mond mást.
 - **`sig`:** Ed25519 (RFC 8032, pure) a teljes képre, ahogy a flash-be kerül
-  (D-009). Kötelező; nélküle `st=bad why=sig`, a kép tiltólistára kerül.
+  (rtum_io D-009). Kötelező; nélküle `st=bad why=sig`, a kép tiltólistára kerül.
 
 ## info
 
@@ -74,9 +97,10 @@ Hossz: kb. 220 B.
 ## req
 
 ```
-p=2 id=<kliensazonosító> md5=<32 hexa> chunk=256 from=<darabindex> miss=<hexa>
+p=2 id=<eszközazonosító> md5=<32 hexa> chunk=256 from=<darabindex> miss=<hexa>
 ```
 
+- `id`: az eszközazonosító (lásd „Azonosítók”).
 - `chunk`: amivel az eszköz számol (az `info`-ból). Ha eltér a szerver aktuális
   értékétől, a szerver eldobja a kérést.
 - `from`: az ablak első darabjának indexe (nem offset).
@@ -137,8 +161,11 @@ azonos a `zlib.crc32`-vel. A mysc-ben `ulMylibCalcCrc32(0x04C11DB7UL,
 ## status
 
 ```
-p=2 st=dl md5=<32 hexa> got=38400 len=76440 miss=75
+p=2 st=dl hw=<hardverazonosító> md5=<32 hexa> got=38400 len=76440 miss=75
 ```
+
+A `hw=` minden `status`-ban ott van, közvetlenül az `st=` után (D-003). Az
+állapotonként további mezők a táblázat szerint, ebben a sorrendben.
 
 | `st=` | Mikor | További mezők |
 |---|---|---|
@@ -151,7 +178,7 @@ p=2 st=dl md5=<32 hexa> got=38400 len=76440 miss=75
 
 ## Időzítések és méretek
 
-Az eszköz idői a projekt beállító fejlécében (D-010); az alapértékek:
+Az eszköz idői a projekt beállító fejlécében (rtum_io D-010); az alapértékek:
 
 | Név | Alap | Mi |
 |---|---|---|

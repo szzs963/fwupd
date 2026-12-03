@@ -1,6 +1,11 @@
 # fwupd
 
-Firmware-frissítés és MQTT közös csomagja beágyazott eszközökhöz. Rétegek: frissítési mag (szállítástól független) → szállítás (MQTT-darabprotokoll; később LoRaWAN) → MQTT-felület → modem-megvalósítás (sw_wan; később Quectel). Portolási réteg: flash, hash, Ed25519, idő, újraindítás.
+Firmware-frissítés beágyazott eszközökhöz (D-001). Rétegek: frissítési mag
+(szállítástól független) → szállítás (MQTT-darabprotokoll; később LoRaWAN).
+Amit a fwupd a projekttől kér, azt portokon át kéri: a platformot
+(`fwupd_port.h`: flash, hash, Ed25519, idő, újraindítás) és a kapcsolatot (pl.
+`fwupd_mqtt_port.h`). Az MQTT-kliens a projekté (MasterGood:
+`szzs_sw_eth_ksz8863_wan_host`).
 
 ## Állapot
 
@@ -9,14 +14,13 @@ fejlesztés alatt. Utolsó kiadás: nincs (lásd `CHANGELOG.md`).
 ## Felépítés
 
 ```
-src/core/          mag, portolási réteg (fwupd_port.h), segédek
-src/mqtt/          MQTT-darabprotokoll (2. változat), MQTT-felület (mqtt_if.h)
-src/port/mysc/     mysc-es illesztés (port, feladat, FW parancs)
-src/modem/sw_wan/  MQTT a sw_wan WAN-kártyán (wanmqtt)
-config/            a projektben maradó beállító fejlécek mintái
-test/              gazdagépes próba (bash test/run.sh)
-tools/             fwupd_copy.sh: másolat egy projektbe
-docs/              protokoll.md, architektura.md, mysc.md, sw_wan.md
+src/core/            mag, platformport (fwupd_port.h), segédek
+src/transport/mqtt/  MQTT-darabprotokoll (2. változat), a kapcsolat portja (fwupd_mqtt_port.h)
+src/port/mysc/       a platformport mysc-es megvalósítása (+ feladat, FW parancs)
+config/              a projektben maradó beállító fejléc mintája
+test/                gazdagépes próba (bash test/run.sh)
+tools/               fwupd_copy.sh: másolat egy projektbe
+docs/                protokoll.md, architektura.md, mysc.md
 ```
 
 ## Fordítás
@@ -29,13 +33,17 @@ A verziószám forrása: `src/core/fwupd_version.h` (`fwupdVERSION`).
 
 ## Használat
 
-`bash tools/fwupd_copy.sh --port mysc --modem sw_wan <projekt>/fwupd`, utána
-a beállító fejlécek és az indítás a `docs/architektura.md` szerint.
+`bash tools/fwupd_copy.sh --transport mqtt --port mysc <projekt>/fwupd`,
+utána a beállító fejléc, a kapcsolat portja és az indítás a
+`docs/architektura.md` szerint.
 
 ## Függőségek
 
 - mysc-es portnál: mysc ≥ 1.22.0 (`flash.h`, `hashes.h`, `ed25519.h`), a
   projekt saját példányából.
+- MQTT-szállításnál: egy MQTT-kliens a projektben, amelyre a projekt a
+  `fwupd_mqtt_port.h`-t megvalósítja (MasterGood:
+  `../satrax/MasterGoodProject/szzs_sw_eth_ksz8863_wan_host`).
 
 ## Dokumentáció
 

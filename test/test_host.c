@@ -1,5 +1,5 @@
 /*------------------------------------------------------------------------------
- * Gazdagepes proba: a mag (src/core) es az MQTT-szallitas (src/mqtt) egy hamis
+ * Gazdagepes proba: a mag (src/core) es az MQTT-szallitas (src/transport/mqtt) egy hamis
  * portolasi reteggel, hamis MQTT-vel es egy kis szervermodellel (protokoll
  * 2. valtozat, docs/protokoll.md). Futtatas: bash test/run.sh
  *----------------------------------------------------------------------------*/
@@ -10,7 +10,7 @@
 #include "fwupd_port.h"
 #include "fwupd_util.h"
 #include "fwupd_mqtt.h"
-#include "mqtt_if.h"
+#include "fwupd_mqtt_port.h"
 
 static int iFails;
 #define CHECK(c) do { if (!(c)) { printf("  HIBA %s:%d: %s\n", __FILE__, __LINE__, #c); iFails++; } } while (0)
@@ -69,8 +69,11 @@ void vFwupdPortReset(void) { iReset = 1; }
 /*------------------------------------------------------------------------------
  * Hamis MQTT
  *----------------------------------------------------------------------------*/
-static mqttif_sub_t *pxaSubs[4];
-static mqttif_pub_done_t vPendingDone;
+const char *pcTestDevId = "10.0.0.5";
+const char *pcTestHwId = "MG-FgA8AANRNTIxODMy";
+static fwupd_mqtt_sub_t *pxaSubs[4];
+static fwupd_mqtt_pub_done_t vPendingDone;
+static char caLastStatusTopic[100];
 static int iPendingDone;
 static char caStatusLog[4000][200];
 static int iStatusN;
@@ -80,19 +83,20 @@ static int iReqs;
 static int iSubAdds;
 static int iSubRemoves;
 
-void vMqttIfAddSubscribe(mqttif_sub_t *px_sub) {
+void vFwupdMqttPortSubscribe(fwupd_mqtt_sub_t *px_sub) {
   int i;
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { return; } }
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == NULL) { pxaSubs[i] = px_sub; px_sub->eConfirmed = E_BOOL_TRUE; iSubAdds++; return; } }
 }
-void vMqttIfRemoveSubscribe(mqttif_sub_t *px_sub) {
+void vFwupdMqttPortUnsubscribe(fwupd_mqtt_sub_t *px_sub) {
   int i;
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { pxaSubs[i] = NULL; px_sub->eConfirmed = E_BOOL_FALSE; iSubRemoves++; } }
 }
-E_BOOL_T eMqttIfPublish(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len, uint8_t uc_qos, E_BOOL_T e_retain, mqttif_pub_done_t v_done) {
+E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len, uint8_t uc_qos, E_BOOL_T e_retain, fwupd_mqtt_pub_done_t v_done) {
   (void)uc_qos; (void)e_retain;
   if (iPendingDone) { return E_BOOL_FALSE; }
   if (strstr(pc_topic, "/status")) {
+    snprintf(caLastStatusTopic, sizeof caLastStatusTopic, "%s", pc_topic);
     if (iStatusN < 4000) { memcpy(caStatusLog[iStatusN], puc_data, ul_len); caStatusLog[iStatusN][ul_len] = 0; iStatusN++; }
   } else if (strcmp(pc_topic, "fw/test/req") == 0) {
     memcpy(caLastReq, puc_data, ul_len); caLastReq[ul_len] = 0; iReqNew = 1; iReqs++;
@@ -101,10 +105,9 @@ E_BOOL_T eMqttIfPublish(const char *pc_topic, const uint8_t *puc_data, uint32_t 
   iPendingDone = 1;
   return E_BOOL_TRUE;
 }
-E_BOOL_T eMqttIfIsConnected(void) { return E_BOOL_TRUE; }
-E_BOOL_T eMqttIfIsIdle(void) { return E_BOOL_TRUE; }
-const char *pcMqttIfGetClientId(void) { return "rtumio-343436373435511700380052"; }
-uint32_t ulMqttIfRxMax(void) { return 2048; }
+E_BOOL_T eFwupdMqttPortIsConnected(void) { return E_BOOL_TRUE; }
+E_BOOL_T eFwupdMqttPortIsIdle(void) { return E_BOOL_TRUE; }
+uint32_t ulFwupdMqttPortRxMax(void) { return 2048; }
 
 static int iDeliver(const char *pc_topic, const char *pc_msg) {
   int i;
@@ -161,7 +164,7 @@ static void vSrvReq(void) {
   uint32_t ul_From, ul_I, ul_N;
   iReqNew = 0;
   vHex(ca_Id, ucaImgId, 16);
-  sprintf(ca_Want, "p=2 id=rtumio-343436373435511700380052 md5=%s chunk=%u from=", ca_Id, ulSrvChunk);
+  sprintf(ca_Want, "p=2 id=10.0.0.5 md5=%s chunk=%u from=", ca_Id, ulSrvChunk);
   CHECK(strncmp(caLastReq, ca_Want, strlen(ca_Want)) == 0);
   ul_From = (uint32_t)strtoul(caLastReq + strlen(ca_Want), NULL, 10);
   pc_M = strstr(caLastReq, " miss=");
@@ -273,7 +276,9 @@ int main(void) {
   vRun(600000);
   CHECK(iReset == 1);
   CHECK(memcmp(ucaStore, ucaImg, 40000) == 0);
-  CHECK(iHasStatus("p=2 st=run v=0.0.1 md5=1111"));
+  CHECK(iHasStatus("p=2 st=run hw=MG-FgA8AANRNTIxODMy v=0.0.1 md5=1111"));
+  CHECK(iHasStatus("p=2 st=dl hw=MG-FgA8AANRNTIxODMy md5="));
+  CHECK(strcmp(caLastStatusTopic, "fw/test/10.0.0.5/status") == 0);
   CHECK(iHasStatus("st=erase") && iHasStatus("st=dl") && iHasStatus("st=verify") && iHasStatus("st=reboot"));
   printf("  req=%d ido=%u ms\n", iReqs, ulMs);
 
@@ -351,6 +356,25 @@ int main(void) {
   CHECK(pxFwupdMqttStat()->ulOther >= 1);
   vRun(300000);
   CHECK(pxFwupdMqttStat()->ulInfoErr >= 1);
+  CHECK(iReset == 1);
+
+  printf("8. azonositok nelkul nincs status es req; utana potolja\n");
+  pcTestDevId = "";
+  vReinit();
+  vNewImage(2000, 256, 1);
+  vRun(1000);
+  CHECK(iStatusN == 0);
+  vSrvInfo(); vRun(2000);
+  CHECK(iStatusN == 0 && iReqs == 0);
+  pcTestDevId = "10.0.0.5";
+  pcTestHwId = "MG/rossz";
+  vRun(1000);
+  CHECK(iStatusN == 0 && iReqs == 0);
+  pcTestHwId = "MG-FgA8AANRNTIxODMy";
+  vRun(60000);
+  CHECK(iReqs > 0);
+  CHECK(strcmp(caLastStatusTopic, "fw/test/10.0.0.5/status") == 0);
+  vRun(300000);
   CHECK(iReset == 1);
 
   CHECK(pxFwupdMqttStat()->ulTrunc == 0);

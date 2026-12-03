@@ -1,7 +1,7 @@
 #include "fwupd_mqtt.h"
 #include "fwupd_core.h"
 #include "fwupd_port.h"
-#include "mqtt_if.h"
+#include "fwupd_mqtt_port.h"
 
 /*------------------------------------------------------------------------------
  * Allapot
@@ -10,9 +10,9 @@
 static char caTopicInfo[48];
 static char caTopicReq[48];
 static char caTopicData[48];
-static char caTopicStatus[16UL + (sizeof fwupdTYPE) + fwupdCLIENT_ID_MAX];
-static mqttif_sub_t xSubInfo;
-static mqttif_sub_t xSubData;
+static char caTopicStatus[16UL + (sizeof fwupdTYPE) + fwupdDEVICE_ID_MAX];
+static fwupd_mqtt_sub_t xSubInfo;
+static fwupd_mqtt_sub_t xSubData;
 
 /* a beerkezett bejelentes (a visszahivas masolja, a feladat dolgozza fel) */
 static char caInfo[fwupdINFO_MAX + 1UL];
@@ -30,11 +30,11 @@ static uint32_t ulWinFrom;       /* az aktualis ablak: [ulWinFrom, ulWinEnd) */
 static uint32_t ulWinEnd;
 
 /* kuldes */
-static char caStatus[200];
+static char caStatus[160UL + fwupdHW_ID_MAX];
 static E_BOOL_T eStatusDue;
 static E_BOOL_T eRebootQueued;   /* az st=reboot kuldese elindult */
-/* "p=2 id=" 7, kliens, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
-static char caReq[80UL + fwupdCLIENT_ID_MAX + (2UL * fwupdWIN_BYTES)];
+/* "p=2 id=" 7, eszkozazonosito, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
+static char caReq[80UL + fwupdDEVICE_ID_MAX + (2UL * fwupdWIN_BYTES)];
 static E_BOOL_T eReqDue;
 static E_BOOL_T eRunSent;
 static uint32_t ulRunSentAt;
@@ -58,6 +58,31 @@ static void prvvPutLe(uint8_t *puc_p, uint32_t ul_v, uint32_t ul_n) {
 }
 /*----------------------------------------------------------------------------*/
 
+/* Igaz, ha pc_id ervenyes azonosito: 1..ul_max karakter a [A-Za-z0-9_.-]
+ * halmazbol (a topicban es a mezokben ez megy at minden kliensen). */
+static E_BOOL_T prveIdOk(const char *pc_id, uint32_t ul_max) {
+  uint32_t ul_I;
+  char c_C;
+
+  if (pc_id eq_eq ptrNULL) { return E_BOOL_FALSE; } else { ; }
+  for (ul_I = 0UL; pc_id[ul_I] not_eq (char)CHAR_CODE_NULL; ul_I++) {
+    if (ul_I >= ul_max) { return E_BOOL_FALSE; } else { ; }
+    c_C = pc_id[ul_I];
+    if (((c_C >= 'A') and (c_C <= 'Z')) or ((c_C >= 'a') and (c_C <= 'z')) or ((c_C >= '0') and (c_C <= '9'))
+        or (c_C eq_eq '_') or (c_C eq_eq '.') or (c_C eq_eq '-')) { ; } else { return E_BOOL_FALSE; }
+  }
+  return (ul_I > 0UL) ? E_BOOL_TRUE : E_BOOL_FALSE;
+}
+/*----------------------------------------------------------------------------*/
+
+/* Igaz, ha mindket azonosito ervenyes (D-002): addig sem status, sem req nem
+ * megy ki (pl. a MasterGoodban az IP a WAN-kartya indulasa utan derul ki). */
+static E_BOOL_T prveIdsOk(void) {
+  if (prveIdOk(fwupdDEVICE_ID(), fwupdDEVICE_ID_MAX) not_eq E_BOOL_TRUE) { return E_BOOL_FALSE; } else { ; }
+  return prveIdOk(fwupdHW_ID(), fwupdHW_ID_MAX);
+}
+/*----------------------------------------------------------------------------*/
+
 /*------------------------------------------------------------------------------
  * Allapotjelentes: p=2 st=... (QoS 0); egyszerre egy var kuldesre, az ujabb
  * felulirja.
@@ -68,9 +93,14 @@ static void prvvStatus(const char *pc_st, const char *pc_why) {
   uint32_t ul_Chunks;
   uint32_t ul_Got;
 
+  /* azonositok nelkul nem jelentunk (a hw= mezo es a topic belole keszul) */
+  if (prveIdsOk() not_eq E_BOOL_TRUE) { return; } else { ; }
   vFwupdTxtInit(ptr(x_Txt), caStatus, (uint32_t)(sizeof caStatus));
   vFwupdTxtStr(ptr(x_Txt), "p=" fwupdPROTO " st=");
   vFwupdTxtStr(ptr(x_Txt), pc_st);
+  /* a hardverazonosito minden allapotban, az st= utan (D-003) */
+  vFwupdTxtStr(ptr(x_Txt), " hw=");
+  vFwupdTxtStr(ptr(x_Txt), fwupdHW_ID());
   if ((pc_st[0] eq_eq 'r') and (pc_st[1] eq_eq 'u')) {
     /* run: a futo program */
     vFwupdTxtStr(ptr(x_Txt), " v=");
@@ -103,7 +133,7 @@ static void prvvStatusDone(uint32_t ul_result) {
 /*----------------------------------------------------------------------------*/
 
 /*------------------------------------------------------------------------------
- * req: p=2 id=<kliens> md5=<cel> chunk=<n> from=<index> miss=<bitterkep>
+ * req: p=2 id=<eszkozazonosito> md5=<cel> chunk=<n> from=<index> miss=<bitterkep>
  * Az ablak az elso hianyzo darabnal kezdodik, legfeljebb fwupdWIN_BYTES * 8
  * darab. Hamis, ha nincs hianyzo darab.
  *----------------------------------------------------------------------------*/
@@ -127,7 +157,7 @@ static E_BOOL_T prveBuildReq(void) {
   ulWinEnd = ul_From + ul_Count;
   vFwupdTxtInit(ptr(x_Txt), caReq, (uint32_t)(sizeof caReq));
   vFwupdTxtStr(ptr(x_Txt), "p=" fwupdPROTO " id=");
-  vFwupdTxtStr(ptr(x_Txt), pcMqttIfGetClientId());
+  vFwupdTxtStr(ptr(x_Txt), fwupdDEVICE_ID());
   vFwupdTxtStr(ptr(x_Txt), " md5=");
   vFwupdTxtHex(ptr(x_Txt), pucFwupdCoreTargetId(), 16UL);
   vFwupdTxtStr(ptr(x_Txt), " chunk="); vFwupdTxtDec(ptr(x_Txt), ulFwupdCoreChunk());
@@ -157,19 +187,33 @@ static E_BOOL_T prveWindowDone(void) {
 }
 /*----------------------------------------------------------------------------*/
 
+/* A status topic: fw/<tipus>/<eszkozazonosito>/status, minden kuldes elott,
+ * mert az eszkozazonosito futas kozben derulhet ki. Hamis, ha nem fer el. */
+static E_BOOL_T prveBuildStatusTopic(void) {
+  fwupd_txt_t x_Txt;
+
+  vFwupdTxtInit(ptr(x_Txt), caTopicStatus, (uint32_t)(sizeof caTopicStatus));
+  vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/"); vFwupdTxtStr(ptr(x_Txt), fwupdDEVICE_ID()); vFwupdTxtStr(ptr(x_Txt), "/status");
+  if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
+  return E_BOOL_TRUE;
+}
+/*----------------------------------------------------------------------------*/
+
 static void prvvSend(void) {
-  if (eMqttIfIsConnected() not_eq E_BOOL_TRUE) { return; } else { ; }
+  if (eFwupdMqttPortIsConnected() not_eq E_BOOL_TRUE) { return; } else { ; }
+  if (prveIdsOk() not_eq E_BOOL_TRUE) { return; } else { ; }
   /* indulas utan egyszer st=run */
   if ((eRunSent not_eq E_BOOL_TRUE) and (eStatusDue not_eq E_BOOL_TRUE) and (eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE)) { prvvStatus("run", (const char *)ptrNULL); } else { ; }
   if (eStatusDue eq_eq E_BOOL_TRUE) {
-    if (eMqttIfPublish(caTopicStatus, (const uint8_t *)caStatus, ulFwupdStrLen(caStatus), 0U, E_BOOL_FALSE, prvvStatusDone) eq_eq E_BOOL_TRUE) {
+    if (prveBuildStatusTopic() not_eq E_BOOL_TRUE) { eStatusDue = E_BOOL_FALSE; return; } else { ; }
+    if (eFwupdMqttPortPublish(caTopicStatus, (const uint8_t *)caStatus, ulFwupdStrLen(caStatus), 0U, E_BOOL_FALSE, prvvStatusDone) eq_eq E_BOOL_TRUE) {
       eStatusDue = E_BOOL_FALSE;
       if (eFwupdCoreState() eq_eq E_FWUPD_ST_REBOOT) { eRebootQueued = E_BOOL_TRUE; } else { ; }
     } else { ; }
   }
   else if ((eReqDue eq_eq E_BOOL_TRUE) and (eDlRunning eq_eq E_BOOL_TRUE)) {
     if (prveBuildReq() not_eq E_BOOL_TRUE) { eReqDue = E_BOOL_FALSE; return; } else { ; }
-    if (eMqttIfPublish(caTopicReq, (const uint8_t *)caReq, ulFwupdStrLen(caReq), 1U, E_BOOL_FALSE, (mqttif_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
+    if (eFwupdMqttPortPublish(caTopicReq, (const uint8_t *)caReq, ulFwupdStrLen(caReq), 1U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
       eReqDue = E_BOOL_FALSE;
       ulLastReqOrProg = ulFwupdPortMs();
       xStat.ulReqs++;
@@ -240,7 +284,7 @@ static void prvvOnInfoTask(void) {
 /*----------------------------------------------------------------------------*/
 
 /*------------------------------------------------------------------------------
- * Visszahivasok (az MQTT-megvalositas feladatabol)
+ * Visszahivasok (az MQTT-kliens feladatabol)
  *----------------------------------------------------------------------------*/
 static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len) {
   uint32_t ul_I;
@@ -313,7 +357,7 @@ static void prvvOnData(const char *pc_topic, const uint8_t *puc_data, uint32_t u
  * A feladat
  *----------------------------------------------------------------------------*/
 static void prvvStopDl(void) {
-  if (eDataSubAdded eq_eq E_BOOL_TRUE) { vMqttIfRemoveSubscribe(ptr(xSubData)); } else { ; }
+  if (eDataSubAdded eq_eq E_BOOL_TRUE) { vFwupdMqttPortUnsubscribe(ptr(xSubData)); } else { ; }
   eDataSubAdded = E_BOOL_FALSE;
   eDlRunning = E_BOOL_FALSE;
   eReqDue = E_BOOL_FALSE;
@@ -355,8 +399,8 @@ void vFwupdMqttTask(void) {
   /* A data-feliratkozas a mag allapotat koveti: letoltes kozben kell, kulonben nem. */
   if (eFwupdCoreState() eq_eq E_FWUPD_ST_DL) {
     if (eDataSubAdded not_eq E_BOOL_TRUE) {
-      if (eMqttIfIsConnected() eq_eq E_BOOL_TRUE) {
-        vMqttIfAddSubscribe(ptr(xSubData));
+      if (eFwupdMqttPortIsConnected() eq_eq E_BOOL_TRUE) {
+        vFwupdMqttPortSubscribe(ptr(xSubData));
         eDataSubAdded = E_BOOL_TRUE;
         eDlRunning = E_BOOL_FALSE;
         ulSubTime = ulFwupdPortMs();
@@ -413,6 +457,11 @@ void vFwupdMqttStatusText(fwupd_txt_t *px_txt) {
   vFwupdTxtStr(px_txt, " type=" fwupdTYPE " p=" fwupdPROTO);
   vFwupdTxtStr(px_txt, " own=");
   if (eFwupdCoreOwnId(uca_Own) eq_eq E_BOOL_TRUE) { vFwupdTxtHex(px_txt, uca_Own, 16UL); } else { vFwupdTxtStr(px_txt, "unknown"); }
+  /* az azonositok: amig nem ervenyesek, sem status, sem req nem megy ki */
+  vFwupdTxtStr(px_txt, "\r\ndev=");
+  if (prveIdOk(fwupdDEVICE_ID(), fwupdDEVICE_ID_MAX) eq_eq E_BOOL_TRUE) { vFwupdTxtStr(px_txt, fwupdDEVICE_ID()); } else { vFwupdTxtStr(px_txt, "(none)"); }
+  vFwupdTxtStr(px_txt, " hw=");
+  if (prveIdOk(fwupdHW_ID(), fwupdHW_ID_MAX) eq_eq E_BOOL_TRUE) { vFwupdTxtStr(px_txt, fwupdHW_ID()); } else { vFwupdTxtStr(px_txt, "(none)"); }
   vFwupdTxtStr(px_txt, "\r\ntarget="); vFwupdTxtHex(px_txt, pucFwupdCoreTargetId(), 16UL);
   vFwupdTxtStr(px_txt, " v="); vFwupdTxtStr(px_txt, pcFwupdCoreTargetVer());
   vFwupdTxtStr(px_txt, " valid="); vFwupdTxtDec(px_txt, (eFwupdCoreTargetValid() eq_eq E_BOOL_TRUE) ? 1UL : 0UL);
@@ -441,12 +490,12 @@ void vFwupdMqttStatusText(fwupd_txt_t *px_txt) {
 }
 /*----------------------------------------------------------------------------*/
 
-/* A modem MQTT-megvalositasanak inditasa utan (a kliensazonosito ott keszul). */
+/* Egyszer, indulaskor; az MQTT-kapcsolatnak meg nem kell elnek lennie. */
 E_BOOL_T eFwupdMqttInit(void) {
   fwupd_txt_t x_Txt;
 
   vFwupdCoreInit();
-  vFwupdCoreSetQuietFn(eMqttIfIsIdle);
+  vFwupdCoreSetQuietFn(eFwupdMqttPortIsIdle);
   eInfoNew = E_BOOL_FALSE;
   eDataSubAdded = E_BOOL_FALSE;
   eDlRunning = E_BOOL_FALSE;
@@ -460,19 +509,17 @@ E_BOOL_T eFwupdMqttInit(void) {
   vFwupdTxtInit(ptr(x_Txt), caTopicInfo, (uint32_t)(sizeof caTopicInfo)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/info");
   vFwupdTxtInit(ptr(x_Txt), caTopicReq, (uint32_t)(sizeof caTopicReq)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/req");
   vFwupdTxtInit(ptr(x_Txt), caTopicData, (uint32_t)(sizeof caTopicData)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/data");
-  vFwupdTxtInit(ptr(x_Txt), caTopicStatus, (uint32_t)(sizeof caTopicStatus));
-  vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/"); vFwupdTxtStr(ptr(x_Txt), pcMqttIfGetClientId()); vFwupdTxtStr(ptr(x_Txt), "/status");
-  if ((x_Txt.eOverflow eq_eq E_BOOL_TRUE) or (ulFwupdStrLen(pcMqttIfGetClientId()) > fwupdCLIENT_ID_MAX)) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
+  caTopicStatus[0] = (char)CHAR_CODE_NULL;
   /* az info-ra mindig, a data-ra csak letoltes kozben */
   xSubInfo.pcFilter = caTopicInfo;
   xSubInfo.ucQos = 0U;
   xSubInfo.vReceive = prvvOnInfo;
-  vMqttIfAddSubscribe(ptr(xSubInfo));
+  vFwupdMqttPortSubscribe(ptr(xSubInfo));
   xSubData.pcFilter = caTopicData;
   xSubData.ucQos = 0U;
   xSubData.vReceive = prvvOnData;
-  /* hamis: a kliensazonosito hosszabb fwupdCLIENT_ID_MAX-nal, vagy a modem nem
-   * fogad akkora uzenetet, amekkora darabot elfogadnank */
-  return ((fwupdCHUNK_MAX * 4UL / 3UL) + 80UL <= ulMqttIfRxMax()) ? E_BOOL_TRUE : E_BOOL_FALSE;
+  /* hamis: az MQTT-kliens nem fogad akkora uzenetet, amekkora darabot
+   * elfogadnank */
+  return ((fwupdCHUNK_MAX * 4UL / 3UL) + 80UL <= ulFwupdMqttPortRxMax()) ? E_BOOL_TRUE : E_BOOL_FALSE;
 }
 /*----------------------------------------------------------------------------*/

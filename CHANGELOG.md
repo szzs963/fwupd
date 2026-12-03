@@ -10,16 +10,48 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Added
 
 - `tools/fwupd_copy.sh --rev <tag>`: a másolat egy tag (vagy commit) tartalmából.
-- Az `MQTT` konzolparancs a hibás keretek számát (`rxbad`) okonként is kiírja:
-  `rxbadto` (az adat nem ért be `wanmqttT_BIN_MS` alatt), `rxbadtrail` (rossz
-  záró `<CR><LF>`) (*wanmqtt.c*).
-  - az `rxbad=` megmarad, értéke a kettő összege
+- `hw=<hardverazonosító>` mező minden `status`-ban, az `st=` után
+  (*fwupd_mqtt.c*, *docs/protokoll.md*); a fw-szerver ebből ismeri fel a
+  hardvercserét.
+  - a `p=2` marad; a fw-szerver `parse_status`-a a mezőt elfogadja
+  - DECISIONS.md D-003
+- Az `FW` konzolparancs második sora a két azonosító: `dev=`, `hw=` (`(none)`,
+  ha üres vagy hibás).
 
 ### Changed
+
+- [TÖRÉS] A status topic és a `req` `id=` mezője az eszközazonosító, amelyet a
+  projekt ad a kötelező `fwupdDEVICE_ID()`-val; a hardverazonosítót a kötelező
+  `fwupdHW_ID()` (*fwupd_config.h*). Eddig mindkét helyen a kliensazonosító állt.
+  - teendő: a projekt `fwupd_config.h`-jába a két makró (minta:
+    *config/fwupd_config.h.example*); hiányuk fordítási hiba
+  - amíg valamelyik üres vagy hibás (`[A-Za-z0-9_.-]`, 1–64 karakter), sem
+    `status`, sem `req` nem megy ki
+  - a `fwupdCLIENT_ID_MAX` helyett `fwupdDEVICE_ID_MAX` (és új `fwupdHW_ID_MAX`);
+    a régi név megadása fordítási hiba
+  - DECISIONS.md D-002
+- [TÖRÉS] Új szerkezet: `src/mqtt/` → `src/transport/mqtt/`; az MQTT-felület
+  (`mqtt_if.h`) helyett a szállítás portja, *fwupd_mqtt_port.h*, amelyet a
+  projekt valósít meg a saját MQTT-kliensére.
+  - függvények: `vFwupdMqttPortSubscribe`, `vFwupdMqttPortUnsubscribe`,
+    `eFwupdMqttPortPublish`, `eFwupdMqttPortIsConnected`,
+    `eFwupdMqttPortIsIdle`, `ulFwupdMqttPortRxMax`; típus: `fwupd_mqtt_sub_t`
+    (a `pxNext` és `ulResult` helyett `pvImpl`)
+  - a `pcMqttIfGetClientId()` megszűnt: a kliensazonosító a kliens beállítása
+  - másolás: `fwupd_copy.sh --transport mqtt --port mysc` (a `--modem` helyett);
+    a szkript a korábbi másolat megszűnt könyvtárait is törli
+  - DECISIONS.md D-001
 
 ### Deprecated
 
 ### Removed
+
+- [TÖRÉS] A WAN-kártya kezelője (`src/modem/sw_wan/`, `wanmqtt`,
+  *config/wanmqtt_config.h.example*, *docs/sw_wan.md*) kikerült: saját repója
+  `../satrax/MasterGoodProject/szzs_sw_eth_ksz8863_wan_host` (modul: `wanhost`).
+  - teendő: a projekt onnan veszi át, és valósítja meg rá a *fwupd_mqtt_port.h*-t
+  - az ott folytatódó `rxbadto`/`rxbadtrail` bontás (601e9af) ezzel innen kikerült
+  - DECISIONS.md D-001
 
 ### Fixed
 
@@ -28,6 +60,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- `bash test/run.sh` hibátlan, új esettel: késve megjelenő azonosítók. Padpróba
+  és fogyasztó projektben fordítás még nincs (a rtum_io átállása a `wanhost`-ra
+  vár).
 
 ## [0.1.0] - 2026-12-03 16:07
 

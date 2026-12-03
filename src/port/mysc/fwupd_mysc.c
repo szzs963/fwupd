@@ -219,9 +219,9 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cm
 }
 /*----------------------------------------------------------------------------*/
 
-/* A modem MQTT-megvalositasanak PostInitialize-a utan (a kliensazonosito ott
- * keszul). Hamis, ha a modem nem fogad akkora uzenetet, amekkora darabot a
- * beallitas enged (fwupdCHUNK_MAX). */
+/* Indulaskor, a projekt MQTT-kliensenek inditasa utan. Hamis, ha az MQTT-
+ * kliens nem fogad akkora uzenetet, amekkora darabot a beallitas enged
+ * (fwupdCHUNK_MAX). */
 E_BOOL_T eFwupdMyscInitialize(void) {
   E_BOOL_T e_Ok;
 

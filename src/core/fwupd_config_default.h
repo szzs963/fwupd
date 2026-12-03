@@ -43,8 +43,14 @@
 #ifndef fwupdT_RUNSTAT_MS
 #define fwupdT_RUNSTAT_MS     (600000UL)
 #endif
-#ifndef fwupdCLIENT_ID_MAX
-#define fwupdCLIENT_ID_MAX    (64UL)      /* a kliensazonosito leghosszabb alakja (req, status topic) */
+#ifdef fwupdCLIENT_ID_MAX
+#error "fwupd: a fwupdCLIENT_ID_MAX helyett fwupdDEVICE_ID_MAX (D-002)"
+#endif
+#ifndef fwupdDEVICE_ID_MAX
+#define fwupdDEVICE_ID_MAX    (64UL)      /* az eszkozazonosito leghosszabb alakja (status topic, req id=) */
+#endif
+#ifndef fwupdHW_ID_MAX
+#define fwupdHW_ID_MAX        (64UL)      /* a hardverazonosito leghosszabb alakja (status hw=) */
 #endif
 #ifndef fwupdBAD_MAX
 #define fwupdBAD_MAX          (4UL)       /* a tiltolista hossza */

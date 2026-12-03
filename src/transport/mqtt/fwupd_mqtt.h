@@ -3,15 +3,28 @@
 
 /*------------------------------------------------------------------------------
  * Szallitas: az MQTT-darabprotokoll 2. valtozata (docs/protokoll.md) a mag
- * (src/core) es az MQTT-felulet (mqtt_if.h) kozott.
+ * (src/core) es az MQTT-kapcsolat (fwupd_mqtt_port.h, a projekt adja) kozott.
  *
- * Hasznalat: a modem MQTT-megvalositasanak inditasa utan (a kliensazonosito
- * ekkor mar kesz) egyszer eFwupdMqttInit(), utana a vFwupdMqttTask()
+ * Hasznalat: indulaskor egyszer eFwupdMqttInit(), utana a vFwupdMqttTask()
  * rendszeresen (pl. a mysc feladatabol, src/port/mysc/fwupd_mysc.c).
+ *
+ * A projekt fwupd_config.h-jaban kotelezo (D-002), mindketto const char *-ot
+ * ad, a [A-Za-z0-9_.-] halmazbol; amig valamelyik ures vagy hibas, sem status,
+ * sem req nem megy ki:
+ *   fwupdDEVICE_ID()  az eszkozazonosito: a status topicban es a req id=
+ *                     mezojeben (MasterGood: a fix IP)
+ *   fwupdHW_ID()      a hardverazonosito: a status hw= mezoje (D-003)
  *----------------------------------------------------------------------------*/
 
 #include "fwupd_defs.h"
 #include "fwupd_util.h"
+
+#ifndef fwupdDEVICE_ID
+#error "fwupd: a fwupdDEVICE_ID() kotelezo (fwupd_config.h, D-002)"
+#endif
+#ifndef fwupdHW_ID
+#error "fwupd: a fwupdHW_ID() kotelezo (fwupd_config.h, D-002)"
+#endif
 
 #define fwupdPROTO           "2"
 #define fwupdINFO_MAX        (300UL)   /* a leghosszabb elfogadott info */

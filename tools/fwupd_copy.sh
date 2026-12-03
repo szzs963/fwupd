@@ -1,39 +1,42 @@
 #!/bin/bash
-# A fwupd rogzitett verzioju masolata egy projektbe (D-010).
+# A fwupd rogzitett verzioju masolata egy projektbe (rtum_io D-010, D-001).
 #
-#   bash tools/fwupd_copy.sh [--rev v0.1.0] [--port mysc] [--modem sw_wan] [--force] <cel-konyvtar>
+#   bash tools/fwupd_copy.sh [--rev v0.2.0] --transport mqtt [--port mysc] [--force] <cel-konyvtar>
 #
 # --rev: egy tag vagy commit tartalma (ajanlott: a kiadott tag); nelkule a
 # munkakonyvtare.
 #
-# Masolja: src/core, src/mqtt, es a megadott port / modem konyvtarat a
-# <cel-konyvtar> ala (core/, mqtt/, port/<p>/, modem/<m>/), es megirja az
+# Masolja: src/core, a megadott szallitas es port konyvtarat a <cel-konyvtar>
+# ala (core/, transport/<t>/, port/<p>/), es megirja az
 # info.txt-t (verzio, commit, fajlok sha256-a). Ha a celban mar van info.txt,
 # elobb ellenorzi, hogy a fajlok azonosak-e az ott feljegyzettel: kezi
 # eltereskor megall (--force: felulirja).
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-PORT=""; MODEM=""; FORCE=0; DST=""; REV=""
+PORT=""; TRANSPORT=""; FORCE=0; DST=""; REV=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --port) PORT="$2"; shift 2 ;;
-    --modem) MODEM="$2"; shift 2 ;;
+    --transport) TRANSPORT="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     --rev) REV="$2"; shift 2 ;;
     -*) echo "ismeretlen kapcsolo: $1" >&2; exit 2 ;;
     *) DST="$1"; shift ;;
   esac
 done
-[ -n "$DST" ] || { echo "hasznalat: $0 [--port mysc] [--modem sw_wan] [--force] <cel>" >&2; exit 2; }
+USAGE="hasznalat: $0 [--rev <tag>] --transport mqtt [--port mysc] [--force] <cel>"
+[ -n "$DST" ] || { echo "$USAGE" >&2; exit 2; }
+[ -n "$TRANSPORT" ] || { echo "$USAGE" >&2; exit 2; }
 TREE="$SRC"
 if [ -n "$REV" ]; then
   TREE="$(mktemp -d)"
   trap 'rm -rf "$TREE"' EXIT
   git -C "$SRC" archive "$REV" src | tar -x -C "$TREE"
 fi
-DIRS="core mqtt"
+DIRS="core"
+[ -d "$TREE/src/transport/$TRANSPORT" ] || { echo "nincs ilyen szallitas: $TRANSPORT" >&2; exit 2; }
+DIRS="$DIRS transport/$TRANSPORT"
 [ -n "$PORT" ] && { [ -d "$TREE/src/port/$PORT" ] || { echo "nincs ilyen port: $PORT" >&2; exit 2; }; DIRS="$DIRS port/$PORT"; }
-[ -n "$MODEM" ] && { [ -d "$TREE/src/modem/$MODEM" ] || { echo "nincs ilyen modem: $MODEM" >&2; exit 2; }; DIRS="$DIRS modem/$MODEM"; }
 
 # kezi elteres a korabbi masolathoz kepest
 if [ -f "$DST/info.txt" ]; then
@@ -50,6 +53,13 @@ fi
 VER=$(sed -n 's/^#define fwupdVERSION *"\(.*\)".*/\1/p' "$TREE/src/core/fwupd_version.h")
 if [ -n "$REV" ]; then COMMIT=$(git -C "$SRC" describe --always --tags "$REV")
 else COMMIT=$(git -C "$SRC" describe --always --dirty --tags 2>/dev/null || echo "ismeretlen"); fi
+# a korabbi masolat reszei (ha azota mas a szerkezet, ne maradjon regi konyvtar)
+if [ -f "$DST/info.txt" ]; then
+  for D in $(sed -n 's/^reszek: //p' "$DST/info.txt"); do
+    case "$D" in *..*|/*) ;; *) rm -rf "${DST:?}/$D" ;; esac
+    rmdir -p "$DST/$(dirname "$D")" 2>/dev/null || true
+  done
+fi
 for D in $DIRS; do
   rm -rf "${DST:?}/$D"
   mkdir -p "$DST/$D"

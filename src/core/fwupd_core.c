@@ -318,7 +318,7 @@ static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T *pe_sigBad) {
 }
 /*----------------------------------------------------------------------------*/
 
-/* A tar torlese; csak csendes modem mellett kezdjuk (a torles alatt a CPU
+/* A tar torlese; csak csendes kapcsolat mellett kezdjuk (a torles alatt a CPU
  * allhat, a soros vonalon bajtok veszhetnek el), legfeljebb
  * fwupdT_IDLEWAIT_MS varakozas utan barhogy. */
 static E_FWUPD_RES_T prveEraseStep(void) {
