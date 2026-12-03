@@ -10,6 +10,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Added
 
 - `tools/fwupd_copy.sh --rev <tag>`: a másolat egy tag (vagy commit) tartalmából.
+- Az `MQTT` konzolparancs a hibás keretek számát (`rxbad`) okonként is kiírja:
+  `rxbadto` (az adat nem ért be `wanmqttT_BIN_MS` alatt), `rxbadtrail` (rossz
+  záró `<CR><LF>`) (*wanmqtt.c*).
+  - az `rxbad=` megmarad, értéke a kettő összege
 
 ### Changed
 

@@ -107,7 +107,9 @@ A beérkező üzenet minden illeszkedő feliratkozás visszahívását megkapja
 üzenet csak akkor jut az alkalmazáshoz, ha a záró `<CR><LF>` is a helyén van, és
 az adat 1 s-on belül beért. Ha a soros vonalon bájt veszett el (pl. flash-törlés
 alatt, amikor a CPU áll), a keret eldobódik (`rxbad`), és a feldolgozás a
-következő sortól folytatódik. Így elveszett bájt miatt nem jut hamis adat az
+következő sortól folytatódik. Az `MQTT` parancs az `rxbad` mellett okonként is
+kiírja: `rxbadto` (az adat nem ért be 1 s alatt), `rxbadtrail` (a záró
+`<CR><LF>` nem a helyén volt). Így elveszett bájt miatt nem jut hamis adat az
 alkalmazáshoz; a hiányzó üzenetet az alkalmazásnak kell pótolnia (pl. újrakérés).
 
 ## Konzol

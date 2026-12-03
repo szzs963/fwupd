@@ -434,7 +434,7 @@ static void prvvRx(void) {
   if ((eBinActive eq_eq E_BOOL_TRUE) and ((ulGetTickInMs() - ulBinStart) > wanmqttT_BIN_MS)) {
     eBinActive = E_BOOL_FALSE;
     ulBinRemain = 0UL;
-    ulRxBad++;
+    ulRxBadTo++;
   } else { ; }
   for (uy_i = 0U; uy_i < wanmqttRX_PER_PASS; uy_i++) {
     if (eFifoIsEmpty(wanmqttRX_FIFO) eq_eq E_BOOL_TRUE) { break; } else { ; }
@@ -461,7 +461,7 @@ static void prvvRx(void) {
       /* hibas keret: eldobjuk, a bajt a sorfeldolgozohoz megy */
       eBinActive = E_BOOL_FALSE;
       uyBinTrail = 0U;
-      ulRxBad++;
+      ulRxBadTrail++;
       uyLineLen = 0U;
     } else { ; }
     if ((uc_Byte eq_eq 0x0dU) or (uc_Byte eq_eq 0x0aU)) {
@@ -1005,7 +1005,9 @@ threadSTATIC_FUNCTION(prveCliCmdMqtt(UBaseType_t uy_argc, char *pca_argv[], cli_
     prvvTxtStr(ptr(x_Txt), " lastres="); prvvTxtDec(ptr(x_Txt), ulLastPubRes);
     prvvTxtStr(ptr(x_Txt), " rx="); prvvTxtDec(ptr(x_Txt), ulRxCount);
     prvvTxtStr(ptr(x_Txt), " drop="); prvvTxtDec(ptr(x_Txt), ulDropTotal);
-    prvvTxtStr(ptr(x_Txt), " rxbad="); prvvTxtDec(ptr(x_Txt), ulRxBad);
+    prvvTxtStr(ptr(x_Txt), " rxbad="); prvvTxtDec(ptr(x_Txt), ulRxBadTo + ulRxBadTrail);
+    prvvTxtStr(ptr(x_Txt), " rxbadto="); prvvTxtDec(ptr(x_Txt), ulRxBadTo);
+    prvvTxtStr(ptr(x_Txt), " rxbadtrail="); prvvTxtDec(ptr(x_Txt), ulRxBadTrail);
     prvvTxtStr(ptr(x_Txt), " uns="); prvvTxtDec(ptr(x_Txt), ulUnsDone);
     prvvTxtStr(ptr(x_Txt), " unsq="); prvvTxtDec(ptr(x_Txt), (uint32_t)uyUnsCount);
     prvvTxtStr(ptr(x_Txt), " unsres="); prvvTxtDec(ptr(x_Txt), ulLastUnsRes);

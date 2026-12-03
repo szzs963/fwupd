@@ -209,7 +209,8 @@ static uint32_t ulPubOk;
 static uint32_t ulPubFail;
 static uint32_t ulLastPubRes;
 static uint32_t ulRxCount;
-static uint32_t ulRxBad;
+static uint32_t ulRxBadTo;    /* hibas keret: a hossz nem telt be wanmqttT_BIN_MS alatt */
+static uint32_t ulRxBadTrail; /* hibas keret: nem CR LF zarja */
 static uint32_t ulUnsDone;
 static uint32_t ulLastUnsRes;
 static uint32_t ulConnectedSince;

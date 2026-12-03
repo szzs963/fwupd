@@ -13,8 +13,12 @@
 
 ## Következő lépések (TODO.md)
 
-1. wanmqtt: az `rxbad` bontása (`rxbadto`, `rxbadtrail`); kicsi, a
-   wanmqtt.c-ben a két `ulRxBad++` helyén. Padpróba a rtum_io-ban, utána 0.1.1.
+1. **rxbad-bontás: kód kész** (develop), padpróba hátra (a rtum_io-ban,
+   a hardver mellett, 2026-12-04): `fwupd_copy.sh --port mysc --modem sw_wan`
+   a develop-ról, fordítás, `MQTT` parancs: `rxbad=` mellett `rxbadto=`,
+   `rxbadtrail=`, és `rxbad` = a kettő összege (pl. a WAN-kártya
+   visszakapcsolása után). Utána: CHANGELOG `Verification`, majd az
+   azonosítók (lent), és a kiadás.
 2. Quectel MQTT-megvalósítás (`src/modem/quectel/`): BC660K (trzj,
    `/media/wrkvol/Projects/satrax/sw/trzj/src/drivers/bc660k/`), BG (RTU6 ccmod).
    Előtte a BC660K `+QMTRECV` vételi korlátjának mérése.
@@ -26,7 +30,8 @@ Azonosítók az alkalmazástól: kliensazonosító (`client_id`), eszközazonos�
 (`device_id`, a topicban) és hardverazonosító (`hw_id`, új `hw=` mező a
 `status`-ban); a fwupd csak a keretet adja (átadás az
 alkalmazástól). Részletek: `TODO.md`. Sorrend (a felhasználó döntése): az 1. pont
-(rxbad) után, a Quectel előtt.
+(rxbad) után, a Quectel előtt; kódváltozás, így a rtum_io beállító fejléce is
+módosul.
 
 ## Hasznos
 
