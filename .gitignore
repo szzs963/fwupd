@@ -1,0 +1,21 @@
+# --- build-kimenet ---
+/build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# --- kiadási csomagok ---
+*.zip
+
+# --- szerkesztő, OS ---
+*~
+\#*\#
+.#*
+.DS_Store
+
+# --- helyi, nem repó-tartalom ---
+/temp/
+
+# A dokumentáció (*.md, docs/, CLAUDE.md) SZÁNDÉKOSAN nincs kizárva.

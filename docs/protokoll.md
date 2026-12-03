@@ -1,0 +1,177 @@
+# MQTT-darabprotokoll, 2. változat
+
+**Állapot:** tervezet (2026-12-03), egyeztetés alatt a fw_server munkamenettel
+(`szzs-sw-fw-server-1b`). A protokoll leírása csak itt található (D-010); a
+szerver és a projektek erre hivatkoznak. Az 1. változat (bináris `data`, teljes
+bittérkép a `req`-ben, `../satrax/MasterGoodProject/szzs_sw_rtum_io/docs/fw_mqtt.md`)
+megszűnik: sem az eszköz, sem a szerver nem tartja meg, mert nincs terepi eszköz.
+
+Ami az 1. változathoz képest változik:
+- a `data` szöveges, a darab Base64-ben (a BC660K a `+QMTRECV`-ben idézőjelek
+  között, szövegként adja át a tartalmat);
+- a darabméret 32–1024 (2 hatványa), eszköztípusonként a szerveren;
+- a `req` egy ablakra szól, nem a teljes képre;
+- minden üzenet első mezője a protokoll változata (`p=2`);
+- a türelmi idők és az ablakméret a projekt beállítása.
+
+Ami nem változik: a topicok, az eszköz állapotgépe, az MD5 + Ed25519
+ellenőrzés, a tiltólista, az állapotjelentés.
+
+## Általános szabályok
+
+- Minden üzenet szöveg: `kulcs=érték` párok, egy szóközzel elválasztva, sorvége
+  nélkül. A mezők sorrendje kötött (az itt leírt sorrend), így a feldolgozás
+  egyszerű; ismeretlen mező hibás üzenetet jelent.
+- Hexa: mindig kisbetűs. Szám: tízes számrendszerben, előjel és vezető nulla
+  nélkül.
+- Base64: RFC 4648, szabványos ábécé (`A–Z a–z 0–9 + /`), `=` kitöltéssel. Az
+  üzenetben nincs `"`, `,`, CR és LF, így a modemek AT-felületén is átmegy.
+- `p=2`: a protokoll változata, minden üzenet első mezője. Más értékű üzenetet a
+  fogadó eldob (a szerver naplózza).
+
+## Topicok
+
+| Topic | Ki küldi | QoS | Mit |
+|---|---|---|---|
+| `fw/<típus>/info` | szerver | 0 | bejelentés, 60 s-onként, retain nélkül |
+| `fw/<típus>/req` | eszköz | 1 | kérés: mi hiányzik egy ablakban |
+| `fw/<típus>/data` | szerver | 0 | egy darab |
+| `fw/<típus>/<kliensazonosító>/status` | eszköz | 0 | hol tart |
+
+`<típus>`: rövid eszköztípus-név (pl. `rtumio`, `rtumsw`, `rtucsl`). A
+kliensazonosító a MQTT-kliens azonosítója (pl. `rtumio-3434...0052`).
+
+Az eszköz az `info`-ra mindig, a `data`-ra csak letöltés közben iratkozik fel.
+
+## A kép azonosítója és ellenőrzése
+
+- **`md5`:** a kép azonosítója, 16 bájt, 32 hexa. Eszköztípusonként rögzített,
+  hogyan számolódik; a szerver típusonként tudja.
+  - mysc-es eszköz (bootloader + programinformációs tábla): a tábla MD5-je
+    szabványos alakban (a kép 0-tól a programhosszig, a tábla MD5 mezőjének
+    16 bájtja helyén nullákkal). Részletek: `docs/mysc.md` (készül; addig a
+    rtum_io `docs/fw_mqtt.md`, „Alapok”).
+  - más eszköz: a kép fájljának MD5-je, ha a portolási réteg nem mond mást.
+- **`sig`:** Ed25519 (RFC 8032, pure) a teljes képre, ahogy a flash-be kerül
+  (D-009). Kötelező; nélküle `st=bad why=sig`, a kép tiltólistára kerül.
+
+## info
+
+```
+p=2 v=0.1.0 md5=<32 hexa> len=76440 chunk=256 sig=<128 hexa>
+```
+
+- `v`: verzió, csak tájékoztató; a döntés az `md5`-ön múlik (visszalépni is lehet).
+- `len`: a kép hossza bájtban; 1 és az eszköz tárterülete között.
+- `chunk`: a darab adatmérete: 32, 64, 128, 256, 512 vagy 1024. Képenként
+  rögzített: egy kép kiszolgálása közben a szerver nem változtatja. Az eszköz a
+  saját legnagyobb elfogadható értékénél (`fwupdCHUNK_MAX`, a projekt beállítása)
+  nagyobbat `st=bad why=chunk`-kal utasít el.
+- A darabok száma: `n = ceil(len / chunk)`; az `i`. darab az `i * chunk`
+  offsettől kezdődik, az utolsó rövidebb lehet.
+
+Hossz: kb. 220 B.
+
+## req
+
+```
+p=2 id=<kliensazonosító> md5=<32 hexa> chunk=256 from=<darabindex> miss=<hexa>
+```
+
+- `chunk`: amivel az eszköz számol (az `info`-ból). Ha eltér a szerver aktuális
+  értékétől, a szerver eldobja a kérést.
+- `from`: az ablak első darabjának indexe (nem offset).
+- `miss`: az ablak bittérképe, darabonként egy bit (1 = hiányzik); a `from`.
+  darab az első bájt legalsó bitje. Hossza 1–`fwupdWIN_BYTES` bájt (a projekt
+  beállítása, legfeljebb 64 B = 512 darab = 128 hexa). Az utolsó darab utáni
+  bitek 0-k, a szerver nem nézi őket.
+- Az eszköz az ablakot az első hiányzó darabnál kezdi, és akkora bittérképet
+  küld, amekkorát a beállítása enged (a kép végén rövidebbet).
+
+A szerver az ablak 1-es bitjeit hozzáadja a küldendő halmazhoz. Ha a `from`
+vagy a bittérkép a képen kívülre mutat, a kérés hibás (naplózza, eldobja).
+
+Hossz: kb. 100 B + a bittérkép (64 B-os ablakkal kb. 230 B).
+
+**Az ablak menete az eszközön:**
+1. A letöltés kezdetén (a `data`-feliratkozás után) azonnal `req`.
+2. Új `req`, ha az előző ablak minden darabja megérkezett, vagy ha
+   `fwupdT_REQ_MS` óta nem ment `req` és még hiányzik valami.
+3. Egyszerre egy ablak van kint. Az ablak mérete egyben folyamatszabályozás:
+   a szerver egyszerre legfeljebb ennyi darabot küld egy eszköz kérésére, ami a
+   kis vételi tárú modemeknél (BC660K) számít.
+
+## data
+
+```
+p=2 img=<8 hexa> i=<darabindex> crc=<8 hexa> d=<Base64>
+```
+
+- `img`: a kép MD5-jének első 4 bájtja (az `md5=` hexájának első 8 jegye). Csak
+  gyors szűrés; a teljes MD5 a CRC-be számít bele (lent), így egy azonos
+  `img`-ű, de más kép darabja is hibás CRC-t ad.
+- `i`: a darab indexe (mint a `req` `from=`-ja); az offset `i * chunk`.
+- `d`: az adat Base64-ben. A dekódolt hossz `chunk`, az utolsó darabnál
+  `len - i * chunk`. Más hossz hibás darab.
+- `crc`: CRC-32/MPEG-2 (lent) erre a bájtsorra: a teljes, 16 bájtos MD5 (az
+  `info` `md5=` hexájának bájtjai sorrendben; az eszköz ismeri, nem utazik),
+  az offset (`i * chunk`) 4 bájton little endian, a dekódolt adat hossza
+  2 bájton little endian, majd a dekódolt adat. (Ugyanaz a bájtsor, mint az
+  1. változat bináris fejléce a CRC-mező nélkül, így a CRC kódja marad.) A hexa
+  a CRC értéke szokásos (big endian) alakban, pl. `0376e6e7`.
+
+Hibás darabot (`img`, index, hossz, Base64, CRC) az eszköz eldob, nem írja a
+flash-be; a következő `req` újrakéri.
+
+Hossz: 1024 B-os darabbal kb. 1410 B (az adat 1368 B), 256 B-os darabbal kb.
+390 B, 32 B-os darabbal kb. 75 B.
+
+**CRC-32/MPEG-2:** polinom `0x04C11DB7`, nem tükrözött, kezdőérték
+`0xFFFFFFFF`, kimeneti XOR nincs. Próbaérték: `"123456789"` → `0x0376E6E7`. Nem
+azonos a `zlib.crc32`-vel. A mysc-ben `ulMylibCalcCrc32(0x04C11DB7UL,
+0xFFFFFFFFUL, ...)`.
+
+## status
+
+```
+p=2 st=dl md5=<32 hexa> got=38400 len=76440 miss=75
+```
+
+| `st=` | Mikor | További mezők |
+|---|---|---|
+| `run` | induláskor, és ha a bejelentés szerint nincs teendő (legfeljebb 10 percenként) | `v=` a futó verzió, `md5=` a futó kép |
+| `erase` | új kép, a tár törlése | `md5=` |
+| `dl` | letöltés közben, `fwupdT_DLSTAT_MS`-onként | `md5= got= len= miss=` (`miss`: a hiányzó darabok száma) |
+| `verify` | minden darab megvan, ellenőrzés | `md5=` |
+| `bad` | rossz kép vagy bejelentés | `md5= why=md5\|sig\|len\|chunk` |
+| `reboot` | az ellenőrzés jó, újraindul | `md5=` |
+
+## Időzítések és méretek
+
+Az eszköz idői a projekt beállító fejlécében (D-010); az alapértékek:
+
+| Név | Alap | Mi |
+|---|---|---|
+| `fwupdT_REQ_MS` | 10 s | `req` ismétlése, ha az ablak nem telt meg |
+| `fwupdT_DLSTAT_MS` | 5 s | `st=dl` |
+| `fwupdT_NOPROGRESS_MS` | 60 s | ennyi ideig nincs új darab: megszakítás |
+| `fwupdT_SUBWAIT_MS` | 5 s | a `data`-feliratkozás megerősítésére |
+| `fwupdT_RUNSTAT_MS` | 10 perc | `st=run` legfeljebb ilyen sűrűn |
+| `fwupdCHUNK_MAX` | 1024 | a legnagyobb elfogadott `chunk` (a vételi puffer mérete) |
+| `fwupdWIN_BYTES` | 64 | a `req` bittérképének legnagyobb hossza |
+
+A szerver eszköztípusonként: `chunk`, a darabok küldési üteme, az `info` üteme
+(60 s), a leállás `req` nélkül (30 s).
+
+## A szerver menete
+
+Az 1. változatéval azonos (küldendő halmaz offset szerint körbe, közös `data`
+több letöltőnek, a más MD5-re szóló `req` csak naplózva), azzal a különbséggel,
+hogy egy `req` csak az ablakát teszi a halmazba.
+
+## Nyitott
+
+- **A BC660K vételi korlátja** (`+QMTRECV`): a dokumentáció csak a küldést adja
+  meg (1460 B szöveges módban; ez csak a kicsi `req`-et és `status`-t érinti). Mérendő, mielőtt a felület végleges; ettől függ a
+  BC660K-s típusok `chunk`-ja és `fwupdCHUNK_MAX`-ja.
+- A mysc-es képazonosító leírása ide (`docs/mysc.md`) a rtum_io-ból.
