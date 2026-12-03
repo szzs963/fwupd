@@ -6,16 +6,16 @@
 *.hex
 *.map
 
-# --- kiadási csomagok ---
+# --- kiadasi csomagok ---
 *.zip
 
-# --- szerkesztő, OS ---
+# --- szerkeszto, OS ---
 *~
 \#*\#
 .#*
 .DS_Store
 
-# --- helyi, nem repó-tartalom ---
+# --- helyi, nem repo-tartalom ---
 /temp/
 
-# A dokumentáció (*.md, docs/, CLAUDE.md) SZÁNDÉKOSAN nincs kizárva.
+# A dokumentacio (*.md, docs/, CLAUDE.md) SZANDEKOSAN nincs kizarva.
