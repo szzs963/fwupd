@@ -1,0 +1,94 @@
+#ifndef FWUPD_V2_H
+#define FWUPD_V2_H
+
+/*------------------------------------------------------------------------------
+ * A darabprotokoll 2. valtozatanak eszkozoldali menete, szallitastol
+ * fuggetlenul (docs/protokoll.md, D-004): az info es a data ertelmezese, a
+ * status es a req epitese, az ablak, a req ismetlese, a megszakitas
+ * elorehaladas nelkul, a szamlalok es a konzolszoveg.
+ *
+ * A szallitas (src/transport/<t>/) csak keretez: az info es a data tartalmat
+ * atadja (vFwupdV2Info, eFwupdV2Data), a feladatabol hivja a vFwupdV2Step()-et,
+ * jelzi, ha a darabok utja kesz (vFwupdV2DlReady), es kikuldi, amit a
+ * pcFwupdV2Status() / pcFwupdV2Req() ad.
+ *
+ * A projekt fwupd_config.h-jaban kotelezo (D-002), mindketto const char *-ot
+ * ad, a [A-Za-z0-9_.-] halmazbol; amig valamelyik ures vagy hibas, sem status,
+ * sem req nem keszul:
+ *   fwupdDEVICE_ID()  az eszkozazonosito: a status topicban es a req id=
+ *                     mezojeben (MasterGood: a fix IP)
+ *   fwupdHW_ID()      a hardverazonosito: a status hw= mezoje (D-003)
+ *----------------------------------------------------------------------------*/
+
+#include "fwupd_defs.h"
+#include "fwupd_util.h"
+
+#ifndef fwupdDEVICE_ID
+#error "fwupd: a fwupdDEVICE_ID() kotelezo (fwupd_config.h, D-002)"
+#endif
+#ifndef fwupdHW_ID
+#error "fwupd: a fwupdHW_ID() kotelezo (fwupd_config.h, D-002)"
+#endif
+
+#define fwupdPROTO           "2"
+#define fwupdINFO_MAX        (300UL)   /* a leghosszabb elfogadott info */
+
+typedef struct {
+  uint32_t ulInfos;    /* beerkezett info */
+  uint32_t ulInfoErr;  /* nem ertelmezheto info */
+  uint32_t ulRx;       /* beerkezett data (letoltes kozben) */
+  uint32_t ulFmtErr;   /* nem ertelmezheto data (mezok, Base64, hossz, index) */
+  uint32_t ulCrcErr;
+  uint32_t ulOther;    /* mas kep darabja (img) */
+  uint32_t ulReqs;     /* elkuldott req */
+  uint32_t ulTrunc;    /* csonka (el nem kuldott) req vagy status: hibas meretezes */
+} fwupd_v2_stat_t;
+
+/* Egy data atadasanak eredmenye */
+typedef enum {
+  E_FWUPD_V2_DATA_OK = 0,   /* feldolgozva (elfogadva, mar megvolt, vagy nem letoltes allapot) */
+  E_FWUPD_V2_DATA_BUSY,     /* a darabpuffer foglalt (az elozo darab beirasa tart): nem fogadtam */
+  E_FWUPD_V2_DATA_BAD       /* hibas vagy mas kep darabja: eldobva */
+} E_FWUPD_V2_DATA_T;
+
+/* Egyszer, indulaskor (a mag inditasa is). */
+void vFwupdV2Init(void);
+/* A feladatbol, rendszeresen: a mag lepese, a bejelentes elbiralasa, az ido-
+ * zitesek. */
+void vFwupdV2Step(void);
+
+/* Az info tartalma (a hivas idejere ervenyes; a Step dolgozza fel). */
+void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len);
+/* A data tartalma: dekodolas a mag puffereben, ellenorzes, atadas. */
+E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t *puc_data, uint32_t ul_len);
+
+/* Igaz, ha a mag darabokat var (a szallitas ekkor nyitja meg a darabok utjat,
+ * pl. az MQTT-n a data-feliratkozast). */
+E_BOOL_T eFwupdV2WantData(void);
+/* A darabok utja kesz: indul a req (es az st=dl). */
+void vFwupdV2DlReady(void);
+/* Igaz, ha a darabok utja kesz, es a req-ek mennek. */
+E_BOOL_T eFwupdV2DlRunning(void);
+
+/* Igaz, ha mindket azonosito ervenyes (D-002). */
+E_BOOL_T eFwupdV2IdsOk(void);
+
+/* A kuldesre varo status tartalma, vagy ptrNULL. A szallitas a kuldes
+ * elfogadasakor a vFwupdV2StatusSent()-et, a kiment uzenet utan a
+ * vFwupdV2StatusDone()-t hivja (az st=reboot utan ekkor indul ujra). */
+const char *pcFwupdV2Status(void);
+void vFwupdV2StatusSent(void);
+void vFwupdV2StatusDone(void);
+/* A kuldesre varo req tartalma (a hivaskor epul), vagy ptrNULL; az
+ * elfogadasakor vFwupdV2ReqSent(). */
+const char *pcFwupdV2Req(void);
+void vFwupdV2ReqSent(void);
+
+const fwupd_v2_stat_t *pxFwupdV2Stat(void);
+/* A szallitas csonka uzenete (pl. a status topic nem fer el): trunc= szamlalo. */
+void vFwupdV2Trunc(void);
+/* Allapot a konzolhoz (tobb sor, CR LF-fel elvalasztva); pc_dlFlag a
+ * szallitas jelzese az allapot utan (pl. "/run", "/sub", ""). */
+void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag);
+
+#endif /* not defined FWUPD_V2_H */

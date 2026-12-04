@@ -2,46 +2,20 @@
 #define FWUPD_MQTT_H
 
 /*------------------------------------------------------------------------------
- * Szallitas: az MQTT-darabprotokoll 2. valtozata (docs/protokoll.md) a mag
- * (src/core) es az MQTT-kapcsolat (fwupd_mqtt_port.h, a projekt adja) kozott.
+ * Szallitas: a darabprotokoll 2. valtozata MQTT-n (docs/protokoll.md) a v2-
+ * menet (src/core/fwupd_v2.c) es az MQTT-kapcsolat (fwupd_mqtt_port.h, a
+ * projekt adja) kozott: a topicok, a data-feliratkozas es a kuldes.
  *
  * A kozos szallitasi feluletet (fwupd_transport.h, D-004) valositja meg; a
  * platformport (pl. src/port/mysc/fwupd_mysc.c) azon at hivja.
- *
- * A projekt fwupd_config.h-jaban kotelezo (D-002), mindketto const char *-ot
- * ad, a [A-Za-z0-9_.-] halmazbol; amig valamelyik ures vagy hibas, sem status,
- * sem req nem megy ki:
- *   fwupdDEVICE_ID()  az eszkozazonosito: a status topicban es a req id=
- *                     mezojeben (MasterGood: a fix IP)
- *   fwupdHW_ID()      a hardverazonosito: a status hw= mezoje (D-003)
  *----------------------------------------------------------------------------*/
 
 #include "fwupd_defs.h"
 #include "fwupd_util.h"
+#include "fwupd_v2.h"
 
-#ifndef fwupdDEVICE_ID
-#error "fwupd: a fwupdDEVICE_ID() kotelezo (fwupd_config.h, D-002)"
-#endif
-#ifndef fwupdHW_ID
-#error "fwupd: a fwupdHW_ID() kotelezo (fwupd_config.h, D-002)"
-#endif
-
-#define fwupdPROTO           "2"
-#define fwupdINFO_MAX        (300UL)   /* a leghosszabb elfogadott info */
-
-typedef struct {
-  uint32_t ulInfos;    /* beerkezett info */
-  uint32_t ulInfoErr;  /* nem ertelmezheto info */
-  uint32_t ulRx;       /* beerkezett data */
-  uint32_t ulFmtErr;   /* nem ertelmezheto data (mezok, Base64, hossz, index) */
-  uint32_t ulCrcErr;
-  uint32_t ulOther;    /* mas kep darabja (img) */
-  uint32_t ulReqs;     /* elkuldott req */
-  uint32_t ulTrunc;    /* csonka (el nem kuldott) req vagy status: hibas meretezes */
-} fwupd_mqtt_stat_t;
-
-/* Az MQTT-szallitas szamlaloi (a konzol a vFwupdTransportStatusText()-en at
+/* A szamlalok (a v2-menete; a konzol a vFwupdTransportStatusText()-en at
  * latja oket). */
-const fwupd_mqtt_stat_t *pxFwupdMqttStat(void);
+const fwupd_v2_stat_t *pxFwupdMqttStat(void);
 
 #endif /* not defined FWUPD_MQTT_H */

@@ -11,6 +11,16 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Changed
 
+- A v2-üzenetek eszközoldali menete (info és data értelmezése, status, req,
+  ablak, idők, számlálók) az MQTT-szállításból a szállítástól független
+  *src/core/fwupd_v2.c*-be került; az MQTT-szállításban a topicok, a
+  data-feliratkozás és a küldés maradt. Előkészület a soros szállításhoz
+  (D-006).
+  - a projekt felé a viselkedés és az `FW` kimenet változatlan; a fordításba
+    a *core/fwupd_v2.c* is bekerül (a `core/*.c` ezt lefedi)
+  - a `fwupd_mqtt_stat_t` helyett `fwupd_v2_stat_t` (`pxFwupdMqttStat()`
+    marad)
+
 ### Deprecated
 
 ### Removed

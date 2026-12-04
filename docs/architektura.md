@@ -11,12 +11,14 @@ projekt          fwupd_config.h, fw_pubkey.h; az MQTT-kliens (pl. szzs_sw_eth_ks
    │
 src/port/mysc/            fwupd_mysc.c      a fwupd_port.h mysc-es megvalósítása + feladat + FW parancs
    │
-src/transport/mqtt/       fwupd_mqtt.c      szállítás: MQTT-darabprotokoll, 2. változat (docs/protokoll.md)
+src/transport/mqtt/       fwupd_mqtt.c      szállítás MQTT-n: topicok, data-feliratkozás, küldés (docs/protokoll.md)
    │                      fwupd_mqtt_port.h amit a szállítás az MQTT-kapcsolattól kér (a projekt adja)
    │
 src/core/                 fwupd_core.c      mag: bejelentés elbírálása, tár, darabok, ellenőrzés, tiltólista
                           fwupd_port.h      amit a mag a platformtól kér (flash, azonosító, Ed25519, idő, reset)
                           fwupd_transport.h a szállítás közös felülete: ezt hívja a platformport (D-004)
+                          fwupd_v2.c        a v2-üzenetek eszközoldali menete, szállítástól függetlenül:
+                                            info/data értelmezése, status/req, ablak, idők, számlálók
                           fwupd_util.c      szöveg, hexa, Base64, CRC-32/MPEG-2
                           fwupd_defs.h      alaptípusok (mysc nélkül is)
 ```
