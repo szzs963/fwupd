@@ -37,13 +37,11 @@
 
 ## Következő
 
-- **0.3.0 kiadás — a felhasználó döntése: a padpróbák után** (a sw_wan 1.4.0
-  erre vár, `fwupd_copy.sh --rev v0.3.0`). Előtte: a második WAN-padpróba
-  (04587cd, hosszú v=, fut a testlabon) eredménye; a 535753e (a kártya
-  kivárja a válasza alatt beérkező kérdést; a 14 időtúllépés valószínű oka)
-  a sw_wan átvétele után padon (kártya `txbusy=`, gazda `timeouts=`); a
-  rtum_io saját frissítése a lépésenkénti csendvárással. Ami nem fut le, a
-  CHANGELOG `Verification`-be. Verziószám-javaslat: 0.3.0 (új funkció).
+- **0.3.0 kiadva** (tag `v0.3.0`, 63b969e; main utánahúzva; a develop
+  `0.3.1-dev`). A felhasználó döntése: `0.y.z`, mert a terep még odébb van
+  (az első terepi kiadás `1.0.0`). A sw_wan 1.4.0 és a rtum_io erre áll át.
+- Padon még nem futott: a tárolt `info` lejárata (9ebf2be) és a rtum_io
+  saját frissítése ezzel a változattal (lépésenkénti csendvárás MQTT-n).
 - A rtum_io-ban pusholatlan TODO-commit (00831c4, RDP 1 a padon) — a rtum_io
   és a mysc ügye.
 
