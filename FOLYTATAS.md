@@ -37,8 +37,21 @@
   tár nélkül); lefelé egy protokoll klasszikus CAN, saját Modbus és saját
   soros keretezéssel (a WAN-kártya is így frissül); `src/relay/`. Nyitott
   pontok: `TODO.md`.
-- **A kódhoz még nem nyúltunk:** a felhasználó előbb beszélni akar róla. Az
-  első kódlépés (a szállítás szétválasztása, UDP nélkül) csak utána.
+- A szétválasztás kész (ae6ff61, `src/core/fwupd_transport.h`), a
+  felhasználó döntése szerint (2026-12-04): a szerkezet most, a lefelé
+  irányuló protokoll részletei később.
+
+## Padpróba (2026-12-04, folyamatban)
+
+- rtum_io (`szzs-sw-rtum-io-47`): fwupd másolat ae6ff61-ről, két kép: A
+  (SWD-n, testlab), B (magasabb verzió, fw_pack-kel a fw_server data/pad
+  tárába current-ként).
+- testlab (`szzs-sys-testlab-88`): a pad be, R9 broker; SWD-beírás a
+  `probers_flash.sh`-val (rtum_io repó).
+- fw_server (`szzs-sw-fw-server-c4`): a hw= naplózás kész, commitolatlan (a
+  felhasználóra vár).
+- A sikeres próba után: CHANGELOG `Verification`, a 0.2.0 kiadása (a
+  verziót a felhasználó hagyja jóvá).
 
 ## Hasznos
 
