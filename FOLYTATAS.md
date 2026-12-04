@@ -9,6 +9,25 @@
   Modbus, soros; WAN-kártya is) elfogadva; a nyitott protokollkérdések a
   `TODO.md`-ben. Következő: a felhasználóval eldönteni, mivel folytatjuk.
 
+## WAN-kártya frissítése (2026-12-04 délután)
+
+- Eldöntve: D-005 (közvetítés), D-006 (soros keretezés, FWU-sorok); leírás:
+  `docs/protokoll.md` „Soros keretezés” (a sw_wan átnézte, 24abd84). Bekötés:
+  kártya USART6 ↔ gazda UART5 (RTUM, RTUC 1.0.0 óta, TXS0102). Azonosítók:
+  típus `ethwan`, eszközazonosító a gazda fix IP-je, `hw=` a kártya UID-ja
+  (mqtt_protocol 1e4a8d5); a `hw=`-t a kártya maga adja.
+- **Következő (kód, a felhasználó jóváhagyta):**
+  1. a v2-kezelés kiemelése a `fwupd_mqtt.c`-ből közös részbe (status, req,
+     ablak, info- és data-értelmezés, azonosító-ellenőrzés);
+  2. `src/transport/serial/` + `fwupd_serial_port.h` (sor küld/fogad), a
+     törlés szektoronként a válasz kimenete után (core quiet-fn), gazdagépes
+     próba;
+  3. `src/relay/` (gazda: info-tár, id, poll, türelmi szabály, a data-
+     feliratkozás az eszköz állapota szerint, közös MQTT-port).
+- Utána: sw_wan (USART6 port, `--transport serial`), rtum_io (UART5,
+  közvetítő), fw_server (ethwan típus, kulcs), padpróba a testlabon át
+  (a sw_wan UID-sorrendjének ellenőrzése is).
+
 ## A felhasználóra vár
 
 - Push: `git push origin develop main && git push origin v0.2.0`, majd
