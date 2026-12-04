@@ -73,9 +73,11 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 - Padon a WAN-kártya frissítése a rtum_io-n át (R9, fw_server bd9816f):
   kártya sw_wan + fwupd 3dea395 (serial), gazda rtum_io cc71791 (fwupd b717a9d
   `--relay`, wanhost 259ef69); 165 972 B, 60 s, wanhost-újraindítás nélkül.
-  A 04587cd (verziókorlát) padon még nem futott; a rtum_io saját
-  frissítése ezzel a másolattal padon nem próbált. Részletek:
-  *docs/notes/2026-12-04-padproba-wan-kartya.md*.
+  Utána padon: a verziókorlát (04587cd, 27 karakteres `v=`), és a kártyán a
+  válasz alatt beérkező kérdés kivárása (535753e: a letöltés alatt 0
+  időtúllépés). Padon nem próbált: a tárolt `info` lejárata (9ebf2be), és a
+  rtum_io saját frissítése ezzel a fwupd-del (a lépésenkénti csendvárás
+  MQTT-n). Részletek: *docs/notes/2026-12-04-padproba-wan-kartya.md*.
 
 ## [0.2.0] - 2026-12-04 12:43
 

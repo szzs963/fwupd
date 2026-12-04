@@ -9,8 +9,6 @@ Szabályok: `/media/wrkvol/Projects/claude/common/feljegyzesek.md`.
 - [ ] BC660K `+QMTRECV` vételi korlátjának mérése (trzj), a felület véglegesítése előtt.
 - [ ] Nem mysc-es portolási réteg (trzj).
 
-- [ ] A közvetítő a WAN-kártya letöltése alatt 14 időtúllépést számolt (325 darab, adatvesztés nélkül; docs/notes/2026-12-04-padproba-wan-kartya.md). (2026-12-04)
-  - ok (a 2. padpróba igazolta: a letöltés alatt a kártya `txbusy` +7, a gazda `timeouts` +7): a kártya eldobta a kérdést, amely a válasza „kiment” jelzése (TX FIFO üres + 2 ms) előtt ért be; javítva 535753e-ben (a kártya kivárja), padon még nem futott. A törlés körüli kb. 7 időtúllépés a türelmi szabály szerinti, várt.
 
 ## Ötletek, eldöntendő
 

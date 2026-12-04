@@ -45,3 +45,10 @@ időtúllépés jött `txbusy` nélkül (türelmi szabály, várt); `lbusy=0`,
 535753e. Ugyanekkor kiderült: a gazda a tárolt `info`-t lejárat nélkül adta
 tovább (leállt szervernél a régi bejelentés letöltést indított, `got=0`
 után `idle`); javítás: a tárolt `info` 150 s után lejár.
+
+**Kiegészítés 2026-12-04 (3. próba, kártya 535753e / sw_wan c363ff5):** a
+testlab mérése szerint a letöltés alatt a gazda `timeouts` +0 (378 → 378),
+a kártya `txbusy` +11 (2 → 13): a kártya a válasza alatt beérkező kérdést
+kivárta, nem dobta el. A törlés körül +4, az újraindulás tartása alatt +48
+időtúllépés (várt). Gazda: rtum_io `build_padR` (a tárolt `info` lejárata,
+9ebf2be, még nincs benne). Kártya: 3B (647b22eb).
