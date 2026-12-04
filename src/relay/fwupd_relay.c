@@ -39,6 +39,7 @@ static E_BOOL_T eWantData;       /* az eszkoz letolt: data kell */
 static char caInfo[fwupdINFO_MAX + 1UL];
 static uint32_t ulInfoLen;
 static E_BOOL_T eInfoValid;
+static uint32_t ulInfoAt;        /* a tarolt info erkezese */
 static E_BOOL_T eInfoDue;
 static uint32_t ulInfoWaitFrom;  /* az info elott csendre varunk (az eszkoz torolhet) */
 static E_BOOL_T eInfoWait;
@@ -134,6 +135,15 @@ static void prvvCopy(char *pc_dst, uint32_t ul_size, const uint8_t *puc_src, uin
 }
 /*----------------------------------------------------------------------------*/
 
+/* A tarolt info meg tovabbadhato: a szerver 60 s-onkent, retain nelkul
+ * jelent be, tehat egy MQTT-s eszkoz sem kap ennel regebbit; a lejart infot
+ * eldobjuk (pl. a szerver leallt). */
+static E_BOOL_T prveInfoFresh(void) {
+  if ((eInfoValid eq_eq E_BOOL_TRUE) and (prvulSince(ulInfoAt) > fwupdRELAY_T_INFO_MAX_MS)) { eInfoValid = E_BOOL_FALSE; } else { ; }
+  return eInfoValid;
+}
+/*----------------------------------------------------------------------------*/
+
 static void prvvDataClear(void) {
   ulDataHead = 0UL;
   ulDataN = 0UL;
@@ -149,6 +159,7 @@ static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t u
   if (ul_len > fwupdINFO_MAX) { return; } else { ; }
   prvvCopy(caInfo, (uint32_t)(sizeof caInfo), puc_data, ul_len);
   ulInfoLen = ul_len;
+  ulInfoAt = ulFwupdPortMs();
   eInfoValid = E_BOOL_TRUE;
   eInfoDue = E_BOOL_TRUE;
 }
@@ -320,13 +331,13 @@ static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
     caLastSt[0] = (char)CHAR_CODE_NULL;  /* ujraindult: az allapotat az id utan mondja */
   }
   else if ((ul_Star eq_eq 6UL) and (prveStartsWith(puc_l, ul_Star, "FWU ok") eq_eq E_BOOL_TRUE)) {
-    if (eQ eq_eq E_RELAY_Q_ID) { eInfoDue = eInfoValid; } else { ; }  /* az id utan a tarolt info */
+    if (eQ eq_eq E_RELAY_Q_ID) { eInfoDue = prveInfoFresh(); } else { ; }  /* az id utan a tarolt info */
   }
   else if (prveStartsWith(puc_l, ul_Star, "FWU status ") eq_eq E_BOOL_TRUE) {
     prvvCopy(caStatus, (uint32_t)(sizeof caStatus), ptr(puc_l[11]), ul_Star - 11UL);
     eStatusDue = E_BOOL_TRUE;
     prvvOnStatus(caStatus);
-    if (eQ eq_eq E_RELAY_Q_ID) { eInfoDue = eInfoValid; } else { ; }
+    if (eQ eq_eq E_RELAY_Q_ID) { eInfoDue = prveInfoFresh(); } else { ; }
   }
   else if (prveStartsWith(puc_l, ul_Star, "FWU req ") eq_eq E_BOOL_TRUE) {
     prvvCopy(caReq, (uint32_t)(sizeof caReq), ptr(puc_l[8]), ul_Star - 8UL);

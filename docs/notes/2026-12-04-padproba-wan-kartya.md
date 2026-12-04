@@ -35,3 +35,13 @@ wanhost újraindításától.
 
 **Következmény:** CHANGELOG `Verification`; TODO: a letöltés alatti 14
 időtúllépés oka. A 04587cd (verziókorlát 47) padon még nem futott.
+
+**Kiegészítés 2026-12-04 (2. próba, 04587cd, hosszú `v=`):** a testlab
+mérése szerint (16:23:08 → 16:24:18) a kártya `txbusy` 2 → 12, a gazda
+`timeouts` 297 → 311 (az újraindulás alatti, tartásos +49 nélkül). A
+letöltés alatt a kettő együtt nőtt (+7, +7), a törlés körül kb. +7
+időtúllépés jött `txbusy` nélkül (türelmi szabály, várt); `lbusy=0`,
+`lovf=0`. A 14 időtúllépés oka tehát a kártyán eldobott kérdés; javítás:
+535753e. Ugyanekkor kiderült: a gazda a tárolt `info`-t lejárat nélkül adta
+tovább (leállt szervernél a régi bejelentés letöltést indított, `got=0`
+után `idle`); javítás: a tárolt `info` 150 s után lejár.

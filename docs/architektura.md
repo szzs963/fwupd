@@ -118,6 +118,7 @@ kimenete alatt ért be: ezt a kimenet után kezeli).
   a közvetítőt a mysc-es port feladatában, indításában és `FW` kimenetében.
   Elhagyható: `fwupdRELAY_DEVICE_ID()` (alap: `fwupdDEVICE_ID()`, a gazda fix
   IP-je), `fwupdRELAY_CHUNK_MAX` (alap: `fwupdCHUNK_MAX`; az `ethwan`-hoz 512),
+  `fwupdRELAY_T_INFO_MAX_MS` (a tárolt `info` lejárata, alap 150 s),
   `fwupdRELAY_T_*` (`docs/protokoll.md`, „Idők”);
 - a `fwupd_relay_port.h` megvalósítása: a gazda UART-ja az eszköz felé
   (RTUM/RTUC: UART5), és a `vFwupdRelayPortHold()`: igaznál a projekt nem

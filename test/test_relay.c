@@ -137,6 +137,7 @@ static uint8_t ucaQueued[fwupdSTORE_SIZE / 32];
 static uint32_t ulLastData, ulLastInfo;
 static int iDataSent;
 static int iPubWhileHold;
+static int iServerOff;
 
 void vFwupdMqttPortSubscribe(fwupd_mqtt_sub_t *px_sub) {
   int i;
@@ -204,7 +205,7 @@ static void vHex(const uint8_t *p, uint32_t n, char *out) { uint32_t i; for (i =
 /* a szerver egy ms-a: info 60 s-onkent, a sorbol egy darab 150 ms-onkent */
 static void vServerTick(void) {
   uint32_t i, n = (ulImgLen + ulChunk - 1) / ulChunk;
-  if (!iConnected) { return; }
+  if (!iConnected || iServerOff) { return; }
   if (ulMs - ulLastInfo >= 60000 || ulLastInfo == 0) { ulLastInfo = ulMs; vDeliver("fw/ethwan/info", caInfo); }
   if (ulMs - ulLastData < 150) { return; }
   for (i = 0; i < n; i++) {
@@ -321,6 +322,29 @@ int main(void) {
     for (t = 0; t < 300000 && !iReset; t++) { vTick(); }
     CHECK(iReset == 1);
     CHECK(memcmp(ucaStore, ucaImg, ulImgLen) == 0);
+  }
+
+  printf("4. a szerver leall; a kartya 200 s mulva ujraindul: a lejart infot nem kapja meg\n");
+  {
+    int i_Erases = iErases;
+    iReset = 0;
+    memcpy(ucaOwn, ucaImgId, 16);                /* a 3. eset kepe fut */
+    CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
+    for (t = 0; t < 5000; t++) { vTick(); }
+    vSetupImage(20000, 512);                     /* uj kep a szerveren */
+    ulLastInfo = 0;
+    vTick();                                     /* egy info megy ki... */
+    iServerOff = 1;                              /* ...aztan a szerver leall */
+    for (t = 0; t < 3000 && !iHold; t++) { vTick(); }
+    for (t = 0; t < 120000 && iHold; t++) { vTick(); }   /* a megkezdett letoltes */
+    for (t = 0; t < 200000; t++) { vTick(); }
+    iReset = 0;
+    i_Erases = iErases;
+    CHECK(eFwupdTransportInit() == E_BOOL_TRUE); /* a kartya ujraindul */
+    for (t = 0; t < 20000; t++) { vTick(); }
+    CHECK(iErases == i_Erases);                  /* nem kezdett torlest */
+    CHECK(iHold == 0);
+    iServerOff = 0;
   }
 
   printf("%s (%d hiba)\n", iFails ? "HIBA" : "OK", iFails);

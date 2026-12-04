@@ -48,6 +48,9 @@
 #ifndef fwupdRELAY_T_REBOOT_MAX_MS
 #define fwupdRELAY_T_REBOOT_MAX_MS (60000UL)  /* st=reboot utan eddig var a noid-ra (bootloader-masolas) */
 #endif
+#ifndef fwupdRELAY_T_INFO_MAX_MS
+#define fwupdRELAY_T_INFO_MAX_MS (150000UL) /* a tarolt info eddig adhato tovabb (a szerver 60 s-onkent kuldi) */
+#endif
 #ifndef fwupdRELAY_T_POLL_MS
 #define fwupdRELAY_T_POLL_MS    (1000UL)
 #endif

@@ -282,7 +282,10 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   amíg `id`-t nem kap; a gazda ebből ismeri fel az újraindulást. Az `id`-re
   az eszköz az állapotával (`status`) válaszol.
 - **`info`:** a gazda az utoljára kapott `info`-t tárolja; minden újat
-  továbbít, a tároltat pedig azonnal az `id` után (indulás, újraindulás).
+  továbbít, a tároltat pedig azonnal az `id` után (indulás, újraindulás), ha
+  nem régebbi `T_INFO_MAX`-nál. A szerver 60 s-onként, retain nélkül jelent
+  be, tehát egy MQTT-s eszköz sem kap régebbit; a leállt szerver utolsó
+  bejelentése így nem indít letöltést.
 - **`data`:** a gazda a `data`-topicra csak akkor iratkozik fel, ha az
   eszköz letölt (`st=erase`/`st=dl` után, `req` érkezett), és csak az eszköz
   `img`-jével egyező darabot továbbítja.
@@ -306,6 +309,7 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
 | `T_RESP` | 500 ms | a válasz határideje (egy 750 karakteres sor 115 200 baudon kb. 65 ms, plusz egy ellenőrzési lépés) |
 | `N_RETRY` | 3 | ismétlés időtúllépésnél |
 | `T_BUSY` | 200 ms | `busy` után ennyi múlva ismétel |
+| `T_INFO_MAX` | 150 s | a tárolt `info` eddig adható tovább (egy elveszett bejelentést kibír) |
 | `T_REBOOT_MAX` | 60 s | `st=reboot` után eddig vár a `noid`-ra (bootloader-másolás) |
 | `T_BUSY_MAX` | 10 s | eddig tűri a választalanságot `st=erase`, `st=verify`, `busy` után (WAN-kártya: 2 szektor × 1–2 s), utána az eszköz elveszett |
 | `T_POLL` | 1 s | `poll`, ha nincs más küldenivaló |

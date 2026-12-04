@@ -28,6 +28,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - a „tartás” (`vFwupdRelayPortHold()`) a kártya törlése alatt és
     `st=reboot` után a `noid`-ig (legfeljebb `fwupdRELAY_T_REBOOT_MAX_MS`,
     60 s) tart: a gazda ne forgalmazzon felé és ne indítsa újra
+  - a tárolt `info`-t a kártya újraindulása után csak 150 s-ig adja tovább
+    (`fwupdRELAY_T_INFO_MAX_MS`): leállt szervernél nem indít letöltést
   - gazdagépes próba: *test/test_relay.c* (gazda és kártya együtt)
 
 ### Changed
