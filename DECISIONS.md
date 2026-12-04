@@ -218,3 +218,67 @@ lehet AppStore-ja.
   (folytatás).
 - A `docs/protokoll.md` kiegészül a lefelé irányuló protokollal és a három
   keretezéssel.
+
+## D-006: Soros keretezés: ASCII sorok, a gazda vezérel; első alkalmazás a WAN-kártya (2026-12-04)
+
+**Állapot:** elfogadva (a felhasználó, 2026-12-04)
+
+**Helyzet:** a D-005 szerint a WAN-kártyát a gazda (RTUM, RTUC) frissíti a
+kártya második soros portján. A bekötés: a kártya USART6-ja (J1.5 TX, J1.6 RX)
+a gazda UART5-jére megy (PD2 RX, PC12 TX), TXS0102 szintillesztőn át; minden
+kiadott RTUM- és RTUC-panelen így van (hw_rtum, hw_rtuc munkamenet). A kártya
+F407VE: az AppStore `0x08040000`-tól 256 KB, a bootloader a mysc-é, nem kell
+módosítani. Egy szektor törlése alatt a kártya 1–2 s-ra megáll, minden soros
+bájt elvész. Később más soros eszköz is jöhet, akár CLI-s porton (pl. a
+programozók virtuális soros portja).
+
+**Döntés:**
+- **Üzenetek:** a v2-üzenetek tartalma változatlan (`info`, `req`, `data`,
+  `status`; `docs/protokoll.md`), a gazda szó szerint továbbítja őket a
+  fw_server és a kártya között. Új: `id` (a gazda megadja a kártya
+  eszközazonosítóját; amíg nincs, a kártya nem küld `req`-et és `status`-t,
+  D-002) és `poll` (lekérdezés).
+- **Keret:** egy ASCII sor: `FWU <fajta> [<tartalom>]*<CRC-32, 8 hexa>\r\n`. A
+  CRC a csillag előtti teljes sorra számol, CRC-32/MPEG-2 (mint a `data`-ban,
+  próbavektorral rögzítve). A nem `FWU `-val kezdődő vagy rossz CRC-jű sort a
+  fogadó eldobja.
+- **A gazda vezérel:** egyszerre egy kérés (`id`, `info`, `data`, `poll`). A
+  kártya minden kérésre egy sorral válaszol: a kimenő üzenetével (`req`,
+  `status`), ha van, különben `ok`; törlés közben `busy`. Időtúllépésnél a
+  gazda ismétel (az idők a `docs/protokoll.md`-ben).
+- **Törlés:** az `info` után a kártya törli az AppStore-t, közben mindenre
+  `busy`; a gazda ezalatt semmit sem küld a kártyának (soroson és AT-tal sem).
+- **Az `info` továbbítása:** indításkor, minden változáskor, és amikor a
+  kártya újraindulást jelez (`st=run`).
+- **CLI-s porton** az `FWU` egy CLI-parancs; a válasz `FWU ` előtagja kiszűri
+  a visszhangot és a promptot. CLI nélküli porton egy kis sorolvasó ugyanazt
+  a kezelőt hívja.
+- **Alapértékek:** 115 200 baud, 8N1; a WAN-kártya típusának darabmérete
+  512 B (kb. 750 karakteres sor).
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: bináris keret (COBS, SLIP) — kb. 25%-kal gyorsabb, de CLI-s porton
+  nem működik, és a gazdának át kellene kódolnia a darabot. A sorokkal a gazda
+  csak továbbít, a kártyán a v2-értelmező újrahasznosítható. Később második
+  keretezésnek felvehető.
+- Elvetve: a kártya magától küld (nincs `poll`) — ponttól pontig működne, de a
+  Modbuson és a CAN-on a lekérdezés elkerülhetetlen (D-005: egy
+  üzenetkészlet), és a törlési szabályhoz a gazda vezérlése illik.
+- Elvetve: az STM32 ROM-bootloadere (USART boot) — a BOOT0 nincs kivezetve,
+  és nem lenne aláírás és AppStore-os biztonság.
+- Elvetve: a USART1 (AT) — az a kártya MQTT-szolgáltatása, a frissítés alatt
+  is kell.
+
+**Következmények:**
+- fwupd: `src/transport/serial/` (a kártyára, port: `fwupd_serial_port.h`, sor
+  küldése és fogadása), `src/relay/` (a gazdára) a soros keretezéssel, a
+  `docs/protokoll.md` soros fejezete.
+- sw_wan: fwupd-másolat (`--transport serial --port mysc`), portmegvalósítás a
+  USART6-ra (sorolvasó, kb. 800 B-os puffer), `fwupd_config.h`, thread-ID.
+- rtum_io (később rtuc): a közvetítő a UART5-ön, a gazda „csendes?”
+  függvényével.
+- Nyitott (`TODO.md`): a WAN-kártya típusneve és eszközazonosítója (MasterGood:
+  `szzs_sys_mqtt_protocol`); a pontos időtúllépések és ismétlésszámok.
+- Kockázat: a kártya újraindulásakor a gazda MQTT-kapcsolata megszakad; a
+  közvetítő ezt túléli, és újrakapcsolódás után továbbítja a kártya `st=run`-
+  ját.
