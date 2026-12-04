@@ -37,10 +37,13 @@
 
 ## Következő
 
-- A 0.3.0 kiadás előkészítése (`claude/sw/kiadas_sw.md`): előtte a 04587cd-s
-  másolat padon (kártya és rtum_io saját frissítése), és a rtum_io saját
-  frissítése a lépésenkénti csendvárással (MQTT-n még nem próbált).
-- TODO: a letöltés alatti 14 közvetítő-időtúllépés oka.
+- **0.3.0 kiadás — a felhasználó döntése: a padpróbák után** (a sw_wan 1.4.0
+  erre vár, `fwupd_copy.sh --rev v0.3.0`). Előtte: a második WAN-padpróba
+  (04587cd, hosszú v=, fut a testlabon) eredménye; a 535753e (a kártya
+  kivárja a válasza alatt beérkező kérdést; a 14 időtúllépés valószínű oka)
+  a sw_wan átvétele után padon (kártya `txbusy=`, gazda `timeouts=`); a
+  rtum_io saját frissítése a lépésenkénti csendvárással. Ami nem fut le, a
+  CHANGELOG `Verification`-be. Verziószám-javaslat: 0.3.0 (új funkció).
 - A rtum_io-ban pusholatlan TODO-commit (00831c4, RDP 1 a padon) — a rtum_io
   és a mysc ügye.
 
