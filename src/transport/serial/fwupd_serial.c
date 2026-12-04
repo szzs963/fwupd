@@ -14,6 +14,11 @@
 static uint8_t ucaRx[fwupdSERIAL_LINE_MAX + 1UL];
 static uint32_t ulRxLen;
 static E_BOOL_T eRxOverflow;
+static uint8_t ucaRd[fwupdserialREAD_STEP];  /* a porttol olvasott, meg fel nem dolgozott bajtok */
+static uint32_t ulRdLen;
+static uint32_t ulRdPos;
+static E_BOOL_T eLineDue;        /* egy egesz sor var, mert az elozo valasz meg megy */
+static uint32_t ulLineLen;
 static char caTx[fwupdserialTX_MAX];
 static char caId[fwupdDEVICE_ID_MAX + 1UL];
 static E_BOOL_T eGrant;          /* a torles egy lepese mehet (a valasz kiment) */
@@ -141,8 +146,6 @@ static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
   ul_KindLen = ul_KindEnd - 4UL;
   if (ul_KindEnd < ul_Star) { puc_Val = ptr(puc_l[ul_KindEnd + 1UL]); ul_ValLen = ul_Star - (ul_KindEnd + 1UL); }
   else { puc_Val = ptr(puc_l[ul_Star]); ul_ValLen = 0UL; }
-  /* egyszerre egy kerdes: ha az elozo valasz meg megy, a gazda ismetel */
-  if (eFwupdSerialPortTxDone() not_eq E_BOOL_TRUE) { xSer.ulTxBusy++; return; } else { ; }
 
   if (prveIs(puc_Kind, ul_KindLen, "id") eq_eq E_BOOL_TRUE) {
     if (prveSetId(puc_Val, ul_ValLen) not_eq E_BOOL_TRUE) { xSer.ulFmtErr++; return; } else { ; }
@@ -176,9 +179,7 @@ static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
  * A feladat
  *----------------------------------------------------------------------------*/
 void vFwupdTransportTask(void) {
-  uint8_t uca_Buf[fwupdserialREAD_STEP];
-  uint32_t ul_N;
-  uint32_t ul_I;
+  uint8_t uc_B;
   uint32_t ul_L;
 
   vFwupdV2Step();
@@ -190,19 +191,35 @@ void vFwupdTransportTask(void) {
     vFwupdV2StatusDone();
   } else { ; }
 
-  ul_N = ulFwupdSerialPortRead(uca_Buf, fwupdserialREAD_STEP);
-  for (ul_I = 0UL; ul_I < ul_N; ul_I++) {
-    if (uca_Buf[ul_I] eq_eq (uint8_t)'\n') {
-      if (eRxOverflow eq_eq E_BOOL_TRUE) { xSer.ulOverflow++; }
+  /* egyszerre egy kerdes: ha a sor az elozo valasz kimenete alatt ert be
+   * (a gazda a valasz utolso bajtja utan azonnal kerdezhet, a TxDone kesobb
+   * jelez), a valasz kimenete utan kezeljuk; addig nem olvasunk tovabb */
+  if (eLineDue eq_eq E_BOOL_TRUE) {
+    if (eFwupdSerialPortTxDone() not_eq E_BOOL_TRUE) { return; } else { ; }
+    eLineDue = E_BOOL_FALSE;
+    prvvHandleLine(ucaRx, ulLineLen);
+    ulRxLen = 0UL;
+  } else { ; }
+
+  while (eLineDue not_eq E_BOOL_TRUE) {
+    if (ulRdPos >= ulRdLen) {
+      ulRdLen = ulFwupdSerialPortRead(ucaRd, fwupdserialREAD_STEP);
+      ulRdPos = 0UL;
+      if (ulRdLen eq_eq 0UL) { break; } else { ; }
+    } else { ; }
+    uc_B = ucaRd[ulRdPos];
+    ulRdPos++;
+    if (uc_B eq_eq (uint8_t)'\n') {
+      if (eRxOverflow eq_eq E_BOOL_TRUE) { xSer.ulOverflow++; ulRxLen = 0UL; }
       else {
         ul_L = ulRxLen;
         if ((ul_L > 0UL) and (ucaRx[ul_L - 1UL] eq_eq (uint8_t)'\r')) { ul_L--; } else { ; }
-        prvvHandleLine(ucaRx, ul_L);
+        if (eFwupdSerialPortTxDone() eq_eq E_BOOL_TRUE) { prvvHandleLine(ucaRx, ul_L); ulRxLen = 0UL; }
+        else { xSer.ulTxBusy++; eLineDue = E_BOOL_TRUE; ulLineLen = ul_L; }
       }
-      ulRxLen = 0UL;
       eRxOverflow = E_BOOL_FALSE;
     }
-    else if (ulRxLen < (uint32_t)(sizeof ucaRx)) { ucaRx[ulRxLen] = uca_Buf[ul_I]; ulRxLen++; }
+    else if (ulRxLen < (uint32_t)(sizeof ucaRx)) { ucaRx[ulRxLen] = uc_B; ulRxLen++; }
     else { eRxOverflow = E_BOOL_TRUE; }
   }
 }
@@ -239,6 +256,9 @@ void vFwupdTransportStatusText(fwupd_txt_t *px_txt) {
 E_BOOL_T eFwupdTransportInit(void) {
   vFwupdV2Init();
   vFwupdCoreSetQuietFn(prveQuiet);
+  ulRdLen = 0UL;
+  ulRdPos = 0UL;
+  eLineDue = E_BOOL_FALSE;
   ulRxLen = 0UL;
   eRxOverflow = E_BOOL_FALSE;
   caId[0] = (char)CHAR_CODE_NULL;

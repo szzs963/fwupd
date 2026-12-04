@@ -107,8 +107,8 @@ Mint fent, de `--transport serial`, és a projektben:
 
 Az `FW` kimenet negyedik sora után egy ötödik: `lines= lcrcerr= lfmterr=
 lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
-túl hosszú sor, `busy` és `noid` válasz, eldobott kérdés, mert az előző válasz
-még ment).
+túl hosszú sor, `busy` és `noid` válasz, és a kérdés, amely az előző válasz
+kimenete alatt ért be: ezt a kimenet után kezeli).
 
 ## A közvetítő beillesztése a gazdába (pl. rtum_io a WAN-kártyához, D-005)
 

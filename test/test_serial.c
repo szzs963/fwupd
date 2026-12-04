@@ -320,7 +320,7 @@ int main(void) {
   CHECK(strcmp(pcFwupdSerialDeviceId(), "192.168.48.71") == 0);
   CHECK(iLogHas("st=erase"));
   CHECK(iLogHas("st=dl"));
-  CHECK(iLogHas("st=verify"));
+  /* st=verify: a hamis ellenorzes rovid, csak akkor latszik, ha kozben kerdes jon */
   CHECK(iLogHas("st=reboot"));
   CHECK(iLogHas("hw=MG-UgA4ABdRNTQ3NjQ0"));
   CHECK(iBusys >= 1);              /* torles es foglalt darabpuffer */

@@ -36,7 +36,7 @@ typedef struct {
   uint32_t ulOverflow; /* tul hosszu sor */
   uint32_t ulBusy;     /* busy valasz */
   uint32_t ulNoId;     /* noid valasz */
-  uint32_t ulTxBusy;   /* kerdes, mikozben az elozo valasz meg ment: eldobva */
+  uint32_t ulTxBusy;   /* kerdes, mikozben az elozo valasz meg ment: a valasz kimenete utan kezelve */
 } fwupd_serial_stat_t;
 
 /* Az eszkozazonosito, amelyet a gazda adott ("", amig nem adott). */

@@ -267,6 +267,7 @@ int main(void) {
   CHECK(memcmp(ucaStore, ucaImg, ulImgLen) == 0);
   CHECK(iErases == 1);
   CHECK(iEraseNoHold == 0);        /* torles csak tartas alatt */
+  CHECK(pxFwupdRelayStat()->ulTimeouts == 0);  /* a valasz kimenete alatt beerkezo kerdes sem vesz el */
   CHECK(iEraseDuringTx == 0);      /* es csendes vonalon */
   CHECK(iPubWhileHold == 0);
   CHECK(iLogHas("st=run"));
