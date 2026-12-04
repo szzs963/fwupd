@@ -76,8 +76,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   *src/fwupd_mqtt_wanhost.c*) hibátlanul fordul (2026-12-03).
 - Padon (2026-12-04, RTUM + WAN-kártya, R9 pad-bróker, fwupd `ae6ff61`):
   teljes frissítés MQTT-n, 190 × 512 B, hiba nélkül; újraindulás az új
-  képpel, a status topic az IP-vel, `hw=` a `status`-ban. Nem igazolt: a
-  `run` üzenet `hw=` mezője szó szerint, az `rxbad` bontása hibás üzenettel.
+  képpel, a status topic az IP-vel, `hw=` a `status`-ban (a `run` üzenet
+  szó szerint is). Nem igazolt: az `rxbad` bontása hibás üzenettel.
   - Részletek: *docs/notes/2026-12-04-padproba-0.2.0-dev.md*
 
 ## [0.1.0] - 2026-12-03 16:07
