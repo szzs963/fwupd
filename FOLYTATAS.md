@@ -22,11 +22,23 @@
   2. ~~soros szállítás~~ kész: `src/transport/serial/` (378cf29),
      gazdagépes próba (`test/test_serial.c`); a mag törlése lépésenként vár
      csendre (MQTT-n is: rtum_io-ban fordítás és padpróba kell);
-  3. `src/relay/` (gazda: info-tár, id, poll, türelmi szabály, a data-
-     feliratkozás az eszköz állapota szerint, közös MQTT-port).
-- Utána: sw_wan (USART6 port, `--transport serial`), rtum_io (UART5,
-  közvetítő), fw_server (ethwan típus, kulcs), padpróba a testlabon át
-  (a sw_wan UID-sorrendjének ellenőrzése is).
+  3. ~~közvetítő~~ kész: `src/relay/` (94e9de2), gazdagépes próba
+     (`test/test_relay.c`: gazda és kártya együtt); a mysc-es port
+     `fwupdRELAY_TYPE`-ra hívja; `fwupd_copy.sh --relay`. Az `id`-re most
+     `status` a válasz. „Tartás” (`vFwupdRelayPortHold`): a kártya törlése
+     alatt a gazda nem forgalmaz felé, MQTT-re sem.
+- Következő (a fwupd kódja kész, a fogyasztók jönnek):
+  - rtum_io: fwupd másolat `--transport mqtt --port mysc --relay`, a
+    `fwupd_relay_port.h` az UART5-re, a tartás a wanhost AT-forgalmára,
+    `fwupdRELAY_TYPE "ethwan"`, `fwupdRELAY_CHUNK_MAX 512` (az MQTT-kliens
+    vételi korlátja ehhez legyen elég); fordítás, és a saját frissítés
+    padpróbája (a mag törlése most lépésenként vár csendre);
+  - sw_wan: `--transport serial` (mysc-es port), USART6 a
+    `fwupd_serial_port.h`-ra, `fwupdTYPE "ethwan"`, `fwupdCHUNK_MAX 512`;
+  - fw_server: `ethwan` típus és kulcs (a hw= commit jóváhagyása a saját
+    munkamenetében);
+  - padpróba a testlabon át, az R9 brókerével (a sw_wan UID-sorrendjének
+    ellenőrzése is).
 
 ## A felhasználóra vár
 
