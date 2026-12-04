@@ -250,10 +250,24 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   válasz. A válasz az eszköz következő kimenő üzenete (`req`, `status`), ha
   van; különben `ok`. Így a `data` válasza is hozhat `req`-et vagy `status`-t.
 - **`busy`:** a kérés nem lett feldolgozva; a gazda ugyanazt ismétli
-  `T_BUSY` után. Törlés közben (az `info` után, az első `data` előtt) az
-  eszköz mindenre `busy`-t ad; a gazda ezalatt az eszköznek mást nem küld, és
-  ha az eszköz a gazdának más szolgáltatást is ad (WAN-kártya: AT a USART1-en),
+  `T_BUSY` után.
+- **Törlés:** az `info` válasza `status st=erase`. Az eszköz csak akkor kezd
+  törölni, amikor ez a sor teljesen kiment; utána szektoronként: a következő
+  kérésre `busy`, a sor kimenete után egy szektor törlése. Szektortörlés
+  közben az eszköz (F4: a flash-ről futó kód, a megszakítások is) áll, a
+  beérkező bájtok elvesznek; a félbevágott sort a CRC, a maradékát az `FWU `
+  előtag hiánya szűri ki. A gazda a törlés alatt az eszköznek mást nem küld,
+  és ha az eszköz más szolgáltatást is ad neki (WAN-kártya: AT a USART1-en),
   azt sem használja.
+- **Türelem:** `st=erase`, `st=verify` vagy `busy` után az elmaradó válasz nem
+  hiba, és nem számít az `N_RETRY`-ba: a gazda `T_BUSY`-nként ismétel,
+  legfeljebb `T_BUSY_MAX`-ig. `st=reboot` után a bootloader másol (WAN-kártya:
+  146 KB, kb. 5–10 s); a gazda felső korlát nélkül, `T_POLL`-onként
+  próbálkozik, amíg `noid` nem jön.
+- **Ellenőrzés:** a mag lépésenként számol (`fwupdmyscMD5_STEP`,
+  `fwupdVERIFY_STEP`), közben az eszköz válaszol; egy lépés (pl. az Ed25519
+  záró lépése) késleltetheti a választ, ezt fedi a `T_RESP` és a türelmi
+  szabály.
 - **`noid`:** induláskor és újraindulás után az eszköz minden kérésre ezt adja,
   amíg `id`-t nem kap; a gazda ebből ismeri fel az újraindulást.
 - **`info`:** a gazda az utoljára kapott `info`-t tárolja; minden újat
@@ -262,22 +276,24 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   eszköz letölt (`st=erase`/`st=dl` után, `req` érkezett), és csak az eszköz
   `img`-jével egyező darabot továbbítja.
 - **`poll`:** ha a gazdának nincs mit küldenie, `T_POLL`-onként.
+- **Darabméret:** a WAN-kártya típusánál (`ethwan`) 512 B.
 - **Időtúllépés:** válasz `T_RESP` alatt; különben ismétlés, legfeljebb
-  `N_RETRY`-szor, utána az eszköz elveszett: a gazda `T_POLL`-onként `poll`-lal
+  `N_RETRY`-szor (a „Türelem” esetein kívül), utána az eszköz elveszett: a gazda `T_POLL`-onként `poll`-lal
   próbálkozik, és a következő válasznál (`noid`) újrakezdi.
 - **Az eszköz újraindulása** (`st=reboot` után): a WAN-kártyánál a gazda MQTT-
-  kapcsolata is megszakad; a gazda a soros vonalon `noid`-ig próbálkozik, és a
-  kártya `st=run`-ját az MQTT helyreállása után küldi tovább.
+  kapcsolata is megszakad; a gazda a soros vonalon `noid`-ig próbálkozik (lásd
+  „Türelem”), és a kártya `st=run`-ját az MQTT helyreállása után küldi
+  tovább.
 
 ### Idők és alapértékek
 
 | Név | Alap | Mi |
 |---|---|---|
 | sebesség | 115 200 baud, 8N1 | a WAN-kártyánál; a projekt beállítása |
-| `T_RESP` | 300 ms | a válasz határideje (egy 750 karakteres sor 115 200 baudon kb. 65 ms) |
+| `T_RESP` | 500 ms | a válasz határideje (egy 750 karakteres sor 115 200 baudon kb. 65 ms, plusz egy ellenőrzési lépés) |
 | `N_RETRY` | 3 | ismétlés időtúllépésnél |
 | `T_BUSY` | 200 ms | `busy` után ennyi múlva ismétel |
-| `T_BUSY_MAX` | 10 s | eddig tűri a folyamatos `busy`-t (WAN-kártya: 2 szektor × 1–2 s), utána az eszköz elveszett |
+| `T_BUSY_MAX` | 10 s | eddig tűri a választalanságot `st=erase`, `st=verify`, `busy` után (WAN-kártya: 2 szektor × 1–2 s), utána az eszköz elveszett |
 | `T_POLL` | 1 s | `poll`, ha nincs más küldenivaló |
 
 Az idők a gazda beállításai; az eszköznek nincs saját soros időzítése. (A
