@@ -5,8 +5,8 @@
  * Szallitas: az MQTT-darabprotokoll 2. valtozata (docs/protokoll.md) a mag
  * (src/core) es az MQTT-kapcsolat (fwupd_mqtt_port.h, a projekt adja) kozott.
  *
- * Hasznalat: indulaskor egyszer eFwupdMqttInit(), utana a vFwupdMqttTask()
- * rendszeresen (pl. a mysc feladatabol, src/port/mysc/fwupd_mysc.c).
+ * A kozos szallitasi feluletet (fwupd_transport.h, D-004) valositja meg; a
+ * platformport (pl. src/port/mysc/fwupd_mysc.c) azon at hivja.
  *
  * A projekt fwupd_config.h-jaban kotelezo (D-002), mindketto const char *-ot
  * ad, a [A-Za-z0-9_.-] halmazbol; amig valamelyik ures vagy hibas, sem status,
@@ -40,11 +40,8 @@ typedef struct {
   uint32_t ulTrunc;    /* csonka (el nem kuldott) req vagy status: hibas meretezes */
 } fwupd_mqtt_stat_t;
 
-E_BOOL_T eFwupdMqttInit(void);
-void vFwupdMqttTask(void);
-void vFwupdMqttAbort(void);
+/* Az MQTT-szallitas szamlaloi (a konzol a vFwupdTransportStatusText()-en at
+ * latja oket). */
 const fwupd_mqtt_stat_t *pxFwupdMqttStat(void);
-/* Allapot a konzolhoz (tobb sor, CR LF-fel elvalasztva). */
-void vFwupdMqttStatusText(fwupd_txt_t *px_txt);
 
 #endif /* not defined FWUPD_MQTT_H */

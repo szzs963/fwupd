@@ -15,6 +15,15 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   hardvercserét.
   - a `p=2` marad; a fw-szerver `parse_status`-a a mezőt elfogadja
   - DECISIONS.md D-003
+- *src/core/fwupd_transport.h*: a szállítás közös felülete
+  (`eFwupdTransportInit`, `vFwupdTransportTask`, `vFwupdTransportAbort`,
+  `vFwupdTransportStatusText`), amelyet a platformport hív; előkészület a
+  további szállításokhoz (UDP, CAN, Modbus, soros).
+  - a projekt felé nincs változás: `eFwupdMyscInitialize()`, `FW` parancs,
+    *fwupd_config.h*, *fwupd_mqtt_port.h* ugyanaz; az MQTT-szállítás
+    `eFwupdMqttInit`, `vFwupdMqttTask`, `vFwupdMqttAbort`,
+    `vFwupdMqttStatusText` függvényei ezekre változtak
+  - DECISIONS.md D-004
 - Az `FW` konzolparancs második sora a két azonosító: `dev=`, `hw=` (`(none)`,
   ha üres vagy hibás).
 

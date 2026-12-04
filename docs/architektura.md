@@ -16,6 +16,7 @@ src/transport/mqtt/       fwupd_mqtt.c      szállítás: MQTT-darabprotokoll, 2
    │
 src/core/                 fwupd_core.c      mag: bejelentés elbírálása, tár, darabok, ellenőrzés, tiltólista
                           fwupd_port.h      amit a mag a platformtól kér (flash, azonosító, Ed25519, idő, reset)
+                          fwupd_transport.h a szállítás közös felülete: ezt hívja a platformport (D-004)
                           fwupd_util.c      szöveg, hexa, Base64, CRC-32/MPEG-2
                           fwupd_defs.h      alaptípusok (mysc nélkül is)
 ```
@@ -25,7 +26,10 @@ src/core/                 fwupd_core.c      mag: bejelentés elbírálása, tár
   és a feladatából hívja a lépését (`eFwupdCoreStep`), amelynek eseményei
   szerint jelent (`st=`). Egy másik szállítás (pl. LoRaWAN FUOTA,
   `src/transport/lorawan/`) ugyanezt a magot használja.
-- **A szállítás** (`src/transport/<t>/`) a saját portján át dolgozik. Az MQTT-é
+- **A szállítás** (`src/transport/<t>/`): egy buildben egy. A közös felületet
+  valósítja meg (`fwupd_transport.h`: `eFwupdTransportInit`,
+  `vFwupdTransportTask`, `vFwupdTransportAbort`, `vFwupdTransportStatusText`);
+  a platformport csak ezt hívja (D-004). A saját portján át dolgozik. Az MQTT-é
   a `fwupd_mqtt_port.h`: feliratkozás, küldés, kapcsolódva?, csendes?, a
   legnagyobb fogadható üzenet. A `data`-feliratkozás a mag állapotát követi:
   letöltés közben van, máskor nincs.

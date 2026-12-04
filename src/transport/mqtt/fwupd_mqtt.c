@@ -1,4 +1,5 @@
 #include "fwupd_mqtt.h"
+#include "fwupd_transport.h"
 #include "fwupd_core.h"
 #include "fwupd_port.h"
 #include "fwupd_mqtt_port.h"
@@ -364,7 +365,7 @@ static void prvvStopDl(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdMqttTask(void) {
+void vFwupdTransportTask(void) {
   E_FWUPD_EV_T e_Ev;
 
   /* elobb a mag lepese: az indulas (INIT) utan mar elbiralhato a bejelentes */
@@ -433,7 +434,7 @@ void vFwupdMqttTask(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdMqttAbort(void) {
+void vFwupdTransportAbort(void) {
   vFwupdCoreAbort("cmd");
 }
 /*----------------------------------------------------------------------------*/
@@ -443,7 +444,7 @@ const fwupd_mqtt_stat_t *pxFwupdMqttStat(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdMqttStatusText(fwupd_txt_t *px_txt) {
+void vFwupdTransportStatusText(fwupd_txt_t *px_txt) {
   const fwupd_core_stat_t *px_C;
   uint8_t uca_Own[16];
   uint32_t ul_N;
@@ -491,7 +492,7 @@ void vFwupdMqttStatusText(fwupd_txt_t *px_txt) {
 /*----------------------------------------------------------------------------*/
 
 /* Egyszer, indulaskor; az MQTT-kapcsolatnak meg nem kell elnek lennie. */
-E_BOOL_T eFwupdMqttInit(void) {
+E_BOOL_T eFwupdTransportInit(void) {
   fwupd_txt_t x_Txt;
 
   vFwupdCoreInit();

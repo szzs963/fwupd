@@ -4,7 +4,7 @@
 #include "ed25519.h"
 #include "fwupd_port.h"
 #include "fwupd_util.h"
-#include "fwupd_mqtt.h"
+#include "fwupd_transport.h"
 #include "fwupd_mysc.h"
 #include fwupdPUBKEY_HEADER
 
@@ -13,7 +13,7 @@
  *----------------------------------------------------------------------------*/
 static const char strFwupdTaskName[] = "FWUPD";
 static const char strCmdFwName[] = "FW";
-static const char strCmdFwDesc[] = "firmware update over MQTT";
+static const char strCmdFwDesc[] = "firmware update";
 static const char strCmdFwHelp[] = "FW               : status\r\n"
                                    "FW ABORT         : abort the download";
 static const char strFwCrLf[] = "\r\n";
@@ -191,7 +191,7 @@ void vFwupdPortReset(void) {
  *----------------------------------------------------------------------------*/
 static void prvvTask(sys_task_vars_t *px_pars) {
   (void)px_pars;
-  vFwupdMqttTask();
+  vFwupdTransportTask();
 }
 /*----------------------------------------------------------------------------*/
 
@@ -204,14 +204,14 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cm
   threadYIELD(ptr(px_vars->xPt))
   e_Ok = E_BOOL_TRUE;
   if (uy_argc eq_eq 1U) { ; }
-  else if ((uy_argc eq_eq 2U) and (yMylibStringCompare2(pca_argv[1], "ABORT") eq_eq 0)) { vFwupdMqttAbort(); }
+  else if ((uy_argc eq_eq 2U) and (yMylibStringCompare2(pca_argv[1], "ABORT") eq_eq 0)) { vFwupdTransportAbort(); }
   else { e_Ok = E_BOOL_FALSE; }
   if (uy_argc not_eq 1U) {
     px_vars->pcStr = (e_Ok eq_eq E_BOOL_TRUE) ? (char *)"OK" : (char *)"ERROR";
     threadYIELD(ptr(px_vars->xPt))
   } else {
     vFwupdTxtInit(ptr(x_Txt), (char *)px_vars->ucaBuffer, cliVARS_BUFFER_ARRAY_SIZE);
-    vFwupdMqttStatusText(ptr(x_Txt));
+    vFwupdTransportStatusText(ptr(x_Txt));
     px_vars->pcStr = (char *)px_vars->ucaBuffer;
     threadYIELD(ptr(px_vars->xPt))
   }
@@ -219,14 +219,14 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cm
 }
 /*----------------------------------------------------------------------------*/
 
-/* Indulaskor, a projekt MQTT-kliensenek inditasa utan. Hamis, ha az MQTT-
- * kliens nem fogad akkora uzenetet, amekkora darabot a beallitas enged
- * (fwupdCHUNK_MAX). */
+/* Indulaskor, a projekt kapcsolatanak (pl. MQTT-kliens) inditasa utan. Hamis,
+ * ha a kapcsolat nem fogad akkora uzenetet, amekkora darabot a beallitas
+ * enged (fwupdCHUNK_MAX). */
 E_BOOL_T eFwupdMyscInitialize(void) {
   E_BOOL_T e_Ok;
 
   ulIdStep = 0UL;
-  e_Ok = eFwupdMqttInit();
+  e_Ok = eFwupdTransportInit();
   xTaskFwupd.pcTaskName = strFwupdTaskName;
   xTaskFwupd.vHandler = prvvTask;
   vMyscAddTask(ptr(xTaskFwupd));

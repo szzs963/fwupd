@@ -7,8 +7,9 @@
  *
  * A projektben: fwupd_config.h (fwupdMYSC, fwupdTYPE, fwupdSTORE_*), az
  * app_thread_id.h-ban fwupdTHREAD_ID_BASE, a fwupdPUBKEY_HEADER fejlec. Inditas:
- * a projekt MQTT-kliensenek inditasa utan eFwupdMyscInitialize(). Az MQTT-
- * kapcsolatot (fwupd_mqtt_port.h) a projekt adja.
+ * a projekt kapcsolatanak inditasa utan eFwupdMyscInitialize(). A szallitast
+ * a forditasba vett src/transport/<t>/ adja (fwupd_transport.h, D-004), a
+ * kapcsolatot (pl. fwupd_mqtt_port.h) a projekt.
  *----------------------------------------------------------------------------*/
 
 #include "fwupd_defs.h"

@@ -10,6 +10,7 @@
 #include "fwupd_port.h"
 #include "fwupd_util.h"
 #include "fwupd_mqtt.h"
+#include "fwupd_transport.h"
 #include "fwupd_mqtt_port.h"
 
 static int iFails;
@@ -238,7 +239,7 @@ static void vReinit(void) {
   iPendingDone = 0; iStatusN = 0; iReqNew = 0; iReqs = 0; iReset = 0; iErases = 0;
   iSubAdds = 0; iSubRemoves = 0; iDropPct = 0; iCorruptPct = 0; iSilent = 0;
   memset(ucaStore, 0xff, sizeof ucaStore);
-  CHECK(eFwupdMqttInit() == E_BOOL_TRUE);
+  CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
 }
 /* ul_ms ideig fut (10 ms-os lepes); az info 60 s-onkent */
 static void vRun(uint32_t ul_ms) {
@@ -249,7 +250,7 @@ static void vRun(uint32_t ul_ms) {
     if (iReqNew) { vSrvReq(); }
     if ((ulMs % 30) == 0) { vSrvSendOne(); }  /* a szerver utemezese: 30 ms-onkent egy darab */
     if ((ulMs % 60000) == 0) { vSrvInfo(); }
-    vFwupdMqttTask();
+    vFwupdTransportTask();
   }
 }
 static int iHasStatus(const char *pc_s) {
