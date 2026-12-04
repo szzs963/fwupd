@@ -156,12 +156,13 @@ static void vB64(char *pc_out, const uint8_t *puc, uint32_t n) {
   }
   pc_out[o] = 0;
 }
+static const char *pcSrvVer = "1.2.3";
 static void vSrvInfo(void) {
   char ca_Msg[400], ca_Id[33], ca_Sig[129];
   vHex(ca_Id, ucaImgId, 16);
   vHex(ca_Sig, ucaSrvSig, 64);
-  if (iSrvHasSig) { sprintf(ca_Msg, "p=2 v=1.2.3 md5=%s len=%u chunk=%u sig=%s", ca_Id, ulImgLen, ulSrvChunk, ca_Sig); }
-  else { sprintf(ca_Msg, "p=2 v=1.2.3 md5=%s len=%u chunk=%u", ca_Id, ulImgLen, ulSrvChunk); }
+  if (iSrvHasSig) { sprintf(ca_Msg, "p=2 v=%s md5=%s len=%u chunk=%u sig=%s", pcSrvVer, ca_Id, ulImgLen, ulSrvChunk, ca_Sig); }
+  else { sprintf(ca_Msg, "p=2 v=%s md5=%s len=%u chunk=%u", pcSrvVer, ca_Id, ulImgLen, ulSrvChunk); }
   iDeliver("fw/test/info", ca_Msg);
 }
 static void vSrvReq(void) {
@@ -384,6 +385,28 @@ int main(void) {
   CHECK(iReset == 1);
 
   CHECK(pxFwupdMqttStat()->ulTrunc == 0);
+  printf("9. verzio: 47 karakter elfogadva, 48 elvetve (infoerr=/v)\n");
+  {
+    char ca_T[1200];
+    fwupd_txt_t x_T;
+    uint32_t ul_Err;
+    vReinit();
+    vNewImage(5000, 512, 1);
+    pcSrvVer = "1.3.2-dev.5+gd3f182a.dirty.0123456789abcdefghijk";  /* 48 */
+    ul_Err = pxFwupdMqttStat()->ulInfoErr;
+    vSrvInfo(); vRun(200);
+    CHECK(pxFwupdMqttStat()->ulInfoErr >= ul_Err + 1U);
+    CHECK(eFwupdCoreState() == E_FWUPD_ST_IDLE);
+    vFwupdTxtInit(&x_T, ca_T, sizeof ca_T);
+    vFwupdTransportStatusText(&x_T);
+    CHECK(strstr(ca_T, "/v ") != NULL);
+    pcSrvVer = "1.3.2-dev.5+gd3f182a.dirty.0123456789abcdefghij";   /* 47 */
+    vSrvInfo(); vRun(200);
+    CHECK(eFwupdCoreState() == E_FWUPD_ST_DL);
+    CHECK(strcmp(pcFwupdCoreTargetVer(), pcSrvVer) == 0);
+    pcSrvVer = "1.2.3";
+  }
+
   printf("%s (%d hiba)\n", (iFails == 0) ? "OK" : "HIBAS", iFails);
   return (iFails == 0) ? 0 : 1;
 }

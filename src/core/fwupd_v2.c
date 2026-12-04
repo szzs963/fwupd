@@ -20,6 +20,8 @@ static uint32_t ulWinEnd;
 
 /* kuldes */
 static char caStatus[160UL + fwupdHW_ID_MAX];
+static const char *pcInfoWhy = "-";   /* az utolso nem ertelmezheto info hibas mezoje */
+static const char *pcInfoTry = "-";   /* az ertelmezes eppen vizsgalt mezoje */
 static E_BOOL_T eStatusDue;
 static E_BOOL_T eRebootQueued;   /* az st=reboot kuldese elindult */
 /* "p=2 id=" 7, eszkozazonosito, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
@@ -215,18 +217,24 @@ static E_BOOL_T prveParseInfo(fwupd_offer_t *px_offer) {
   uint32_t ul_I;
 
   vFwupdRdInit(ptr(x_Rd), caInfo, ulInfoLen);
+  pcInfoTry = "p";
   if ((eFwupdRdField(ptr(x_Rd), "p", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE)
       or (ul_L not_eq 1UL) or (pc_V[0] not_eq fwupdPROTO[0])) { return E_BOOL_FALSE; } else { ; }
+  pcInfoTry = "v";
   if ((eFwupdRdField(ptr(x_Rd), "v", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE)
       or (ul_L >= (uint32_t)(sizeof px_offer->caVer))) { return E_BOOL_FALSE; } else { ; }
   for (ul_I = 0UL; ul_I < ul_L; ul_I++) { px_offer->caVer[ul_I] = pc_V[ul_I]; }
   for (; ul_I < (uint32_t)(sizeof px_offer->caVer); ul_I++) { px_offer->caVer[ul_I] = (char)CHAR_CODE_NULL; }
+  pcInfoTry = "md5";
   if ((eFwupdRdField(ptr(x_Rd), "md5", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE)
       or (eFwupdParseHex(pc_V, ul_L, px_offer->ucaId, 16UL) not_eq E_BOOL_TRUE)) { return E_BOOL_FALSE; } else { ; }
+  pcInfoTry = "len";
   if ((eFwupdRdField(ptr(x_Rd), "len", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE)
       or (eFwupdParseDec(pc_V, ul_L, ptr(px_offer->ulLen)) not_eq E_BOOL_TRUE)) { return E_BOOL_FALSE; } else { ; }
+  pcInfoTry = "chunk";
   if ((eFwupdRdField(ptr(x_Rd), "chunk", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE)
       or (eFwupdParseDec(pc_V, ul_L, ptr(px_offer->ulChunk)) not_eq E_BOOL_TRUE)) { return E_BOOL_FALSE; } else { ; }
+  pcInfoTry = "sig";
   px_offer->eHasSig = E_BOOL_FALSE;
   if (eFwupdRdField(ptr(x_Rd), "sig", ptr(pc_V), ptr(ul_L)) eq_eq E_BOOL_TRUE) {
     if (eFwupdParseHex(pc_V, ul_L, px_offer->ucaSig, 64UL) not_eq E_BOOL_TRUE) { return E_BOOL_FALSE; } else { ; }
@@ -234,6 +242,7 @@ static E_BOOL_T prveParseInfo(fwupd_offer_t *px_offer) {
   } else {
     for (ul_I = 0UL; ul_I < 64UL; ul_I++) { px_offer->ucaSig[ul_I] = 0U; }
   }
+  pcInfoTry = "end";
   return eFwupdRdAtEnd(ptr(x_Rd));
 }
 /*----------------------------------------------------------------------------*/
@@ -242,7 +251,7 @@ static void prvvOnInfoTask(void) {
   fwupd_offer_t x_Offer;
 
   eInfoNew = E_BOOL_FALSE;
-  if (prveParseInfo(ptr(x_Offer)) not_eq E_BOOL_TRUE) { xStat.ulInfoErr++; return; } else { ; }
+  if (prveParseInfo(ptr(x_Offer)) not_eq E_BOOL_TRUE) { xStat.ulInfoErr++; pcInfoWhy = pcInfoTry; return; } else { ; }
   switch (eFwupdCoreOffer(ptr(x_Offer))) {
     case E_FWUPD_OFFER_OWN:
       if ((eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE) and (prvulSince(ulRunSentAt) >= fwupdT_RUNSTAT_MS)) { prvvStatus("run", (const char *)ptrNULL); } else { ; }
@@ -270,7 +279,7 @@ void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len) {
   uint32_t ul_I;
 
   xStat.ulInfos++;
-  if (ul_len > fwupdINFO_MAX) { xStat.ulInfoErr++; return; } else { ; }
+  if (ul_len > fwupdINFO_MAX) { xStat.ulInfoErr++; pcInfoWhy = "size"; return; } else { ; }
   for (ul_I = 0UL; ul_I < ul_len; ul_I++) { caInfo[ul_I] = (char)puc_data[ul_I]; }
   caInfo[ul_len] = (char)CHAR_CODE_NULL;
   ulInfoLen = ul_len;
@@ -452,6 +461,7 @@ void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag) {
   vFwupdTxtChar(px_txt, '-'); vFwupdTxtDec(px_txt, ulWinEnd);
   vFwupdTxtStr(px_txt, "\r\ninfos="); vFwupdTxtDec(px_txt, xStat.ulInfos);
   vFwupdTxtStr(px_txt, " infoerr="); vFwupdTxtDec(px_txt, xStat.ulInfoErr);
+  if (xStat.ulInfoErr not_eq 0UL) { vFwupdTxtStr(px_txt, "/"); vFwupdTxtStr(px_txt, pcInfoWhy); } else { ; }
   vFwupdTxtStr(px_txt, " rx="); vFwupdTxtDec(px_txt, xStat.ulRx);
   vFwupdTxtStr(px_txt, " ok="); vFwupdTxtDec(px_txt, px_C->ulChunks);
   vFwupdTxtStr(px_txt, " fmterr="); vFwupdTxtDec(px_txt, xStat.ulFmtErr);

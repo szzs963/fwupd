@@ -54,6 +54,13 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Fixed
 
+- A bejelentett verzió (`info v=`) 23 karakter fölött az egész `info`-t
+  érvénytelenné tette: az eszköz nem kezdett letöltést, csak az `infoerr`
+  nőtt (0.1.0 óta; pl. `1.3.2-dev.5+gd3f182a.dirty`). Most 47 karakterig
+  elfogadja (`fwupdVER_MAX`, beállítható), és az `FW` kimenet az `infoerr`
+  után a hibás mezőt is mutatja (`infoerr=3/v`) (*fwupd_v2.c*,
+  *fwupd_core.h*, *fwupd_config_default.h*).
+
 ### Security
 
 ### Dependencies

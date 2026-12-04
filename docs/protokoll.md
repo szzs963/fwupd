@@ -88,6 +88,10 @@ p=2 v=0.1.0 md5=<32 hexa> len=76440 chunk=256 sig=<128 hexa>
 ```
 
 - `v`: verzió, csak tájékoztató; a döntés az `md5`-ön múlik (visszalépni is lehet).
+  Legfeljebb 47 karakter (az eszköz `fwupdVER_MAX`-a, alap 47; 0.2.0-ig 23);
+  a hosszabbat az eszköz nem értelmezhető `info`-nak veszi, és nem válaszol
+  rá (`FW`: `infoerr=<n>/v`). A szerver ennél hosszabb verziójú képet ne
+  vegyen fel.
 - `len`: a kép hossza bájtban; 1 és az eszköz tárterülete között.
 - `chunk`: a darab adatmérete: 32, 64, 128, 256, 512 vagy 1024. Képenként
   rögzített: egy kép kiszolgálása közben a szerver nem változtatja. Az eszköz a
@@ -96,7 +100,7 @@ p=2 v=0.1.0 md5=<32 hexa> len=76440 chunk=256 sig=<128 hexa>
 - A darabok száma: `n = ceil(len / chunk)`; az `i`. darab az `i * chunk`
   offsettől kezdődik, az utolsó rövidebb lehet.
 
-Hossz: kb. 220 B.
+Hossz: kb. 220 B (47 karakteres verzióval kb. 265 B; `fwupdINFO_MAX` 300).
 
 ## req
 

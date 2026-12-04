@@ -21,7 +21,7 @@ static E_BOOL_T eOwnIdOk;
 static E_BOOL_T eTgtValid;     /* a tar erre a celra torolve, a bitterkep ervenyes */
 static uint8_t ucaTgtId[16];
 static uint8_t ucaTgtSig[64];
-static char caTgtVer[24];
+static char caTgtVer[fwupdVER_MAX + 1UL];
 static uint32_t ulTgtLen;
 static uint32_t ulTgtChunk;
 static uint32_t ulTgtChunks;

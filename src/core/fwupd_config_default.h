@@ -52,6 +52,9 @@
 #ifndef fwupdHW_ID_MAX
 #define fwupdHW_ID_MAX        (64UL)      /* a hardverazonosito leghosszabb alakja (status hw=) */
 #endif
+#ifndef fwupdVER_MAX
+#define fwupdVER_MAX          (47UL)      /* a bejelentett verzio (info v=) leghosszabb alakja */
+#endif
 #ifndef fwupdBAD_MAX
 #define fwupdBAD_MAX          (4UL)       /* a tiltolista hossza */
 #endif

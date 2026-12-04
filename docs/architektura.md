@@ -144,6 +144,8 @@ reqs= wrerr= aborts= bad= why= trunc=
 - `dev`, `hw`: a két azonosító; `(none)`, ha üres vagy hibás (ekkor semmi
   nem megy ki).
 - `win`: az utolsó kérés ablaka (darabindex, a vége nem tartozik bele).
+- `infoerr`: nem értelmezhető `info`; ha nem 0, utána `/` és az utolsó hibás
+  mező: `p v md5 len chunk sig end` (fölös mező) vagy `size` (túl hosszú).
 - `rx`: beérkezett darab; `ok`: elfogadott; `fmterr`: rossz mezők, Base64,
   hossz vagy index; `crcerr`; `other`: más kép darabja; `dup`: már megvolt;
   `busy`: az előző darab írása még tartott (a darab elveszett, újrakéri).

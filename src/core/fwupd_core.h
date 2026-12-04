@@ -62,7 +62,7 @@ typedef struct {
   E_BOOL_T eHasSig;
   uint32_t ulLen;
   uint32_t ulChunk;
-  char caVer[24];
+  char caVer[fwupdVER_MAX + 1UL];
 } fwupd_offer_t;
 
 /* Szamlalok (a konzolhoz) */
