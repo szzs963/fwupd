@@ -10,8 +10,12 @@
 - A felhasználó döntött (sw_lan D-009): a szervercím AT-parancsból, az
   eszközazonosító a fix IP, a törlés alatti GOOSE-kiesés elfogadható. A kártya
   forrásportja = a szerver portja (D-008). A rev elküldve a sw_lan-nak.
-- Következő: a fw_server UDP-bemenete (`szzs-sw-fw-server-*` dolgozik rajta,
-  a protokoll-kiegészítései benne vannak); a sw_lan portja (a teendőlistát megkapta);
+- A fw_server UDP-bemenete kész: 9d1ae7d (develop, pusholatlan), helyben
+  próbálva (`fw_e2e.py --udp`). Padon a szerver 192.168.48.20:47100 (R9),
+  `require_src_port = true`, allow 192.168.48.0/24; a sw_lan is megkapta (a
+  gazda AT-parancsához). Kell még: az ethlan kép a tárban (`fw_pack --type
+  ethlan`).
+- Következő: a sw_lan portja (a teendőlistát megkapta);
   padpróba a LAN-kártyán (a felhasználó szerint holnap).
 
 
