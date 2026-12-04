@@ -1,0 +1,37 @@
+# A WAN-kártya frissítése a gazdán át, padpróba (2026-12-04)
+
+**Cél:** a soros szállítás (D-006) és a közvetítő (D-005) együtt, valós
+hardveren: a WAN-kártya frissül-e a rtum_io-n át, és nem indítja-e újra a
+wanhost a kártyát törlés vagy bootloader-másolás közben.
+
+**Összeállítás:** a mérést a testlab végezte, a menetet a sw_wan munkamenete
+vezette; részletes jegyzet: sw_wan `docs/notes/2026-12-04-fwupd-padproba.md`.
+Pad, R9 bróker, fw_server `data/pad` (bd9816f, `ethwan` típus). Kártya:
+sw_wan, fwupd-másolat 3dea395-ről (serial + mysc), mellette a sw_wan 5c8acae
+TX-kész javítása. Gazda: rtum_io cc71791 (fwupd b717a9d `--relay`, wanhost
+259ef69 `vWanHostHold`), kép `build_padR`. Közös MasterGood-kulcs. A
+bejelentés rövid `v=`-vel (a 23 karakteres korlát miatt, lásd 04587cd).
+
+**Menet és megfigyelések** (a sw_wan munkamenetének jelentése szerint):
+
+- 16:00:20 `st=erase`, a közvetítő tart (wanhost `holds` 4 → 5).
+- 16:00:23–16:01:23 letöltés: 165 972 B, 325 darab (512 B), 60 s; a kártyán
+  `crcerr=0`, `fmterr=0`, `busy=0`.
+- 16:01:26 `st=reboot`, tartás; 16:01:51 a kártya fut (`dev=(none)`),
+  16:01:54 `dev=192.168.48.71`, a tartás feloldva, `holds=8`, a wanhost
+  `connects` 2 → 3.
+- A wanhost nem indította újra a kártyát (`cardresets=0`). A közvetítő:
+  `lost` nem nőtt, `busy=0`, `badline=0`, `pubs` 1 → 19.
+- A közvetítő `timeouts`: letöltés alatt +14, az újraindulás alatt +48
+  (tartás alatt, várt), utána +1. A letöltés alatti 14 okát nem néztük;
+  adat nem veszett el.
+- Utána a kártyán: az új verzió fut, `Md5App = Md5AppStore`, `FW own=4305b9c1…`,
+  OPTCR változatlan. fw_server: `FRISSITVE ? -> 4305b9c1…` (a `?`: az előző
+  `st=run` a szerver indulása előtt ment ki).
+
+**Eredmény:** a WAN-kártya frissítése a gazdán át működik (e423b711 →
+4305b9c1); a tartás a törlés és az újraindulás alatt megvédte a kártyát a
+wanhost újraindításától.
+
+**Következmény:** CHANGELOG `Verification`; TODO: a letöltés alatti 14
+időtúllépés oka. A 04587cd (verziókorlát 47) padon még nem futott.

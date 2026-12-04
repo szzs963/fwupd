@@ -9,6 +9,8 @@ Szabályok: `/media/wrkvol/Projects/claude/common/feljegyzesek.md`.
 - [ ] BC660K `+QMTRECV` vételi korlátjának mérése (trzj), a felület véglegesítése előtt.
 - [ ] Nem mysc-es portolási réteg (trzj).
 
+- [ ] A közvetítő a WAN-kártya letöltése alatt 14 időtúllépést számolt (325 darab, adatvesztés nélkül); az ok nincs megnézve (*fwupd_relay.c*, `T_RESP`; docs/notes/2026-12-04-padproba-wan-kartya.md). (2026-12-04)
+
 ## Ötletek, eldöntendő
 
 - [ ] UDP-szállítás (D-004): hogyan jut el a bejelentés az eszközhöz — valószínűleg az eszköz kérdez rá időnként, mert NAT mögött csak ő kezdeményezhet. (2026-12-04)

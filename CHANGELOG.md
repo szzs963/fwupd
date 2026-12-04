@@ -67,6 +67,14 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
+- `bash test/run.sh` hibátlan (MQTT, soros, közvetítő).
+- Padon a WAN-kártya frissítése a rtum_io-n át (R9, fw_server bd9816f):
+  kártya sw_wan + fwupd 3dea395 (serial), gazda rtum_io cc71791 (fwupd b717a9d
+  `--relay`, wanhost 259ef69); 165 972 B, 60 s, wanhost-újraindítás nélkül.
+  A 04587cd (verziókorlát) padon még nem futott; a rtum_io saját
+  frissítése ezzel a másolattal padon nem próbált. Részletek:
+  *docs/notes/2026-12-04-padproba-wan-kartya.md*.
+
 ## [0.2.0] - 2026-12-04 12:43
 
 ### Added

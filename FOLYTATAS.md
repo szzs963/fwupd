@@ -27,25 +27,22 @@
      `fwupdRELAY_TYPE`-ra hívja; `fwupd_copy.sh --relay`. Az `id`-re most
      `status` a válasz. „Tartás” (`vFwupdRelayPortHold`): a kártya törlése
      alatt a gazda nem forgalmaz felé, MQTT-re sem.
-- Következő (a fwupd kódja kész, a fogyasztók jönnek):
-  - rtum_io: **a rtum_io munkamenete elkészítette** (fwupd b717a9d,
-    wanhost 259ef69 `vWanHostHold`, a tartás bekötve, UART5; app 102000 B,
-    hibátlanul fordul); a commit a felhasználó jóváhagyására vár. A wanhost
-    259ef69 commitolva, nincs pusholva;
-  - sw_wan: `--transport serial` (mysc-es port), USART6 a
-    `fwupd_serial_port.h`-ra, `fwupdTYPE "ethwan"`, `fwupdCHUNK_MAX 512`;
-  - fw_server: `ethwan` típus és kulcs (a hw= commit jóváhagyása a saját
-    munkamenetében);
-  - padpróba a testlabon át, az R9 brókerével (a sw_wan UID-sorrendjének
-    ellenőrzése is).
+- **Padon igazolva (16:00–16:02):** a WAN-kártya frissítése a rtum_io-n át
+  (165 972 B, 60 s, wanhost-újraindítás nélkül);
+  `docs/notes/2026-12-04-padproba-wan-kartya.md`. Mindenki pusholt
+  (fwupd, wanhost 259ef69, fw_server bd9816f, sw_wan, rtum_io cc71791).
+- **04587cd:** a bejelentett verzió legfeljebb 47 karakter (eddig 23; ez
+  akasztotta meg a padpróba első menetét), `FW`: `infoerr=<n>/<mező>`. A
+  sw_wan átvette (5533856), padon még nem futott; a rtum_io még nem vette át.
 
-## A felhasználóra vár
+## Következő
 
-- Push: `git push origin develop main && git push origin v0.2.0`, majd
-  `git ls-remote --tags origin | grep v0.2.0`.
-- fw_server: a `hw=` naplózás commitjának jóváhagyása az ottani munkamenetben.
-- Javasolt CLAUDE.md-sor: a tesztkörnyezethez csak a `szzs-sys-testlab`
-  munkamenetén át (`../satrax/MasterGoodProject/CLAUDE.md`).
+- A 0.3.0 kiadás előkészítése (`claude/sw/kiadas_sw.md`): előtte a 04587cd-s
+  másolat padon (kártya és rtum_io saját frissítése), és a rtum_io saját
+  frissítése a lépésenkénti csendvárással (MQTT-n még nem próbált).
+- TODO: a letöltés alatti 14 közvetítő-időtúllépés oka.
+- A rtum_io-ban pusholatlan TODO-commit (00831c4, RDP 1 a padon) — a rtum_io
+  és a mysc ügye.
 
 ## Korábbi (2026-12-03/04)
 
