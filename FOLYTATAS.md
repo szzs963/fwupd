@@ -115,5 +115,3 @@
 - Semmi a fwupd-ben (minden pusholva 71e696c-ig). Más projektben: a rtum_io
   pusholatlan TODO-commitja (00831c4, RDP 1 a padon) — a rtum_io és a mysc
   ügye; a wanhost 0.1.0 kiadásának eldöntése (a wan_host munkamenetében).
-- `temp/rtum_io_relay_bekotes.patch` (nincs gitben) már nem kell: a rtum_io
-  saját bekötése váltotta ki; törölhető.
