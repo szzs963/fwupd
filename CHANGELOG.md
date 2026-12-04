@@ -9,6 +9,24 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+### Dependencies
+
+### Verification
+
+## [0.2.0] - 2026-12-04 12:43
+
+### Added
+
 - `tools/fwupd_copy.sh --rev <tag>`: a másolat egy tag (vagy commit) tartalmából.
 - `hw=<hardverazonosító>` mező minden `status`-ban, az `st=` után
   (*fwupd_mqtt.c*, *docs/protokoll.md*); a fw-szerver ebből ismeri fel a
@@ -52,8 +70,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
     a szkript a korábbi másolat megszűnt könyvtárait is törli
   - DECISIONS.md D-001
 
-### Deprecated
-
 ### Removed
 
 - [TÖRÉS] A WAN-kártya kezelője (`src/modem/sw_wan/`, `wanmqtt`,
@@ -62,12 +78,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - teendő: a projekt onnan veszi át, és valósítja meg rá a *fwupd_mqtt_port.h*-t
   - az ott folytatódó `rxbadto`/`rxbadtrail` bontás (601e9af) ezzel innen kikerült
   - DECISIONS.md D-001
-
-### Fixed
-
-### Security
-
-### Dependencies
 
 ### Verification
 
