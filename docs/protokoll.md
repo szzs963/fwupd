@@ -276,7 +276,9 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   eszköz letölt (`st=erase`/`st=dl` után, `req` érkezett), és csak az eszköz
   `img`-jével egyező darabot továbbítja.
 - **`poll`:** ha a gazdának nincs mit küldenie, `T_POLL`-onként.
-- **Darabméret:** a WAN-kártya típusánál (`ethwan`) 512 B.
+- **A WAN-kártya:** típus `ethwan`, darabméret 512 B; eszközazonosító a gazda
+  fix IP-je utótag nélkül (a típus választja el a gazdáétól), `hw=` a kártya
+  saját UID-ja (MasterGood: `szzs_sys_mqtt_protocol` `docs/mqtt.md` 3.2.).
 - **Időtúllépés:** válasz `T_RESP` alatt; különben ismétlés, legfeljebb
   `N_RETRY`-szor (a „Türelem” esetein kívül), utána az eszköz elveszett: a gazda `T_POLL`-onként `poll`-lal
   próbálkozik, és a következő válasznál (`noid`) újrakezdi.
