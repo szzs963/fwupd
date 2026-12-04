@@ -1,4 +1,4 @@
-# Folytatás (2026-12-04 délután)
+# Folytatás (2026-12-04 este)
 
 ## Hol tartunk
 
@@ -40,8 +40,12 @@
 - **0.3.0 kiadva** (tag `v0.3.0`, 63b969e; main utánahúzva; a develop
   `0.3.1-dev`). A felhasználó döntése: `0.y.z`, mert a terep még odébb van
   (az első terepi kiadás `1.0.0`). A sw_wan 1.4.0 és a rtum_io erre áll át.
-- Padon még nem futott: a tárolt `info` lejárata (9ebf2be) és a rtum_io
-  saját frissítése ezzel a változattal (lépésenkénti csendvárás MQTT-n).
+- A 0.3.0 után padon igazolva: a rtum_io saját frissítése (lépésenkénti
+  csendvárás) és a tárolt `info` lejárata
+  (`docs/notes/2026-12-04-padproba-0.3.0-rtum-io.md`); a sw_wan 1.4.0 a
+  0.3.0-ra épülve kiadva. A `status` pillanatnyi állapot (77c0e19, a
+  felhasználó jóváhagyta). Nyitott fwupd-teendő nincs; a TODO-ban a
+  későbbiek (UDP, CAN/Modbus közvetítés, több modul).
 - A rtum_io-ban pusholatlan TODO-commit (00831c4, RDP 1 a padon) — a rtum_io
   és a mysc ügye.
 
