@@ -9,6 +9,24 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+### Dependencies
+
+### Verification
+
+## [0.3.0] - 2026-12-04 16:35
+
+### Added
+
 - Soros szállítás (*src/transport/serial/*, D-006): a v2-üzenetek
   „FWU <fajta> ...*<CRC>” sorokban, az eszköz passzív (a gazda vezérel: `id`,
   `info`, `data`, `poll`; válasz: `req`, `status`, `ok`, `busy`, `noid`).
@@ -50,10 +68,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - a `fwupd_mqtt_stat_t` helyett `fwupd_v2_stat_t` (`pxFwupdMqttStat()`
     marad)
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - A bejelentett verzió (`info v=`) 23 karakter fölött az egész `info`-t
@@ -62,10 +76,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   elfogadja (`fwupdVER_MAX`, beállítható), és az `FW` kimenet az `infoerr`
   után a hibás mezőt is mutatja (`infoerr=3/v`) (*fwupd_v2.c*,
   *fwupd_core.h*, *fwupd_config_default.h*).
-
-### Security
-
-### Dependencies
 
 ### Verification
 
