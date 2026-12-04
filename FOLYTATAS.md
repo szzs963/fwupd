@@ -19,9 +19,9 @@
 - **Következő (kód, a felhasználó jóváhagyta):**
   1. ~~a v2-kezelés kiemelése~~ kész: `src/core/fwupd_v2.c` (e113a94),
      gazdagépen igazolva; ARM-fordítás (rtum_io) még nincs;
-  2. `src/transport/serial/` + `fwupd_serial_port.h` (sor küld/fogad), a
-     törlés szektoronként a válasz kimenete után (core quiet-fn), gazdagépes
-     próba;
+  2. ~~soros szállítás~~ kész: `src/transport/serial/` (378cf29),
+     gazdagépes próba (`test/test_serial.c`); a mag törlése lépésenként vár
+     csendre (MQTT-n is: rtum_io-ban fordítás és padpróba kell);
   3. `src/relay/` (gazda: info-tár, id, poll, türelmi szabály, a data-
      feliratkozás az eszköz állapota szerint, közös MQTT-port).
 - Utána: sw_wan (USART6 port, `--transport serial`), rtum_io (UART5,
