@@ -1,4 +1,8 @@
-# MQTT-darabprotokoll, 2. változat
+# Darabprotokoll, 2. változat
+
+Az üzenetek (`info`, `req`, `data`, `status`) jelentése minden szállításon
+azonos (D-004); a keretezés szállításonként más: MQTT-n a topicok (lent,
+„Topicok”), soros vonalon az „FWU” sorok („Soros keretezés”, D-006).
 
 **Állapot:** tervezet (2026-12-03), egyeztetés alatt a fw_server munkamenettel
 (`szzs-sw-fw-server-1b`). A protokoll leírása csak itt található (rtum_io D-010); a
@@ -200,6 +204,84 @@ tulajdonsága, nem a képé, ezért nincs a kép kísérőfájljában. Globális
 Az 1. változatéval azonos (küldendő halmaz offset szerint körbe, közös `data`
 több letöltőnek, a más MD5-re szóló `req` csak naplózva), azzal a különbséggel,
 hogy egy `req` csak az ablakát teszi a halmazba.
+
+## Soros keretezés (D-006)
+
+Közvetített eszköznek (D-005): a gazda (közvetítő) a fw_server felé MQTT-n az
+eszköz nevében szól, az eszköz felé soros vonalon, ezekkel a sorokkal. Első
+alkalmazás: a MasterGood WAN-kártyája (kártya: USART6; gazda: UART5).
+
+### A sor
+
+```
+FWU <fajta>[ <tartalom>]*<crc>\r\n
+```
+
+- ASCII; a `<tartalom>` a v2-üzenet szó szerint (`p=2 ...`), vagy az `id`-nél
+  az eszközazonosító.
+- `<crc>`: 8 kisbetűs hexa, CRC-32/MPEG-2 (lásd `data`) a sor első bájtjától
+  (`F`) a `*` előtti utolsó bájtig.
+- A fogadó eldobja a nem `FWU `-val kezdődő, a túl hosszú, a rossz CRC-jű és
+  az ismeretlen fajtájú sort; válasz nincs rá (a gazdánál időtúllépés).
+- A leghosszabb sor: a `data` a típus `chunk`-jával; 512 B-os darabbal kb.
+  750 karakter, 1024 B-ossal kb. 1450. Az eszköz sorpuffere legalább ekkora
+  (a típus `chunk`-ja ehhez igazodik).
+- CLI-s porton az `FWU` egy CLI-parancs; a gazda a visszhangot és a promptot
+  azon ismeri fel, hogy nem `FWU `-val kezdődik. CLI nélküli porton az eszköz
+  csak `FWU`-sorokat küld.
+
+### Fajták
+
+| Irány | Fajta | Tartalom | Mi |
+|---|---|---|---|
+| gazda → eszköz | `id` | eszközazonosító | az eszköz azonosítója (D-002); a gazda képzi |
+| gazda → eszköz | `info` | v2 `info` | bejelentés |
+| gazda → eszköz | `data` | v2 `data` | egy darab |
+| gazda → eszköz | `poll` | — | lekérdezés |
+| eszköz → gazda | `req` | v2 `req` | kérés; a gazda a `fw/<típus>/req`-re teszi |
+| eszköz → gazda | `status` | v2 `status` | a gazda a `fw/<típus>/<id>/status`-ra teszi |
+| eszköz → gazda | `ok` | — | fogadva, nincs kimenő üzenet |
+| eszköz → gazda | `busy` | — | nem fogadtam (törlés, vagy a darabpuffer foglalt): ismételd |
+| eszköz → gazda | `noid` | — | nincs eszközazonosítóm: küldj `id`-t |
+
+### Menet
+
+- **A gazda vezérel:** egyszerre egy kérés; minden kérésre pontosan egy
+  válasz. A válasz az eszköz következő kimenő üzenete (`req`, `status`), ha
+  van; különben `ok`. Így a `data` válasza is hozhat `req`-et vagy `status`-t.
+- **`busy`:** a kérés nem lett feldolgozva; a gazda ugyanazt ismétli
+  `T_BUSY` után. Törlés közben (az `info` után, az első `data` előtt) az
+  eszköz mindenre `busy`-t ad; a gazda ezalatt az eszköznek mást nem küld, és
+  ha az eszköz a gazdának más szolgáltatást is ad (WAN-kártya: AT a USART1-en),
+  azt sem használja.
+- **`noid`:** induláskor és újraindulás után az eszköz minden kérésre ezt adja,
+  amíg `id`-t nem kap; a gazda ebből ismeri fel az újraindulást.
+- **`info`:** a gazda az utoljára kapott `info`-t tárolja; minden újat
+  továbbít, a tároltat pedig azonnal az `id` után (indulás, újraindulás).
+- **`data`:** a gazda a `data`-topicra csak akkor iratkozik fel, ha az
+  eszköz letölt (`st=erase`/`st=dl` után, `req` érkezett), és csak az eszköz
+  `img`-jével egyező darabot továbbítja.
+- **`poll`:** ha a gazdának nincs mit küldenie, `T_POLL`-onként.
+- **Időtúllépés:** válasz `T_RESP` alatt; különben ismétlés, legfeljebb
+  `N_RETRY`-szor, utána az eszköz elveszett: a gazda `T_POLL`-onként `poll`-lal
+  próbálkozik, és a következő válasznál (`noid`) újrakezdi.
+- **Az eszköz újraindulása** (`st=reboot` után): a WAN-kártyánál a gazda MQTT-
+  kapcsolata is megszakad; a gazda a soros vonalon `noid`-ig próbálkozik, és a
+  kártya `st=run`-ját az MQTT helyreállása után küldi tovább.
+
+### Idők és alapértékek
+
+| Név | Alap | Mi |
+|---|---|---|
+| sebesség | 115 200 baud, 8N1 | a WAN-kártyánál; a projekt beállítása |
+| `T_RESP` | 300 ms | a válasz határideje (egy 750 karakteres sor 115 200 baudon kb. 65 ms) |
+| `N_RETRY` | 3 | ismétlés időtúllépésnél |
+| `T_BUSY` | 200 ms | `busy` után ennyi múlva ismétel |
+| `T_BUSY_MAX` | 10 s | eddig tűri a folyamatos `busy`-t (WAN-kártya: 2 szektor × 1–2 s), utána az eszköz elveszett |
+| `T_POLL` | 1 s | `poll`, ha nincs más küldenivaló |
+
+Az idők a gazda beállításai; az eszköznek nincs saját soros időzítése. (A
+pontos értékek padpróba után véglegesek, `TODO.md`.)
 
 ## Nyitott
 
