@@ -4,8 +4,14 @@ set -e
 D="$(cd "$(dirname "$0")" && pwd)"
 O="${TMPDIR:-/tmp}/fwupd_test"
 mkdir -p "$O"
-gcc -std=c99 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined \
-  -I"$D" -I"$D/../src/core" -I"$D/../src/transport/mqtt" \
+F="-std=c99 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined"
+# a mag es az MQTT-szallitas
+gcc $F -I"$D" -I"$D/../src/core" -I"$D/../src/transport/mqtt" \
   "$D/test_host.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/mqtt/fwupd_mqtt.c" \
   -o "$O/test_host"
 "$O/test_host"
+# a soros szallitas (D-006)
+gcc $F -I"$D/serial" -I"$D/../src/core" -I"$D/../src/transport/serial" \
+  "$D/test_serial.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" \
+  -o "$O/test_serial"
+"$O/test_serial"

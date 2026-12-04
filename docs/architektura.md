@@ -14,6 +14,9 @@ src/port/mysc/            fwupd_mysc.c      a fwupd_port.h mysc-es megvalósít�
 src/transport/mqtt/       fwupd_mqtt.c      szállítás MQTT-n: topicok, data-feliratkozás, küldés (docs/protokoll.md)
    │                      fwupd_mqtt_port.h amit a szállítás az MQTT-kapcsolattól kér (a projekt adja)
    │
+src/transport/serial/     fwupd_serial.c    szállítás soros vonalon: FWU-sorok, az eszköz passzív (D-006)
+   │                      fwupd_serial_port.h amit a szállítás a soros vonaltól kér (a projekt adja)
+   │
 src/core/                 fwupd_core.c      mag: bejelentés elbírálása, tár, darabok, ellenőrzés, tiltólista
                           fwupd_port.h      amit a mag a platformtól kér (flash, azonosító, Ed25519, idő, reset)
                           fwupd_transport.h a szállítás közös felülete: ezt hívja a platformport (D-004)
@@ -86,6 +89,23 @@ fordítás `#error`-ral áll meg), és `const char *`-ot ad:
 4. Indítás: az MQTT-kliens indítása után `eFwupdMyscInitialize()`. Hamisat ad,
    ha a kliens nem fogad akkora üzenetet, amekkora darabot a beállítás enged.
 5. Konzol: `FW` (állapot, azonosítók, számlálók), `FW ABORT`.
+
+## Beillesztés soros szállítással (pl. a WAN-kártya, D-006)
+
+Mint fent, de `--transport serial`, és a projektben:
+- a `fwupd_serial_port.h` megvalósítása a projekt UART-jára (bájtok olvasása,
+  egy sor küldése, „kiment-e az utolsó bájt”);
+- a `fwupd_config.h`-ban az eszközazonosítót a gazda adja (FWU `id`):
+  `const char *pcFwupdSerialDeviceId(void);` és
+  `#define fwupdDEVICE_ID() pcFwupdSerialDeviceId()`; a `fwupdHW_ID()` a
+  sajátja;
+- a sorpuffer a `fwupdCHUNK_MAX`-ból számolódik (`fwupdSERIAL_LINE_MAX`,
+  512 B-os darabnál kb. 770 B).
+
+Az `FW` kimenet negyedik sora után egy ötödik: `lines= lcrcerr= lfmterr=
+lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
+túl hosszú sor, `busy` és `noid` válasz, eldobott kérdés, mert az előző válasz
+még ment).
 
 ## Az FW parancs kimenete
 

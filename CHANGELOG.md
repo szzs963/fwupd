@@ -9,7 +9,20 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- Soros szállítás (*src/transport/serial/*, D-006): a v2-üzenetek
+  „FWU <fajta> ...*<CRC>” sorokban, az eszköz passzív (a gazda vezérel: `id`,
+  `info`, `data`, `poll`; válasz: `req`, `status`, `ok`, `busy`, `noid`).
+  Port: *fwupd_serial_port.h*; másolás: `fwupd_copy.sh --transport serial`.
+  - az eszközazonosítót a gazda adja: `pcFwupdSerialDeviceId()`
+  - gazdagépes próba: *test/test_serial.c* (rontott sorok, több ablak, törlés)
+
 ### Changed
+
+- A tár törlése minden lépése (mysc: szektor) előtt csendes kapcsolatra vár,
+  lépésenként legfeljebb `fwupdT_IDLEWAIT_MS`-ig; eddig csak a törlés
+  kezdetén (*fwupd_core.c*). MQTT-n a WAN-kártya „csendes?” jelzését így
+  szektoronként nézi; a soros szállítás ezzel enged egy szektort a válasza
+  kimenete után.
 
 - A v2-üzenetek eszközoldali menete (info és data értelmezése, status, req,
   ablak, idők, számlálók) az MQTT-szállításból a szállítástól független

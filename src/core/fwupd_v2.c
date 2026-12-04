@@ -64,6 +64,11 @@ static E_BOOL_T prveIdOk(const char *pc_id, uint32_t ul_max) {
 }
 /*----------------------------------------------------------------------------*/
 
+E_BOOL_T eFwupdV2IdValid(const char *pc_id, uint32_t ul_max) {
+  return prveIdOk(pc_id, ul_max);
+}
+/*----------------------------------------------------------------------------*/
+
 /* Igaz, ha mindket azonosito ervenyes (D-002): addig sem status, sem req nem
  * megy ki (pl. a MasterGoodban az IP a WAN-kartya indulasa utan derul ki). */
 E_BOOL_T eFwupdV2IdsOk(void) {

@@ -72,6 +72,9 @@ E_BOOL_T eFwupdV2DlRunning(void);
 
 /* Igaz, ha mindket azonosito ervenyes (D-002). */
 E_BOOL_T eFwupdV2IdsOk(void);
+/* Igaz, ha pc_id ervenyes azonosito: 1..ul_max karakter az [A-Za-z0-9_.-]
+ * halmazbol (lezaro nullaval). */
+E_BOOL_T eFwupdV2IdValid(const char *pc_id, uint32_t ul_max);
 
 /* A kuldesre varo status tartalma, vagy ptrNULL. A szallitas a kuldes
  * elfogadasakor a vFwupdV2StatusSent()-et, a kiment uzenet utan a

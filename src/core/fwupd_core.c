@@ -36,7 +36,9 @@ static uint32_t ulChunkIdx;
 static uint32_t ulChunkLen;
 
 /* torles, ellenorzes */
-static E_BOOL_T eEraseStarted;
+static E_BOOL_T eEraseStarted;   /* indulaskori torles: nem var csendre */
+static E_BOOL_T eQuietWait;      /* a torles lepese csendre var ulQuietSince ota */
+static uint32_t ulQuietSince;
 static E_FWUPD_ST_T eAfterErase;
 static uint32_t ucVerifyStep;
 static uint32_t ulVerifyPos;
@@ -207,6 +209,7 @@ E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer) {
   ulGotBytes = 0UL;
   ulGotChunks = 0UL;
   eEraseStarted = E_BOOL_FALSE;
+  eQuietWait = E_BOOL_FALSE;
   eAfterErase = E_FWUPD_ST_DL;
   prvvSetState(E_FWUPD_ST_ERASE);
   return E_FWUPD_OFFER_START;
@@ -318,19 +321,21 @@ static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T *pe_sigBad) {
 }
 /*----------------------------------------------------------------------------*/
 
-/* A tar torlese; csak csendes kapcsolat mellett kezdjuk (a torles alatt a CPU
- * allhat, a soros vonalon bajtok veszhetnek el), legfeljebb
- * fwupdT_IDLEWAIT_MS varakozas utan barhogy. */
+/* A tar torlese; minden lepese (mysc: egy-egy szektor) elott csendes
+ * kapcsolatot var (a torles alatt a CPU allhat, a soros vonalon bajtok
+ * veszhetnek el; a soros szallitas igy a valasza kimenete utan enged egy
+ * szektort, D-006), lepesenkent legfeljebb fwupdT_IDLEWAIT_MS-ig, utana
+ * barhogy. Az indulaskori torles (eEraseStarted) nem var. */
 static E_FWUPD_RES_T prveEraseStep(void) {
   E_FWUPD_RES_T e_Res;
 
-  if (eEraseStarted not_eq E_BOOL_TRUE) {
-    if ((eQuietFn not_eq ptrNULL) and (eQuietFn() not_eq E_BOOL_TRUE)
-        and ((ulFwupdPortMs() - ulStateTime) < fwupdT_IDLEWAIT_MS)) { return E_FWUPD_RES_BUSY; } else { ; }
-    eEraseStarted = E_BOOL_TRUE;
+  if ((eEraseStarted not_eq E_BOOL_TRUE) and (eQuietFn not_eq ptrNULL)) {
+    if (eQuietWait not_eq E_BOOL_TRUE) { eQuietWait = E_BOOL_TRUE; ulQuietSince = ulFwupdPortMs(); } else { ; }
+    if ((eQuietFn() not_eq E_BOOL_TRUE) and ((ulFwupdPortMs() - ulQuietSince) < fwupdT_IDLEWAIT_MS)) { return E_FWUPD_RES_BUSY; } else { ; }
+    eQuietWait = E_BOOL_FALSE;
   } else { ; }
   e_Res = eFwupdPortErase();
-  if (e_Res not_eq E_FWUPD_RES_BUSY) { eEraseStarted = E_BOOL_FALSE; } else { ; }
+  if (e_Res not_eq E_FWUPD_RES_BUSY) { eEraseStarted = E_BOOL_FALSE; eQuietWait = E_BOOL_FALSE; } else { ; }
   return e_Res;
 }
 /*----------------------------------------------------------------------------*/
@@ -412,6 +417,7 @@ E_FWUPD_EV_T eFwupdCoreStep(void) {
        * telepitene. */
       xStat.ulBadImages++;
       eEraseStarted = E_BOOL_FALSE;
+  eQuietWait = E_BOOL_FALSE;
       prvvSetState(E_FWUPD_ST_BADERASE);
       if (e_SigBad eq_eq E_BOOL_TRUE) {
         /* rossz alairas: azonnal tiltva (az azonosito jo volt, atviteli hiba nem okozhatja) */
@@ -484,6 +490,7 @@ void vFwupdCoreInit(void) {
   eTgtValid = E_BOOL_FALSE;
   eChunkFull = E_BOOL_FALSE;
   eEraseStarted = E_BOOL_FALSE;
+  eQuietWait = E_BOOL_FALSE;
   eRebootSent = E_BOOL_FALSE;
   ulTgtLen = 0UL;
   ulTgtChunk = 0UL;
