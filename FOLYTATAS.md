@@ -1,4 +1,23 @@
-# Folytatás (2026-12-03 késő este)
+# Folytatás (2026-12-04 délután)
+
+## Hol tartunk
+
+- **0.2.0 kiadva** (tag `v0.2.0`, c14463b; main utánahúzva), padon igazolva a
+  rtum_io-ban (docs/notes/2026-12-04-padproba-0.2.0-dev.md). A develop
+  `0.2.1-dev`.
+- D-004 (szállítás közös felülete, UDP) és D-005 (közvetített frissítés: CAN,
+  Modbus, soros; WAN-kártya is) elfogadva; a nyitott protokollkérdések a
+  `TODO.md`-ben. Következő: a felhasználóval eldönteni, mivel folytatjuk.
+
+## A felhasználóra vár
+
+- Push: `git push origin develop main && git push origin v0.2.0`, majd
+  `git ls-remote --tags origin | grep v0.2.0`.
+- fw_server: a `hw=` naplózás commitjának jóváhagyása az ottani munkamenetben.
+- Javasolt CLAUDE.md-sor: a tesztkörnyezethez csak a `szzs-sys-testlab`
+  munkamenetén át (`../satrax/MasterGoodProject/CLAUDE.md`).
+
+## Korábbi (2026-12-03/04)
 
 ## Hol tartunk
 
