@@ -184,6 +184,13 @@ A `hw=` minden `status`-ban ott van, közvetlenül az `st=` után (D-003). Az
 | `bad` | rossz kép vagy bejelentés | `md5= why=md5\|sig\|len\|chunk` |
 | `reboot` | az ellenőrzés jó, újraindul | `md5=` |
 
+A `status` az eszköz **pillanatnyi** állapotát mondja, nem naplót: az eszköz
+egy várakozó `status`-t tart, az újabb felülírja. A rövid átmeneti állapotok
+(`erase`, `verify`) ezért kimaradhatnak, főleg közvetítéskor (a gazda csak
+rákérdezéskor kapja meg, és törlés alatt nem küld MQTT-t); a `reboot` a
+WAN-kártyánál nem jut ki. Ezekre a szerver nem építhet: a frissítés sikerét
+az új kép `st=run`-ja jelzi az új `md5`-tel, a kudarcot az `st=bad`.
+
 ## Időzítések és méretek
 
 Az eszköz idői a projekt beállító fejlécében (rtum_io D-010); az alapértékek:
