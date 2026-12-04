@@ -15,6 +15,17 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   Port: *fwupd_serial_port.h*; másolás: `fwupd_copy.sh --transport serial`.
   - az eszközazonosítót a gazda adja: `pcFwupdSerialDeviceId()`
   - gazdagépes próba: *test/test_serial.c* (rontott sorok, több ablak, törlés)
+  - az `id`-re az eszköz az állapotával (`status`) válaszol
+
+- Közvetítő (*src/relay/*, D-005, D-006): a gazda (pl. RTUM, RTUC) egy soros
+  vonalon lévő eszköz (WAN-kártya, `ethwan`) nevében szól a fw_server felé, a
+  saját MQTT-portján, a saját frissítésével közösen. Port:
+  *fwupd_relay_port.h* (vonal + „tartás”); másolás:
+  `fwupd_copy.sh --transport mqtt --port mysc --relay`.
+  - bekapcsolja a `fwupdRELAY_TYPE` a *fwupd_config.h*-ban; nélküle a mysc-es
+    port viselkedése változatlan
+  - az `FW` kimenet a közvetítő két sorával bővül (`relay ...`)
+  - gazdagépes próba: *test/test_relay.c* (gazda és kártya együtt)
 
 ### Changed
 

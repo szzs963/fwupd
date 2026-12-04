@@ -20,4 +20,4 @@ Szabályok: `/media/wrkvol/Projects/claude/common/feljegyzesek.md`.
 - [ ] Soros keretezés (D-006): a pontos időtúllépések és ismétlésszámok (`docs/protokoll.md`). (2026-12-04)
 - [ ] Közvetítés (D-005): a saját Modbus függvénykódja a frissítéshez. (2026-12-04)
 - [ ] Közvetítés (D-005): több azonos típusú közvetített modul (CAN, Modbus) azonosítójának szabálya (MasterGood: `szzs_sys_mqtt_protocol` TODO 4.; a WAN-kártyáé eldőlt: a gazda fix IP-je). (2026-12-04)
-- [ ] Közvetítés (D-005): a modullista megadása a közvetítőnek (busz, cím, típus). (2026-12-04)
+- [ ] Közvetítés (D-005): a modullista megadása a közvetítőnek (busz, cím, típus); most egy közvetítő egy eszközt kezel (*fwupd_relay.c*). (2026-12-04)

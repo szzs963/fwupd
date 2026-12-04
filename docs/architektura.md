@@ -17,6 +17,9 @@ src/transport/mqtt/       fwupd_mqtt.c      szállítás MQTT-n: topicok, data-f
 src/transport/serial/     fwupd_serial.c    szállítás soros vonalon: FWU-sorok, az eszköz passzív (D-006)
    │                      fwupd_serial_port.h amit a szállítás a soros vonaltól kér (a projekt adja)
    │
+src/relay/                fwupd_relay.c     közvetítő (gazda): egy soros eszköz nevében szól MQTT-n (D-005, D-006)
+   │                      fwupd_relay_port.h amit a közvetítő a gazda soros vonalától kér (a projekt adja)
+   │
 src/core/                 fwupd_core.c      mag: bejelentés elbírálása, tár, darabok, ellenőrzés, tiltólista
                           fwupd_port.h      amit a mag a platformtól kér (flash, azonosító, Ed25519, idő, reset)
                           fwupd_transport.h a szállítás közös felülete: ezt hívja a platformport (D-004)
@@ -107,6 +110,25 @@ lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
 túl hosszú sor, `busy` és `noid` válasz, eldobott kérdés, mert az előző válasz
 még ment).
 
+## A közvetítő beillesztése a gazdába (pl. rtum_io a WAN-kártyához, D-005)
+
+`bash tools/fwupd_copy.sh --transport mqtt --port mysc --relay <projekt>/fwupd`,
+és a projektben:
+- a `fwupd_config.h`-ban `#define fwupdRELAY_TYPE "ethwan"`; ez kapcsolja be
+  a közvetítőt a mysc-es port feladatában, indításában és `FW` kimenetében.
+  Elhagyható: `fwupdRELAY_DEVICE_ID()` (alap: `fwupdDEVICE_ID()`, a gazda fix
+  IP-je), `fwupdRELAY_CHUNK_MAX` (alap: `fwupdCHUNK_MAX`; az `ethwan`-hoz 512),
+  `fwupdRELAY_T_*` (`docs/protokoll.md`, „Idők”);
+- a `fwupd_relay_port.h` megvalósítása: a gazda UART-ja az eszköz felé
+  (RTUM/RTUC: UART5), és a `vFwupdRelayPortHold()`: igaznál a projekt nem
+  küld az eszköznek mást (WAN-kártya: AT a USART1-en), amíg az eszköz
+  törölhet;
+- a közvetítő a gazda MQTT-portján iratkozik fel (`fw/<típus>/info`, és
+  letöltés közben `fw/<típus>/data`): a port legalább két további
+  feliratkozást kell fogadjon.
+
+Egy közvetítő egy eszközt kezel.
+
 ## Az FW parancs kimenete
 
 ```
@@ -131,9 +153,26 @@ reqs= wrerr= aborts= bad= why= trunc=
   visszaolvasás eltért), `erase`, `md5`, `sig`, `len`, `chunk`.
 - `trunc`: csonka (ki nem küldött) `req` vagy `status`; 0-nál több méretezési hiba.
 
+Közvetítővel (`fwupdRELAY_TYPE`) két további sor:
+
+```
+relay type=ethwan dev=192.168.48.71 card=ok st=dl sub
+infos= datarx= datadrop= lines= replies= timeouts= busy= noid= badline= lost= pubs= trunc=
+```
+
+- `card`: `ok`, `noid` (újraindult, `id` megy), `lost` (nem válaszol;
+  `T_POLL`-onként próbálja); `st`: az eszköz utolsó állapota; `hold`: az
+  eszköz törölhet, a projekt ne forgalmazzon felé; `sub`: `data`-feliratkozás.
+- `datadrop`: eldobott darab (más kép, vagy tele a továbbítási sor;
+  az eszköz újrakéri); `badline`: rossz CRC-jű, keretű vagy kéretlen sor;
+  `pubs`: MQTT-re küldött `status` és `req`.
+
 ## Próba
 
 `bash test/run.sh`: a mag és a szállítás gazdagépen, hamis porttal, hamis
 MQTT-vel és szervermodellel (több ablak, veszteség, hibás darab, megszakadás és
 folytatás, aláírás nélküli és rossz aláírású kép, rossz bejelentés, késve
-megjelenő azonosítók).
+megjelenő azonosítók). A soros szállítás külön (`test/test_serial.c`: hamis
+gazda, rontott sorok, törlés), és a közvetítővel együtt is
+(`test/test_relay.c`: gazda és kártya egy programban, a kártya szektortörlése
+alatt a vonal bájtjai elvesznek).

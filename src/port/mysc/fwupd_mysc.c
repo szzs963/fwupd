@@ -6,6 +6,9 @@
 #include "fwupd_util.h"
 #include "fwupd_transport.h"
 #include "fwupd_mysc.h"
+#ifdef fwupdRELAY_TYPE
+#include "fwupd_relay.h"      /* kozvetito (D-005): a projekt fwupd_config.h-ja kapcsolja be */
+#endif
 #include fwupdPUBKEY_HEADER
 
 /*------------------------------------------------------------------------------
@@ -192,6 +195,9 @@ void vFwupdPortReset(void) {
 static void prvvTask(sys_task_vars_t *px_pars) {
   (void)px_pars;
   vFwupdTransportTask();
+#ifdef fwupdRELAY_TYPE
+  vFwupdRelayTask();
+#endif
 }
 /*----------------------------------------------------------------------------*/
 
@@ -212,6 +218,10 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cm
   } else {
     vFwupdTxtInit(ptr(x_Txt), (char *)px_vars->ucaBuffer, cliVARS_BUFFER_ARRAY_SIZE);
     vFwupdTransportStatusText(ptr(x_Txt));
+#ifdef fwupdRELAY_TYPE
+    vFwupdTxtStr(ptr(x_Txt), "\r\n");
+    vFwupdRelayStatusText(ptr(x_Txt));
+#endif
     px_vars->pcStr = (char *)px_vars->ucaBuffer;
     threadYIELD(ptr(px_vars->xPt))
   }
@@ -227,6 +237,9 @@ E_BOOL_T eFwupdMyscInitialize(void) {
 
   ulIdStep = 0UL;
   e_Ok = eFwupdTransportInit();
+#ifdef fwupdRELAY_TYPE
+  if (eFwupdRelayInit() not_eq E_BOOL_TRUE) { e_Ok = E_BOOL_FALSE; } else { ; }
+#endif
   xTaskFwupd.pcTaskName = strFwupdTaskName;
   xTaskFwupd.vHandler = prvvTask;
   vMyscAddTask(ptr(xTaskFwupd));

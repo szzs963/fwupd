@@ -15,3 +15,8 @@ gcc $F -I"$D/serial" -I"$D/../src/core" -I"$D/../src/transport/serial" \
   "$D/test_serial.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" \
   -o "$O/test_serial"
 "$O/test_serial"
+# a kozvetito (gazda) a soros szallitassal (kartya) egyutt (D-005, D-006)
+gcc $F -I"$D/relay" -I"$D/../src/core" -I"$D/../src/transport/serial" -I"$D/../src/transport/mqtt" -I"$D/../src/relay" \
+  "$D/test_relay.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" "$D/../src/relay/fwupd_relay.c" \
+  -o "$O/test_relay"
+"$O/test_relay"

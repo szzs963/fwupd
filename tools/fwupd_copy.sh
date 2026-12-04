@@ -1,30 +1,32 @@
 #!/bin/bash
 # A fwupd rogzitett verzioju masolata egy projektbe (rtum_io D-010, D-001).
 #
-#   bash tools/fwupd_copy.sh [--rev v0.2.0] --transport mqtt [--port mysc] [--force] <cel-konyvtar>
+#   bash tools/fwupd_copy.sh [--rev v0.2.0] --transport mqtt [--port mysc] [--relay] [--force] <cel-konyvtar>
 #
 # --rev: egy tag vagy commit tartalma (ajanlott: a kiadott tag); nelkule a
 # munkakonyvtare.
 #
 # Masolja: src/core, a megadott szallitas es port konyvtarat a <cel-konyvtar>
-# ala (core/, transport/<t>/, port/<p>/), es megirja az
+# ala (core/, transport/<t>/, port/<p>/; --relay: relay/ es a
+# transport/mqtt/fwupd_mqtt_port.h, D-005), es megirja az
 # info.txt-t (verzio, commit, fajlok sha256-a). Ha a celban mar van info.txt,
 # elobb ellenorzi, hogy a fajlok azonosak-e az ott feljegyzettel: kezi
 # eltereskor megall (--force: felulirja).
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-PORT=""; TRANSPORT=""; FORCE=0; DST=""; REV=""
+PORT=""; TRANSPORT=""; FORCE=0; DST=""; REV=""; RELAY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --port) PORT="$2"; shift 2 ;;
     --transport) TRANSPORT="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
+    --relay) RELAY=1; shift ;;
     --rev) REV="$2"; shift 2 ;;
     -*) echo "ismeretlen kapcsolo: $1" >&2; exit 2 ;;
     *) DST="$1"; shift ;;
   esac
 done
-USAGE="hasznalat: $0 [--rev <tag>] --transport mqtt [--port mysc] [--force] <cel>"
+USAGE="hasznalat: $0 [--rev <tag>] --transport mqtt|serial [--port mysc] [--relay] [--force] <cel>"
 [ -n "$DST" ] || { echo "$USAGE" >&2; exit 2; }
 [ -n "$TRANSPORT" ] || { echo "$USAGE" >&2; exit 2; }
 TREE="$SRC"
@@ -36,6 +38,11 @@ fi
 DIRS="core"
 [ -d "$TREE/src/transport/$TRANSPORT" ] || { echo "nincs ilyen szallitas: $TRANSPORT" >&2; exit 2; }
 DIRS="$DIRS transport/$TRANSPORT"
+if [ $RELAY -eq 1 ]; then
+  [ -d "$TREE/src/relay" ] || { echo "ebben a valtozatban nincs kozvetito" >&2; exit 2; }
+  [ "$TRANSPORT" = mqtt ] || { echo "a kozvetito a gazda MQTT-portjat hasznalja: --transport mqtt" >&2; exit 2; }
+  DIRS="$DIRS relay"
+fi
 [ -n "$PORT" ] && { [ -d "$TREE/src/port/$PORT" ] || { echo "nincs ilyen port: $PORT" >&2; exit 2; }; DIRS="$DIRS port/$PORT"; }
 
 # kezi elteres a korabbi masolathoz kepest

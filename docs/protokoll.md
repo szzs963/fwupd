@@ -258,7 +258,10 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   beérkező bájtok elvesznek; a félbevágott sort a CRC, a maradékát az `FWU `
   előtag hiánya szűri ki. A gazda a törlés alatt az eszköznek mást nem küld,
   és ha az eszköz más szolgáltatást is ad neki (WAN-kártya: AT a USART1-en),
-  azt sem használja.
+  azt sem használja. Ha a gazda MQTT-je is az eszközön át megy (WAN-kártya),
+  az `info` előtt kiküldi az eszköz várakozó `status`-át és `req`-jét, a
+  törlés alatt MQTT-re sem küld; az `st=erase` így kimaradhat (a következő
+  `status` felülírja).
 - **Türelem:** `st=erase`, `st=verify` vagy `busy` után az elmaradó válasz nem
   hiba, és nem számít az `N_RETRY`-ba: a gazda `T_BUSY`-nként ismétel,
   legfeljebb `T_BUSY_MAX`-ig. `st=reboot` után a bootloader másol (WAN-kártya:
@@ -269,7 +272,8 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   záró lépése) késleltetheti a választ, ezt fedi a `T_RESP` és a türelmi
   szabály.
 - **`noid`:** induláskor és újraindulás után az eszköz minden kérésre ezt adja,
-  amíg `id`-t nem kap; a gazda ebből ismeri fel az újraindulást.
+  amíg `id`-t nem kap; a gazda ebből ismeri fel az újraindulást. Az `id`-re
+  az eszköz az állapotával (`status`) válaszol.
 - **`info`:** a gazda az utoljára kapott `info`-t tárolja; minden újat
   továbbít, a tároltat pedig azonnal az `id` után (indulás, újraindulás).
 - **`data`:** a gazda a `data`-topicra csak akkor iratkozik fel, ha az

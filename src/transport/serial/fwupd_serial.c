@@ -147,6 +147,8 @@ static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
   if (prveIs(puc_Kind, ul_KindLen, "id") eq_eq E_BOOL_TRUE) {
     if (prveSetId(puc_Val, ul_ValLen) not_eq E_BOOL_TRUE) { xSer.ulFmtErr++; return; } else { ; }
     xSer.ulLines++;
+    /* az azonositoval a status mar kuldheto: a valasz az allapot legyen */
+    vFwupdV2Step();
     if (prveErasing() eq_eq E_BOOL_TRUE) { xSer.ulBusy++; (void)prveSendLine("busy", (const char *)ptrNULL); } else { prvvReplyNext(); }
     return;
   } else { ; }
