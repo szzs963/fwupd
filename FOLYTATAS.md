@@ -41,7 +41,7 @@
   felhasználó döntése szerint (2026-12-04): a szerkezet most, a lefelé
   irányuló protokoll részletei később.
 
-## Padpróba (2026-12-04, folyamatban)
+## Padpróba (2026-12-04, sikeres: docs/notes/2026-12-04-padproba-0.2.0-dev.md)
 
 - rtum_io (`szzs-sw-rtum-io-47`): fwupd másolat ae6ff61-ről, két kép: A
   (SWD-n, testlab), B (magasabb verzió, fw_pack-kel a fw_server data/pad
