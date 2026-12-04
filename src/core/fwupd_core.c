@@ -266,13 +266,18 @@ static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T *pe_sigBad) {
  * barhogy. Az indulaskori torles (eEraseStarted) nem var. */
 static E_FWUPD_RES_T prveEraseStep(void) {
   E_FWUPD_RES_T e_Res;
+  E_BOOL_T e_Waited;
 
+  e_Waited = E_BOOL_FALSE;
   if ((eEraseStarted not_eq E_BOOL_TRUE) and (eQuietFn not_eq ptrNULL)) {
     if (eQuietWait not_eq E_BOOL_TRUE) { eQuietWait = E_BOOL_TRUE; ulQuietSince = ulFwupdPortMs(); } else { ; }
     if ((eQuietFn() not_eq E_BOOL_TRUE) and ((ulFwupdPortMs() - ulQuietSince) < fwupdT_IDLEWAIT_MS)) { return E_FWUPD_RES_BUSY; } else { ; }
     eQuietWait = E_BOOL_FALSE;
+    e_Waited = E_BOOL_TRUE;
   } else { ; }
   e_Res = eFwupdPortErase();
+  /* az allas vege: a projekt felszabadithatja, amit a csendhez visszatartott */
+  if ((e_Waited eq_eq E_BOOL_TRUE) and (vStepDoneFn not_eq ptrNULL)) { vStepDoneFn(); } else { ; }
   if (e_Res not_eq E_FWUPD_RES_BUSY) { eEraseStarted = E_BOOL_FALSE; eQuietWait = E_BOOL_FALSE; } else { ; }
   return e_Res;
 }
@@ -417,6 +422,17 @@ E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id) {
 
 void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void)) {
   eQuietFn = e_quiet;
+}
+/*----------------------------------------------------------------------------*/
+
+void vFwupdCoreSetStepDoneFn(void (*v_done)(void)) {
+  vStepDoneFn = v_done;
+}
+/*----------------------------------------------------------------------------*/
+
+E_BOOL_T eFwupdCoreStartupDone(void) {
+  if (eState eq_eq E_FWUPD_ST_INIT) { return E_BOOL_FALSE; } else { ; }
+  return (eEraseStarted eq_eq E_BOOL_TRUE) ? E_BOOL_FALSE : E_BOOL_TRUE;
 }
 /*----------------------------------------------------------------------------*/
 

@@ -9,6 +9,13 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- UDP-szállítás: a darabprotokoll UDP-datagramokban, az eszköz kérdez (`poll`), a szerver a feladónak válaszol (*src/transport/udp/*, `fwupd_copy.sh --transport udp`, D-008).
+  - a kapcsolatot a projekt adja: `fwupd_udp_port.h`, a vétel a `vFwupdUdpReceive()`-vel
+  - új beállítások: `fwupdT_POLL_MS` (alap 60 s), `fwupdUDP_STEP_DONE` (alap 0)
+  - a protokoll: *docs/protokoll.md*, „UDP-keretezés”; a fw_server oldala még nincs meg
+- A mag a törlés minden csendre vart lépése után meghívhat egy visszahívást (`vFwupdCoreSetStepDoneFn()`); alapból nincs, a többi szállítás viselkedése változatlan (*fwupd_core.c*).
+- `eFwupdCoreStartupDone()`: igaz, ha a mag elhagyta az indulást, és az indulási törlés (elavult tár, csendre várás nélkül) is véget ért; a projekt eddig visszatarthatja, amit a törlés zavarna (*fwupd_core.c*, D-008).
+
 ### Changed
 
 - A modulok fejléce háromrészes lett a mysc `skeleton.h` szerint (Global, Private, External); a modul állapota és prototípusai a fejléc Private részében (*src/\*/\*.h*, D-007).
@@ -27,6 +34,7 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
+- Az UDP-szállítás: `bash test/run.sh` (*test/test_udp.c*: 60 000 B, 1024 B-os darab, minden datagram kétszer, 5% veszteség; idegen és hibás datagram; kapcsolat nélkül). Eszközön nem futott.
 - A szerkezetváltás (D-007): `bash test/run.sh` hibátlan; a rtum_io egy másolatában ARM-ra fordul (Arm GNU Toolchain 14.2.rel1), a fwupd-modulok tárgykódja a debug-információ nélkül bájtra egyezik a 0.3.0-éval, a *fwupd_mysc.c*-é a protothread `__LINE__`-értékein kívül. Padon nem futott.
 
 ## [0.3.0] - 2026-12-04 16:35

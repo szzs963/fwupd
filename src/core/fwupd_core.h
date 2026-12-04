@@ -95,6 +95,7 @@ static const char * const pcaStateName[] = {
 static E_FWUPD_ST_T eState;
 static uint32_t ulStateTime;
 static E_BOOL_T (*eQuietFn)(void);
+static void (*vStepDoneFn)(void);
 
 /* a futo program */
 static uint8_t ucaOwnId[16];
@@ -183,6 +184,8 @@ const char *pcFwupdCoreWhy(void);
 const fwupd_core_stat_t *pxFwupdCoreStat(void);
 E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id);
 void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
+void vFwupdCoreSetStepDoneFn(void (*v_done)(void));
+E_BOOL_T eFwupdCoreStartupDone(void);
 void vFwupdCoreInit(void);
 
 #endif /* defined THIS_IS_FWUPD_CORE */
@@ -194,6 +197,13 @@ void vFwupdCoreInit(void);
 void vFwupdCoreInit(void);
 /* A torles elott a szallitas ezzel jelzi, hogy a kapcsolat csendes (ptrNULL: mindig). */
 void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
+/* A torles egy csendre vart lepese utan hivja (ptrNULL: semmi); a projekt
+ * ezzel jelezheti, hogy az allas veget ert (pl. UDP-szallitas, D-008). */
+void vFwupdCoreSetStepDoneFn(void (*v_done)(void));
+/* Igaz, ha a mag elhagyta az indulast, es az indulaskori torles (az elavult
+ * tar, csendre varas nelkul) is veget ert, ha volt. A projekt eddig tarthatja
+ * vissza, amit a torles zavarna (pl. LAN-kartya: RDY, GOOSE; D-008). */
+E_BOOL_T eFwupdCoreStartupDone(void);
 
 E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer);
 void vFwupdCoreAbort(const char *pc_why);

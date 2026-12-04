@@ -1,4 +1,19 @@
-# Folytatás (2026-12-04 este)
+# Folytatás (2026-12-04 éjjel)
+
+## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
+
+- A sw_lan-nal (`szzs-sw-eth-ksz8863-lan-*`) egyeztetve: D-008 (elfogadva),
+  `docs/protokoll.md` „UDP-keretezés”, `src/transport/udp/`, a mag új
+  visszahívása (`vFwupdCoreSetStepDoneFn`) és lekérdezése (`eFwupdCoreStartupDone`, a sw_lan kérése: RDY és GOOSE az indulási törlés után), `test/test_udp.c`; `bash
+  test/run.sh` hibátlan. A D-008 elfogadva, commitolva a develop-on,
+  **pusholatlan**.
+- A felhasználó döntött (sw_lan D-009): a szervercím AT-parancsból, az
+  eszközazonosító a fix IP, a törlés alatti GOOSE-kiesés elfogadható. A kártya
+  forrásportja = a szerver portja (D-008). A rev elküldve a sw_lan-nak.
+- Következő: a fw_server UDP-bemenete (`szzs-sw-fw-server-*` dolgozik rajta,
+  a protokoll-kiegészítései benne vannak); a sw_lan portja (a teendőlistát megkapta);
+  padpróba a LAN-kártyán (a felhasználó szerint holnap).
+
 
 ## A modulok szerkezete (2026-12-04 késő este)
 

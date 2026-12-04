@@ -1,7 +1,7 @@
 # fwupd
 
 Firmware-frissítés beágyazott eszközökhöz (D-001). Rétegek: frissítési mag
-(szállítástól független) → szállítás (MQTT-darabprotokoll; később LoRaWAN).
+(szállítástól független) → szállítás (MQTT, soros vonal, UDP; később LoRaWAN).
 Amit a fwupd a projekttől kér, azt portokon át kéri: a platformot
 (`fwupd_port.h`: flash, hash, Ed25519, idő, újraindítás) és a kapcsolatot (pl.
 `fwupd_mqtt_port.h`). Az MQTT-kliens a projekté (MasterGood:
@@ -17,6 +17,7 @@ fejlesztés alatt. Utolsó kiadás: 0.3.0 (lásd `CHANGELOG.md`).
 src/core/            mag, platformport (fwupd_port.h), segédek
 src/transport/mqtt/  MQTT-darabprotokoll (2. változat), a kapcsolat portja (fwupd_mqtt_port.h)
 src/transport/serial/ soros keretezés (FWU-sorok, D-006), a vonal portja (fwupd_serial_port.h)
+src/transport/udp/   UDP-keretezés (FWU-datagramok, D-008), a kapcsolat portja (fwupd_udp_port.h)
 src/relay/           közvetítő a gazdában (D-005): egy soros eszköz nevében MQTT-n
 src/port/mysc/       a platformport mysc-es megvalósítása (+ feladat, FW parancs)
 config/              a projektben maradó beállító fejléc mintája

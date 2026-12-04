@@ -20,3 +20,8 @@ gcc $F -I"$D/relay" -I"$D/../src/core" -I"$D/../src/transport/serial" -I"$D/../s
   "$D/test_relay.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" "$D/../src/relay/fwupd_relay.c" \
   -o "$O/test_relay"
 "$O/test_relay"
+# az UDP-szallitas (D-008)
+gcc $F -I"$D/udp" -I"$D/../src/core" -I"$D/../src/transport/udp" \
+  "$D/test_udp.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/udp/fwupd_udp.c" \
+  -o "$O/test_udp"
+"$O/test_udp"

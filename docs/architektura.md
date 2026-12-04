@@ -110,6 +110,31 @@ lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
 túl hosszú sor, `busy` és `noid` válasz, és a kérdés, amely az előző válasz
 kimenete alatt ért be: ezt a kimenet után kezeli).
 
+## Beillesztés UDP-szállítással (pl. a LAN-kártya, D-008)
+
+Mint fent, de `--transport udp`, és a projektben:
+- a `fwupd_udp_port.h` megvalósítása: datagram küldése a szervernek
+  (`eFwupdUdpPortSend`), „kész-e” (link, saját cím, szervercím), „csendes-e”
+  (a törlés egy lépéséhez), a legnagyobb fogadható datagram; a projekt a
+  saját vételekor hívja a `vFwupdUdpReceive()`-et (szinkronban, az adat a
+  hívás után nem kell; csak a szerver felől jövőt);
+- a `fwupd_config.h`-ban: `fwupdDEVICE_ID()`, `fwupdHW_ID()` (D-002), és ha a
+  `data` a `fwupdCHUNK_MAX`-szal különben nem fér el a datagramban, egy kisebb
+  `fwupdDEVICE_ID_MAX` (LAN-kártya: 15, 1472 B). Elhagyható: `fwupdT_POLL_MS`
+  (alap 60 s); `fwupdUDP_STEP_DONE` 1: a mag a törlés minden csendre vart
+  lépése után hívja a `vFwupdUdpPortEraseStepDone()`-t;
+- az `eFwupdMyscInitialize()` hamis, ha az `ulFwupdUdpPortRxMax()` kisebb a
+  leghosszabb `data`-nál vagy `info`-nál;
+- egy sikeres frissítés utáni első induláskor a mag csendre várás nélkül
+  törli az elavult tárat; amit ez zavarna (LAN-kártya: RDY, GOOSE), azt a
+  projekt az `eFwupdCoreStartupDone()`-ig visszatarthatja (bármely
+  szállításnál használható).
+
+Az `FW` kimenet negyedik sora után egy ötödik: `udp=up|down rx= ufmterr=
+notmine= ubusy= polls= txfail=` (elfogadott datagram, rossz keret vagy fajta,
+más típusnak vagy azonosítónak szóló, foglalt darabpuffer miatt eldobott
+`data`, elküldött `poll`, a port által el nem fogadott küldés).
+
 ## A közvetítő beillesztése a gazdába (pl. rtum_io a WAN-kártyához, D-005)
 
 `bash tools/fwupd_copy.sh --transport mqtt --port mysc --relay <projekt>/fwupd`,

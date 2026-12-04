@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
     *) DST="$1"; shift ;;
   esac
 done
-USAGE="hasznalat: $0 [--rev <tag>] --transport mqtt|serial [--port mysc] [--relay] [--force] <cel>"
+USAGE="hasznalat: $0 [--rev <tag>] --transport mqtt|serial|udp [--port mysc] [--relay] [--force] <cel>"
 [ -n "$DST" ] || { echo "$USAGE" >&2; exit 2; }
 [ -n "$TRANSPORT" ] || { echo "$USAGE" >&2; exit 2; }
 TREE="$SRC"

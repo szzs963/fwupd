@@ -317,3 +317,80 @@ az External rész látszik; a `fwupd_mysc.h` belső makrói (`fwupdmysc*`,
 `fwupdTHREAD_ID_CMD_FW`) a Private részbe kerültek. A tárgykód nem változott
 (a `fwupd_mysc` kivételével, ahol a protothread `__LINE__`-értékei; az
 előfeldolgozott forrás ott is egyezik).
+
+## D-008: UDP-keretezés: az eszköz kérdez (poll), a szerver a feladónak válaszol; első alkalmazás a LAN-kártya (2026-12-04)
+
+**Állapot:** elfogadva (a felhasználó, 2026-12-04; a sw_lan és a fw_server munkamenettel egyeztetve)
+
+**Helyzet:** a D-004 szerint az MQTT mellett UDP-n is frissítünk, ugyanazzal a
+fw_serverrel. Az első eszköz a MasterGood LAN-kártyája (sw_lan): STM32F407VE,
+512 KB flash, mysc-bootloader, AppStore a 6–7. szektorban (2 × 128 KB), lwIP
+2.2.1; csak UDP-t forgalmaz, fix IP-vel, PRP-lite módon: minden kimenő keret
+mindkét porton megy ki, és minden bejövő datagram jellemzően kétszer érkezik.
+A legnagyobb datagram 1472 B (nem tördelt Ethernet-keret; a 4000 B-os
+lwIP-heap a tördelt datagramot nem bírja). Egy szektor törlése 1–2 s-ra
+megállítja a CPU-t: elvesznek a gazda felől jövő UART-bájtok, a vett keretek
+egy része, és késik a GOOSE-heartbeat (1 s, TAL 2 s).
+
+**Döntés:**
+- **Keret:** egy datagram egy üzenet:
+  `FWU <fajta> <típus>/<eszközazonosító>[ <tartalom>]`, a tartalom a
+  v2-üzenet szó szerint. Fajták: az eszköztől `poll`, `req`, `status`; a
+  szervertől `info`, `data`. Saját CRC nincs (az UDP-ellenőrzőösszeg és a
+  `data` CRC-je elég). A szöveg és a Base64 marad.
+- **Az eszköz kezdeményez:** letöltésen kívül `fwupdT_POLL_MS`-onként (alap
+  60 s), indulás és a kapcsolat visszatérése után azonnal `poll`-t küld a
+  szervernek; a szerver a feladó címére válaszol `info`-val, ha a típusnak
+  van képe, és a `req`-re is a feladó címére küldi a `data`-t (unicast).
+- **Kettőzés:** a kettőzött datagramot mindkét fél elviseli (a második `data`
+  eldobódik, a második `info` ugyanarra a képre nem indít semmit; a szerver a
+  kettőzött `poll`-ra és `req`-re legfeljebb kétszer válaszol).
+- **Törlés:** a mag minden szektortörlés előtt a port „csendes?” kérdésére
+  vár (`eFwupdUdpPortIsIdle()`, legfeljebb `fwupdT_IDLEWAIT_MS`), utána
+  meghívja az opcionális `vFwupdUdpPortEraseStepDone()`-t
+  (`fwupdUDP_STEP_DONE`). A LAN-kártya ezzel értesíti a gazdát (URC), és a
+  törlést a GOOSE-heartbeathez igazítja.
+- **Azonosítók (MasterGood):** típus `ethlan`, eszközazonosító a kártya fix
+  IP-je (a NETWORK-rekord 0. címkészlete), `hw=` az UID (`MG-...`). A
+  provizionálatlan kártyának nincs eszközazonosítója, így nem is frissül.
+  (A felhasználó döntése, sw_lan D-009; ugyanott: a törlés alatti ritka
+  GOOSE-kiesés elfogadható.)
+- **A szerver címe** a projekt dolga (a port tudja). A LAN-kártyán a gazda
+  adja meg AT-paranccsal, indításkor, nem tartósan (a felhasználó döntése,
+  sw_lan D-009); amíg nincs megadva, nincs frissítés. A kártya a szerver
+  portjáról küld (szerver IP:P → a kártya P-ről P-re; az AT-parancs
+  elutasítja, ha P a modem helyi portja; a felhasználó döntése). A protokoll
+  a forrásportot nem rögzíti (NAT mögött változhat): a szerver mindig a
+  feladónak válaszol.
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: a szerver küldi az `info`-t (szórás vagy eszközlista) — NAT mögött
+  nem működne, és a szervernek ismernie kellene a címeket; a `poll`-lal az
+  első kérdező eszköz a cím is.
+- Elvetve: bináris `data` — kb. 25%-kal rövidebb lenne, de külön értelmezőt
+  kívánna; 1024 B-os darabbal a szöveges datagram (kb. 1435 B) is elfér
+  1472 B-ban.
+- Elvetve egyelőre: a bejelentés hitelesítése — zárt LAN-on vagyunk, a kép
+  Ed25519-cel aláírt; egy hamis `info` legfeljebb fölösleges törlést és
+  `st=bad`-ot okoz (`TODO.md`).
+- Elvetve: a soros keretezés (D-006) átvétele CRC-vel és `ok`/`busy`
+  válaszokkal — az UDP-n nincs, aki vezérelne, és nincs pontos válasz-pár;
+  a `poll` és a v2 ablaka elég.
+
+**Következmények:**
+- fwupd: `src/transport/udp/` (port: `fwupd_udp_port.h`), a mag új
+  visszahívása (`vFwupdCoreSetStepDoneFn`), a `docs/protokoll.md`
+  UDP-fejezete.
+- sw_lan: fwupd-másolat (`--transport udp --port mysc`), projekthelyi
+  lwIP-pcb, a port megvalósítása, `fwupd_config.h` (`fwupdDEVICE_ID_MAX` 15,
+  hogy a `data` elférjen 1472 B-ban), a szerver címe (AT), URC a gazdának a
+  törlés köré, `FW` a konzolon.
+- fw_server: UDP-bemenet a meglévő `core.py` fölött (külön munkamenet).
+- A gazda-firmware-nek a törlés URC-i között tartania kell (a felhasználói
+  kézikönyvbe is).
+- Az indulás utáni törlés (az elavult AppStore, egy sikeres frissítés után)
+  nem vár csendre (LAN-kártya: 2 szektor). A projekt az
+  `eFwupdCoreStartupDone()`-ig visszatarthatja, amit a törlés zavarna; a
+  LAN-kártya addig nem küld RDY-t, és nem indítja a GOOSE-publikálót (az RDY
+  így 2–4 s-mal később jön). Elvetve: az indulási törlés is a „csendes?”
+  kérdésen át — akkor a gazda már beszél, és URC kellene.
