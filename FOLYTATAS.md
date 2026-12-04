@@ -17,8 +17,8 @@
   típus `ethwan`, eszközazonosító a gazda fix IP-je, `hw=` a kártya UID-ja
   (mqtt_protocol 1e4a8d5); a `hw=`-t a kártya maga adja.
 - **Következő (kód, a felhasználó jóváhagyta):**
-  1. a v2-kezelés kiemelése a `fwupd_mqtt.c`-ből közös részbe (status, req,
-     ablak, info- és data-értelmezés, azonosító-ellenőrzés);
+  1. ~~a v2-kezelés kiemelése~~ kész: `src/core/fwupd_v2.c` (e113a94),
+     gazdagépen igazolva; ARM-fordítás (rtum_io) még nincs;
   2. `src/transport/serial/` + `fwupd_serial_port.h` (sor küld/fogad), a
      törlés szektoronként a válasz kimenete után (core quiet-fn), gazdagépes
      próba;
