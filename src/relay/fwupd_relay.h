@@ -45,6 +45,9 @@
 #ifndef fwupdRELAY_T_BUSY_MAX_MS
 #define fwupdRELAY_T_BUSY_MAX_MS (10000UL)
 #endif
+#ifndef fwupdRELAY_T_REBOOT_MAX_MS
+#define fwupdRELAY_T_REBOOT_MAX_MS (60000UL)  /* st=reboot utan eddig var a noid-ra (bootloader-masolas) */
+#endif
 #ifndef fwupdRELAY_T_POLL_MS
 #define fwupdRELAY_T_POLL_MS    (1000UL)
 #endif

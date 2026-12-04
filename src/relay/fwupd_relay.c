@@ -71,7 +71,7 @@ static uint32_t ulRetries;
 static E_BOOL_T eBusyWait;
 static uint32_t ulBusyAt;
 static E_BOOL_T ePatience;       /* st=erase, st=verify, busy vagy st=reboot utan (turelmi szabaly) */
-static E_BOOL_T eNoLimit;        /* st=reboot utan: a turelemnek nincs felso korlatja */
+static E_BOOL_T eNoLimit;        /* st=reboot utan: a turelem felso korlatja T_REBOOT_MAX, nem T_BUSY_MAX */
 static uint32_t ulPatienceFrom;
 static uint32_t ulLastPoll;
 static E_BOOL_T eNeedId;
@@ -317,6 +317,7 @@ static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
   if ((ul_Star eq_eq 8UL) and (prveStartsWith(puc_l, ul_Star, "FWU noid") eq_eq E_BOOL_TRUE)) {
     xStat.ulNoId++;
     eNeedId = E_BOOL_TRUE;
+    caLastSt[0] = (char)CHAR_CODE_NULL;  /* ujraindult: az allapotat az id utan mondja */
   }
   else if ((ul_Star eq_eq 6UL) and (prveStartsWith(puc_l, ul_Star, "FWU ok") eq_eq E_BOOL_TRUE)) {
     if (eQ eq_eq E_RELAY_Q_ID) { eInfoDue = eInfoValid; } else { ; }  /* az id utan a tarolt info */
@@ -372,8 +373,8 @@ static void prvvSerial(void) {
     if (prvulSince(ulSentAt) < fwupdRELAY_T_RESP_MS) { return; } else { ; }
     xStat.ulTimeouts++;
     if (ePatience eq_eq E_BOOL_TRUE) {
-      if ((eNoLimit not_eq E_BOOL_TRUE) and (prvulSince(ulPatienceFrom) > fwupdRELAY_T_BUSY_MAX_MS)) {
-        /* T_BUSY_MAX: az eszkoz elveszett */
+      if (prvulSince(ulPatienceFrom) > ((eNoLimit eq_eq E_BOOL_TRUE) ? fwupdRELAY_T_REBOOT_MAX_MS : fwupdRELAY_T_BUSY_MAX_MS)) {
+        /* T_BUSY_MAX (T_REBOOT_MAX): az eszkoz elveszett */
         xStat.ulLost++;
         eLost = E_BOOL_TRUE;
         ePatience = E_BOOL_FALSE;
@@ -469,12 +470,13 @@ void vFwupdRelayTask(void) {
   E_BOOL_T e_Hold;
 
   prvvSerial();
-  /* tartas, amig az eszkoz torolhet: az info kuldese elott es alatt, es amig
-   * az utolso allapota st=erase. A WAN-kartyanal a gazda MQTT-je is rajta
+  /* tartas, amig az eszkoz torolhet vagy ujraindul: az info kuldese elott es
+   * alatt, amig az utolso allapota st=erase, es st=reboot utan a noid-ig (a
+   * gazda ne inditsa ujra a kartyat a bootloader-masolas kozben). A WAN-kartyanal a gazda MQTT-je is rajta
    * megy at, ezert ilyenkor az MQTT-re sem kuldunk (a status a legutobbi
    * marad, a kozbulso st=erase kimaradhat). Elveszett eszkoznel nincs
    * tartas: a gazda ne alljon le miatta. */
-  e_Hold = ((eInfoWait eq_eq E_BOOL_TRUE) or ((eAwait eq_eq E_BOOL_TRUE) and (eQ eq_eq E_RELAY_Q_INFO)) or ((prveValIs(caLastSt, "erase") eq_eq E_BOOL_TRUE) and (eLost not_eq E_BOOL_TRUE))) ? E_BOOL_TRUE : E_BOOL_FALSE;
+  e_Hold = ((eInfoWait eq_eq E_BOOL_TRUE) or ((eAwait eq_eq E_BOOL_TRUE) and (eQ eq_eq E_RELAY_Q_INFO)) or (((prveValIs(caLastSt, "erase") eq_eq E_BOOL_TRUE) or (prveValIs(caLastSt, "reboot") eq_eq E_BOOL_TRUE)) and (eLost not_eq E_BOOL_TRUE))) ? E_BOOL_TRUE : E_BOOL_FALSE;
   if (e_Hold not_eq eHold) { eHold = e_Hold; vFwupdRelayPortHold(eHold); } else { ; }
   prvvMqtt();
 }

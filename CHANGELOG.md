@@ -25,6 +25,9 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - bekapcsolja a `fwupdRELAY_TYPE` a *fwupd_config.h*-ban; nélküle a mysc-es
     port viselkedése változatlan
   - az `FW` kimenet a közvetítő két sorával bővül (`relay ...`)
+  - a „tartás” (`vFwupdRelayPortHold()`) a kártya törlése alatt és
+    `st=reboot` után a `noid`-ig (legfeljebb `fwupdRELAY_T_REBOOT_MAX_MS`,
+    60 s) tart: a gazda ne forgalmazzon felé és ne indítsa újra
   - gazdagépes próba: *test/test_relay.c* (gazda és kártya együtt)
 
 ### Changed

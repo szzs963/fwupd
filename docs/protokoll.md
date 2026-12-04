@@ -261,12 +261,15 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   azt sem használja. Ha a gazda MQTT-je is az eszközön át megy (WAN-kártya),
   az `info` előtt kiküldi az eszköz várakozó `status`-át és `req`-jét, a
   törlés alatt MQTT-re sem küld; az `st=erase` így kimaradhat (a következő
-  `status` felülírja).
+  `status` felülírja). Ugyanígy tart `st=reboot` után a `noid`-ig (legfeljebb
+  `T_REBOOT_MAX`): a gazda ne indítsa újra a kártyát a bootloader-másolás
+  közben (a wanhost a választalan kártyát tápelvétellel indítja újra); az
+  `st=reboot` így nem jut el a szerverig, az új kép `st=run`-ja igen.
 - **Türelem:** `st=erase`, `st=verify` vagy `busy` után az elmaradó válasz nem
   hiba, és nem számít az `N_RETRY`-ba: a gazda `T_BUSY`-nként ismétel,
   legfeljebb `T_BUSY_MAX`-ig. `st=reboot` után a bootloader másol (WAN-kártya:
-  146 KB, kb. 5–10 s); a gazda felső korlát nélkül, `T_POLL`-onként
-  próbálkozik, amíg `noid` nem jön.
+  146 KB, kb. 5–10 s); a gazda `T_POLL`-onként próbálkozik, amíg `noid` nem
+  jön, legfeljebb `T_REBOOT_MAX`-ig, utána az eszköz elveszett.
 - **Ellenőrzés:** a mag lépésenként számol (`fwupdmyscMD5_STEP`,
   `fwupdVERIFY_STEP`), közben az eszköz válaszol; egy lépés (pl. az Ed25519
   záró lépése) késleltetheti a választ, ezt fedi a `T_RESP` és a türelmi
@@ -299,6 +302,7 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
 | `T_RESP` | 500 ms | a válasz határideje (egy 750 karakteres sor 115 200 baudon kb. 65 ms, plusz egy ellenőrzési lépés) |
 | `N_RETRY` | 3 | ismétlés időtúllépésnél |
 | `T_BUSY` | 200 ms | `busy` után ennyi múlva ismétel |
+| `T_REBOOT_MAX` | 60 s | `st=reboot` után eddig vár a `noid`-ra (bootloader-másolás) |
 | `T_BUSY_MAX` | 10 s | eddig tűri a választalanságot `st=erase`, `st=verify`, `busy` után (WAN-kártya: 2 szektor × 1–2 s), utána az eszköz elveszett |
 | `T_POLL` | 1 s | `poll`, ha nincs más küldenivaló |
 

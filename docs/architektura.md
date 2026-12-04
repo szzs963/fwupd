@@ -121,8 +121,8 @@ még ment).
   `fwupdRELAY_T_*` (`docs/protokoll.md`, „Idők”);
 - a `fwupd_relay_port.h` megvalósítása: a gazda UART-ja az eszköz felé
   (RTUM/RTUC: UART5), és a `vFwupdRelayPortHold()`: igaznál a projekt nem
-  küld az eszköznek mást (WAN-kártya: AT a USART1-en), amíg az eszköz
-  törölhet;
+  küld az eszköznek mást (WAN-kártya: AT a USART1-en), és nem is indítja
+  újra, amíg az eszköz töröl vagy a bootloadere másol;
 - a közvetítő a gazda MQTT-portján iratkozik fel (`fw/<típus>/info`, és
   letöltés közben `fw/<típus>/data`): a port legalább két további
   feliratkozást kell fogadjon.

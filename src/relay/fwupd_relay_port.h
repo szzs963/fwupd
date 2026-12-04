@@ -19,10 +19,11 @@ uint32_t ulFwupdRelayPortRead(uint8_t *puc_buf, uint32_t ul_max);
 E_BOOL_T eFwupdRelayPortSend(const uint8_t *puc_data, uint32_t ul_len);
 /* Igaz, ha az utolso kuldes minden bajtja kiment. */
 E_BOOL_T eFwupdRelayPortTxDone(void);
-/* Igaz: az eszkoz torolhet (a CPU-ja all, a beerkezo bajtjai elvesznek), a
- * projekt ne kuldjon neki mas forgalmat (WAN-kartya: AT a USART1-en), amig
- * ujra hamissal nem hivjuk. Az MQTT-kuldes ilyenkor is a portjan at megy
- * (eFwupdMqttPortIsIdle()-re figyelve a kozvetito nem kuld). */
+/* Igaz: az eszkoz torolhet (a CPU-ja all, a beerkezo bajtjai elvesznek) vagy
+ * a bootloadere masol; amig ujra hamissal nem hivjuk, a projekt ne kuldjon
+ * neki mas forgalmat (WAN-kartya: AT a USART1-en), es a valaszok hianya miatt
+ * ne inditsa ujra (WAN-kartya: a wanhost tapelvetele). A kozvetito ilyenkor
+ * MQTT-re sem kuld. Legfeljebb T_BUSY_MAX, illetve T_REBOOT_MAX ideig tart. */
 void vFwupdRelayPortHold(E_BOOL_T e_hold);
 
 #endif /* not defined FWUPD_RELAY_PORT_H */

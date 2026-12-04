@@ -274,7 +274,7 @@ int main(void) {
   /* az st=erase a tartas alatt kimaradhat: a kovetkezo status felulirja */
   CHECK(iLogHas("st=dl"));
   /* st=verify: itt a hamis ellenorzes azonnali, a kovetkezo kerdesig mar reboot */
-  CHECK(iLogHas("st=reboot"));
+  CHECK(!iLogHas("st=reboot"));     /* a reboot alatt tartas: a WAN-kartyan at ugysem menne ki */
   CHECK(strcmp(pcFwupdSerialDeviceId(), "192.168.48.71") == 0);
   printf("  ido=%u ms data=%d req=%d lines=%u timeouts=%u busy=%u lost=%u drop=%u elveszett bajt=%d\n", ulMs, iDataSent, iReqs,
          pxFwupdRelayStat()->ulLines, pxFwupdRelayStat()->ulTimeouts, pxFwupdRelayStat()->ulBusy, pxFwupdRelayStat()->ulLost,
@@ -288,7 +288,12 @@ int main(void) {
     iConnected = 0;                              /* a WAN-kartya ujraindul: az MQTT is megszakad */
     CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
     iStall = 8000;                               /* a bootloader masol */
-    for (t = 0; t < 12000; t++) { vTick(); if (t == 9000) { iConnected = 1; } }
+    {
+      int i_HoldInStall = 1;
+      for (t = 0; t < 12000; t++) { vTick(); if (iStall > 0 && !iHold) { i_HoldInStall = 0; } if (t == 9000) { iConnected = 1; } }
+      CHECK(i_HoldInStall);                      /* a bootloader-masolas alatt tartas */
+      CHECK(iHold == 0);                         /* a noid utan vege */
+    }
     CHECK(iReset == 0);
     CHECK(iErases == 1);
     CHECK(iStatusN > i_Before);
