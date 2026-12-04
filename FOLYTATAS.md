@@ -28,13 +28,10 @@
      `status` a válasz. „Tartás” (`vFwupdRelayPortHold`): a kártya törlése
      alatt a gazda nem forgalmaz felé, MQTT-re sem.
 - Következő (a fwupd kódja kész, a fogyasztók jönnek):
-  - rtum_io: **a rtum_io munkamenete végzi** (mindenki csak a saját
-    projektjén dolgozik). A javasolt változás patchként:
-    `temp/rtum_io_relay_bekotes.patch` (nincs gitben; UART5 PC12/PD2 AF8 a
-    `myscopts.h`-ban, `src/fwupd_relay_uart5.c`/`.h`, `fwupd_config.h`:
-    `ethwan`, 512 B, `fwupdwhSUB_MAX` 4, `Filelists.cmake` + `relay`), és a
-    fwupd-másolat `--relay`-jel. A tartás a wanhost `vWanHostHold()`-jára
-    (a wan_host munkamenetében kész, a felhasználó jóváhagyására vár);
+  - rtum_io: **a rtum_io munkamenete elkészítette** (fwupd b717a9d,
+    wanhost 259ef69 `vWanHostHold`, a tartás bekötve, UART5; app 102000 B,
+    hibátlanul fordul); a commit a felhasználó jóváhagyására vár. A wanhost
+    259ef69 commitolva, nincs pusholva;
   - sw_wan: `--transport serial` (mysc-es port), USART6 a
     `fwupd_serial_port.h`-ra, `fwupdTYPE "ethwan"`, `fwupdCHUNK_MAX 512`;
   - fw_server: `ethwan` típus és kulcs (a hw= commit jóváhagyása a saját
