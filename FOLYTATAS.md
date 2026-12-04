@@ -28,6 +28,14 @@
   `rxbadto` + `rxbadtrail`. Utána CHANGELOG `Verification`, és a 0.2.0 kiadása
   (a verziót a felhasználó hagyja jóvá).
 
+## UDP-szállítás (2026-12-04)
+
+- D-004 elfogadva: egy buildben egy szállítás, közös felület
+  (`src/core/fwupd_transport.h`), UDP ugyanazzal a fw_serverrel. Nyitott
+  protokollkérdések: `TODO.md`.
+- **A kódhoz még nem nyúltunk:** a felhasználó előbb beszélni akar róla. Az
+  első kódlépés (a szállítás szétválasztása, UDP nélkül) csak utána.
+
 ## Hasznos
 
 - Gazdagépes próba: `bash test/run.sh`.

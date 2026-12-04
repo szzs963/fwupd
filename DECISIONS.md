@@ -114,3 +114,43 @@ bájt üzenetenként (a `dl` 5 s-onként). A `p=2` maradhat: a szerver
 status-feldolgozója (`parse_status`) a további mezőt elfogadja.
 
 **Következmények:** a fw-szerver a `hw=`-t naplózhatja, és jelezheti a cserét.
+
+## D-004: Több szállítás, egy buildben egy; UDP ugyanazzal a fw_serverrel (2026-12-04)
+
+**Állapot:** elfogadva (a felhasználó, 2026-12-04)
+
+**Helyzet:** MQTT mellett UDP-n is szeretnénk frissíteni. A `fwupd_mysc.c` ma
+közvetlenül az MQTT-szállítást hívja (`eFwupdMqttInit`, `vFwupdMqttTask`,
+`vFwupdMqttAbort`, `vFwupdMqttStatusText`); a D-001 ezt egy második
+szállításnál szétválasztandónak jelölte. Egy eszközön egyszerre csak egy
+szállítás kell.
+
+**Döntés:**
+- Egy buildben egy szállítás. Mindegyik ugyanazt a felületet valósítja meg
+  (`src/core/fwupd_transport.h`): `eFwupdTransportInit`,
+  `vFwupdTransportTask`, `vFwupdTransportAbort`, `vFwupdTransportStatusText`.
+  A platformport (`fwupd_mysc.c`) csak ezeket hívja; a választás a fordításba
+  vett `transport/<t>/` könyvtár (`fwupd_copy.sh --transport <t>`).
+- Az UDP-szállítás helye `src/transport/udp/`, saját portja a
+  `fwupd_udp_port.h`; az UDP-kapcsolatot a projekt adja, mint az MQTT-t.
+- Szerver: ugyanaz a fw_server, egy UDP-s bemenettel, amely a meglévő
+  `core.py`-t használja (a protokoll és a letöltés logikája ott MQTT-független,
+  az MQTT-kliens csak a `__main__.py`-ban van). Az üzenetek jelentése (info,
+  req, data, status, `p=`) a két szállításon azonos; a keretezés
+  szállításonként más, mindkettőt a `docs/protokoll.md` írja le.
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: függvénymutatós szállításleíró és közvetítő a mag előtt — csak
+  egyidejű több szállításhoz kellene (melyiké a folyó letöltés), ilyen igény
+  nincs.
+- Elvetve: külön UDP-s szerver vagy PC-s eszköz — megkettőzné a kép-, aláírás-
+  és állapotkezelést, és két protokoll-leírást kívánna.
+
+**Következmények:**
+- A `fwupd_mysc.c` hívásai átnevezésre kerülnek; a projekt felé nincs változás
+  (`eFwupdMyscInitialize()`, `FW` parancs marad), a rtum_io-nak nem törés.
+- A `docs/protokoll.md` „Darabprotokoll” lesz, MQTT- és UDP-keretezéssel; a
+  fw_server erről értesítendő.
+- A `fwupd_mqtt.c` szállításfüggetlen részei (bejelentés értelmezése, ablak,
+  status szövege) közös segédbe kerülhetnek, hogy az UDP ne másolja őket.
+- A UDP-protokoll részletei nyitottak (`TODO.md`).
