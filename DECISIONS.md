@@ -154,3 +154,67 @@ szállítás kell.
 - A `fwupd_mqtt.c` szállításfüggetlen részei (bejelentés értelmezése, ablak,
   status szövege) közös segédbe kerülhetnek, hogy az UDP ne másolja őket.
 - A UDP-protokoll részletei nyitottak (`TODO.md`).
+
+## D-005: Közvetített frissítés: az RTU a modul nevében, átmenő módon; egy lefelé irányuló protokoll, három keretezéssel (2026-12-04)
+
+**Állapot:** elfogadva (a felhasználó, 2026-12-04)
+
+**Helyzet:** az első alkalmazás a MasterGood. Az RTUM és az RTUC a WAN-kártyán
+át MQTT-t használ. A LAN-kártya csak UDP-t és GOOSE-t ismer; a fw_server UDP-n
+minden frissítendő eszközt elér. A hálózat nélküli modulok CAN-on (klasszikus
+CAN) vagy RS422/485-ön (saját Modbus-megvalósítás) kapcsolódnak egy RTUM-hoz
+vagy RTUC-hez. A WAN-kártya az RTU-knak adja az MQTT-t, magának nem tölt le, de
+van egy szabad soros csatornája. Minden frissítendő mikrokontrollernek van vagy
+lehet AppStore-ja.
+
+**Döntés:**
+- **Két szerep.** A közvetlen eszköz maga kéri a darabokat a fw_servertől
+  (MQTT, UDP; D-004). A közvetített eszközt egy közvetítő (RTUM vagy RTUC)
+  frissíti, mert nincs saját kapcsolata a szerverhez: ma a CAN-os és a
+  Modbus-os modulok, valamint a WAN-kártya.
+- **A közvetítő átmenő.** A szerver felé a modul nevében szól (típus,
+  eszközazonosító): feliratkozik az `info`-ra, küldi a `req`-et és a
+  `status`-t; a darabot binárisan adja tovább. A modul saját magja írja az
+  AppStore-ba, és ellenőrzi az aláírást. A közvetítőben nincs tár a modul
+  képének. A fw_server számára a közvetített eszköz ugyanolyan, mint a
+  közvetlen.
+- **Az ablakot a modul számolja**, a közvetítő csak továbbítja.
+- **Lefelé egy protokoll.** A közvetítő vezérel, a modul passzív. Üzenetek:
+  lekérdezés (állapot, a futó kép, a következő ablak), bejelentés, darab,
+  megszakítás. Három keretezése van:
+  - klasszikus CAN (8 bájtos keret), darabolással;
+  - a saját Modbus, egy saját függvénykóddal;
+  - saját soros keretezés: a WAN-kártyának, később minden soros porton
+    kapcsolódó eszköznek.
+- **Kód.** A modulon `src/transport/<can|modbus|serial>/`: a D-004 közös
+  szállítási felületét valósítja meg, a lefelé irányuló protokoll közös
+  részére építve. A közvetítő `src/relay/`: felfelé a közvetítő eszköz
+  szállításának portját használja (ma MQTT), lefelé a keretezéseket. A D-004
+  szabálya („egy buildben egy szállítás”) a saját frissítésre vonatkozik; a
+  közvetítő mellette fut.
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: tárolás és továbbítás a közvetítőben — minden RTU-n képnyi szabad
+  flash kellene, és egy második ellenőrzési pont. Átmenő módban az aláírás
+  végpontok közötti.
+- Elvetve: szabványos Modbus-regisztertérkép — csak saját Modbus-megvalósítások
+  vannak, így egy saját függvénykód egyszerűbb, és a három keretezés közös
+  üzenetkészletet hordozhat.
+- Elvetve: a WAN-kártya önfrissítése a saját MQTT-jén — külön port kellene a
+  kártya belső kliensére; a soros út más soros eszközre is használható.
+- Elvetve: a LAN-kártya közvetítéssel — a fw_server UDP-n eléri.
+
+**Következmények:**
+- A közvetítőnek ismernie kell a moduljait (busz, cím, típus): a projekt
+  beállítása.
+- A közvetített eszköz azonosítóját (`fwupdDEVICE_ID()`) a közvetítő képzi; a
+  szabálya a MasterGood protokollleírásába kerül (`szzs_sys_mqtt_protocol`).
+- Az MQTT-port egyszerre egy küldést enged: a saját szállítás és a közvetítő
+  megosztja.
+- A modultípus darabmérete a keretezéséhez igazodik; a fw_server ma is
+  típusonként adja.
+- A WAN-kártya frissítése a kártyán át fut: a tár törlése alatt az MQTT
+  megállhat, az újraindításkor megszakad; a közvetítőnek ezt túl kell élnie
+  (folytatás).
+- A `docs/protokoll.md` kiegészül a lefelé irányuló protokollal és a három
+  keretezéssel.

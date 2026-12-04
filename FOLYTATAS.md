@@ -33,6 +33,10 @@
 - D-004 elfogadva: egy buildben egy szállítás, közös felület
   (`src/core/fwupd_transport.h`), UDP ugyanazzal a fw_serverrel. Nyitott
   protokollkérdések: `TODO.md`.
+- D-005 elfogadva: közvetített frissítés (RTUM/RTUC a modul nevében, átmenő,
+  tár nélkül); lefelé egy protokoll klasszikus CAN, saját Modbus és saját
+  soros keretezéssel (a WAN-kártya is így frissül); `src/relay/`. Nyitott
+  pontok: `TODO.md`.
 - **A kódhoz még nem nyúltunk:** a felhasználó előbb beszélni akar róla. Az
   első kódlépés (a szállítás szétválasztása, UDP nélkül) csak utána.
 
