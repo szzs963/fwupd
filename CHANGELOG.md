@@ -11,6 +11,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Changed
 
+- A modulok fejléce háromrészes lett a mysc `skeleton.h` szerint (Global, Private, External); a modul állapota és prototípusai a fejléc Private részében (*src/\*/\*.h*, D-007).
+  - a működés nem változott; a nyilvános függvények és típusok ugyanazok
+  - a *fwupd_mysc.h* belső makrói (`fwupdmyscTABLE_SEARCH`, `fwupdmyscMD5_STEP`, `fwupdTHREAD_ID_CMD_FW`) a modulon kívül nem látszanak
+
 ### Deprecated
 
 ### Removed
@@ -22,6 +26,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- A szerkezetváltás (D-007): `bash test/run.sh` hibátlan; a rtum_io egy másolatában ARM-ra fordul (Arm GNU Toolchain 14.2.rel1), a fwupd-modulok tárgykódja a debug-információ nélkül bájtra egyezik a 0.3.0-éval, a *fwupd_mysc.c*-é a protothread `__LINE__`-értékein kívül. Padon nem futott.
 
 ## [0.3.0] - 2026-12-04 16:35
 

@@ -20,8 +20,13 @@
  *   fwupdHW_ID()      a hardverazonosito: a status hw= mezoje (D-003)
  *----------------------------------------------------------------------------*/
 
+/*------------------------------------------------------------------------------
+ * Global
+ *----------------------------------------------------------------------------*/
 #include "fwupd_defs.h"
 #include "fwupd_util.h"
+#include "fwupd_core.h"
+#include "fwupd_port.h"
 
 #ifndef fwupdDEVICE_ID
 #error "fwupd: a fwupdDEVICE_ID() kotelezo (fwupd_config.h, D-002)"
@@ -51,6 +56,76 @@ typedef enum {
   E_FWUPD_V2_DATA_BAD       /* hibas vagy mas kep darabja: eldobva */
 } E_FWUPD_V2_DATA_T;
 
+#ifdef THIS_IS_FWUPD_V2
+/*------------------------------------------------------------------------------
+ * Constants
+ *----------------------------------------------------------------------------*/
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+/* a beerkezett bejelentes (vFwupdV2Info masolja, a Step dolgozza fel) */
+static char caInfo[fwupdINFO_MAX + 1UL];
+static uint32_t ulInfoLen;
+static E_BOOL_T eInfoNew;
+
+/* letoltes */
+static E_BOOL_T eDlRunning;      /* a darabok utja kesz, a req-ek mennek */
+static uint32_t ulLastProgress;  /* az utolso beirt darab */
+static uint32_t ulLastReqOrProg; /* az utolso req vagy beirt darab (a req ismetlesehez) */
+static uint32_t ulLastDlStat;
+static uint32_t ulWinFrom;       /* az aktualis ablak: [ulWinFrom, ulWinEnd) */
+static uint32_t ulWinEnd;
+
+/* kuldes */
+static char caStatus[160UL + fwupdHW_ID_MAX];
+static const char *pcInfoWhy = "-";   /* az utolso nem ertelmezheto info hibas mezoje */
+static const char *pcInfoTry = "-";   /* az ertelmezes eppen vizsgalt mezoje */
+static E_BOOL_T eStatusDue;
+static E_BOOL_T eRebootQueued;   /* az st=reboot kuldese elindult */
+/* "p=2 id=" 7, eszkozazonosito, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
+static char caReq[80UL + fwupdDEVICE_ID_MAX + (2UL * fwupdWIN_BYTES)];
+static E_BOOL_T eReqDue;
+static E_BOOL_T eRunSent;
+static uint32_t ulRunSentAt;
+
+static fwupd_v2_stat_t xStat;
+
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
+static uint32_t prvulSince(uint32_t ul_t);
+static void prvvPutLe(uint8_t *puc_p, uint32_t ul_v, uint32_t ul_n);
+static E_BOOL_T prveIdOk(const char *pc_id, uint32_t ul_max);
+E_BOOL_T eFwupdV2IdValid(const char *pc_id, uint32_t ul_max);
+E_BOOL_T eFwupdV2IdsOk(void);
+static void prvvStatus(const char *pc_st, const char *pc_why);
+const char *pcFwupdV2Status(void);
+void vFwupdV2StatusSent(void);
+void vFwupdV2StatusDone(void);
+static E_BOOL_T prveBuildReq(void);
+static E_BOOL_T prveWindowDone(void);
+const char *pcFwupdV2Req(void);
+void vFwupdV2ReqSent(void);
+static E_BOOL_T prveParseInfo(fwupd_offer_t *px_offer);
+static void prvvOnInfoTask(void);
+void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len);
+E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t *puc_data, uint32_t ul_len);
+E_BOOL_T eFwupdV2WantData(void);
+void vFwupdV2DlReady(void);
+E_BOOL_T eFwupdV2DlRunning(void);
+void vFwupdV2Step(void);
+const fwupd_v2_stat_t *pxFwupdV2Stat(void);
+void vFwupdV2Trunc(void);
+void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag);
+void vFwupdV2Init(void);
+
+#endif /* defined THIS_IS_FWUPD_V2 */
+
+#ifndef THIS_IS_FWUPD_V2
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
 /* Egyszer, indulaskor (a mag inditasa is). */
 void vFwupdV2Init(void);
 /* A feladatbol, rendszeresen: a mag lepese, a bejelentes elbiralasa, az ido-
@@ -93,5 +168,11 @@ void vFwupdV2Trunc(void);
 /* Allapot a konzolhoz (tobb sor, CR LF-fel elvalasztva); pc_dlFlag a
  * szallitas jelzese az allapot utan (pl. "/run", "/sub", ""). */
 void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag);
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+
+#endif /* not defined THIS_IS_FWUPD_V2 */
 
 #endif /* not defined FWUPD_V2_H */

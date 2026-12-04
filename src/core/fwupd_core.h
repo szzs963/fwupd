@@ -12,7 +12,12 @@
  * eFwupdCoreStep()-et, es az esemenyei szerint jelent.
  *----------------------------------------------------------------------------*/
 
+/*------------------------------------------------------------------------------
+ * Global
+ *----------------------------------------------------------------------------*/
 #include "fwupd_defs.h"
+#include "fwupd_port.h"
+#include "fwupd_util.h"
 
 typedef enum {
   E_FWUPD_ST_INIT = 0,   /* indulas: ha a tar elavult, torles */
@@ -76,6 +81,116 @@ typedef struct {
   uint32_t ulBadImages;
 } fwupd_core_stat_t;
 
+#ifdef THIS_IS_FWUPD_CORE
+/*------------------------------------------------------------------------------
+ * Constants
+ *----------------------------------------------------------------------------*/
+static const char * const pcaStateName[] = {
+  "init", "idle", "erase", "dl", "verify", "baderase", "reboot"
+};
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+static E_FWUPD_ST_T eState;
+static uint32_t ulStateTime;
+static E_BOOL_T (*eQuietFn)(void);
+
+/* a futo program */
+static uint8_t ucaOwnId[16];
+static E_BOOL_T eOwnIdOk;
+
+/* a cel-kep */
+static E_BOOL_T eTgtValid;     /* a tar erre a celra torolve, a bitterkep ervenyes */
+static uint8_t ucaTgtId[16];
+static uint8_t ucaTgtSig[64];
+static char caTgtVer[fwupdVER_MAX + 1UL];
+static uint32_t ulTgtLen;
+static uint32_t ulTgtChunk;
+static uint32_t ulTgtChunks;
+static uint8_t ucaGot[fwupdMAP_BYTES];
+static uint32_t ulGotBytes;
+static uint32_t ulGotChunks;
+
+/* a darab (a szallitas dekodolja bele; amig a beiras tart, foglalt) */
+static uint8_t ucaChunk[fwupdCHUNK_MAX];
+static E_BOOL_T eChunkFull;
+static uint32_t ulChunkIdx;
+static uint32_t ulChunkLen;
+
+/* torles, ellenorzes */
+static E_BOOL_T eEraseStarted;   /* indulaskori torles: nem var csendre */
+static E_BOOL_T eQuietWait;      /* a torles lepese csendre var ulQuietSince ota */
+static uint32_t ulQuietSince;
+static E_FWUPD_ST_T eAfterErase;
+static uint32_t ucVerifyStep;
+static uint32_t ulVerifyPos;
+static E_BOOL_T eRebootSent;
+
+/* tiltolista: az MD5, es ha a hiba az alairase, az alairas is; igy egy rossz
+ * alairasu bejelentes nem tiltja a jo alairasu, azonos kepet */
+typedef enum {
+  E_BAD_EMPTY = 0,
+  E_BAD_ANY,        /* a kep maga rossz (md5, len, chunk): minden alairassal */
+  E_BAD_UNSIGNED,   /* alairas nelkuli bejelentes */
+  E_BAD_SIG         /* ez az alairas rossz */
+} E_BAD_KIND_T;
+typedef struct {
+  E_BAD_KIND_T eKind;
+  uint8_t ucaId[16];
+  uint8_t ucaSig[64];
+} fwupd_bad_t;
+static fwupd_bad_t xaBad[fwupdBAD_MAX];
+static uint32_t ulBadNext;
+static uint8_t ucaIdFail[16];
+static uint32_t ulIdFailCnt;
+
+static fwupd_core_stat_t xStat;
+static char caWhy[12];
+
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
+static void prvvSetState(E_FWUPD_ST_T e_state);
+static void prvvSetWhy(const char *pc_why);
+static void prvvSetGot(uint32_t ul_idx);
+static E_BOOL_T prveIsBad(const uint8_t *puc_id, const uint8_t *puc_sig);
+static void prvvAddBad(E_BAD_KIND_T e_kind, const uint8_t *puc_id, const uint8_t *puc_sig);
+static void prvvRejectTarget(const uint8_t *puc_id, const char *pc_why);
+static E_BOOL_T prveChunkOk(uint32_t ul_chunk);
+E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer);
+void vFwupdCoreAbort(const char *pc_why);
+void vFwupdCoreRebootSent(void);
+uint8_t *pucFwupdCoreChunkBuf(void);
+uint32_t ulFwupdCoreChunkLen(uint32_t ul_idx);
+E_BOOL_T eFwupdCoreHave(uint32_t ul_idx);
+E_FWUPD_CHUNK_T eFwupdCoreChunkPut(uint32_t ul_idx, uint32_t ul_len);
+static E_FWUPD_RES_T prveWriteStep(void);
+static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T *pe_sigBad);
+static E_FWUPD_RES_T prveEraseStep(void);
+E_FWUPD_EV_T eFwupdCoreStep(void);
+E_FWUPD_ST_T eFwupdCoreState(void);
+const char *pcFwupdCoreStateName(void);
+const uint8_t *pucFwupdCoreTargetId(void);
+const char *pcFwupdCoreTargetVer(void);
+E_BOOL_T eFwupdCoreTargetValid(void);
+uint32_t ulFwupdCoreLen(void);
+uint32_t ulFwupdCoreChunk(void);
+uint32_t ulFwupdCoreChunkCount(void);
+uint32_t ulFwupdCoreGotBytes(void);
+uint32_t ulFwupdCoreGotChunks(void);
+const char *pcFwupdCoreWhy(void);
+const fwupd_core_stat_t *pxFwupdCoreStat(void);
+E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id);
+void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
+void vFwupdCoreInit(void);
+
+#endif /* defined THIS_IS_FWUPD_CORE */
+
+#ifndef THIS_IS_FWUPD_CORE
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
 void vFwupdCoreInit(void);
 /* A torles elott a szallitas ezzel jelzi, hogy a kapcsolat csendes (ptrNULL: mindig). */
 void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
@@ -107,5 +222,11 @@ uint32_t ulFwupdCoreGotChunks(void);
 E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id);
 const char *pcFwupdCoreWhy(void);
 const fwupd_core_stat_t *pxFwupdCoreStat(void);
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+
+#endif /* not defined THIS_IS_FWUPD_CORE */
 
 #endif /* not defined FWUPD_CORE_H */

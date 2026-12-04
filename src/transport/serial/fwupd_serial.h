@@ -14,9 +14,16 @@
  *   #define fwupdDEVICE_ID()  pcFwupdSerialDeviceId()
  *----------------------------------------------------------------------------*/
 
+/*------------------------------------------------------------------------------
+ * Global
+ *----------------------------------------------------------------------------*/
 #include "fwupd_defs.h"
 #include "fwupd_util.h"
 #include "fwupd_v2.h"
+#include "fwupd_transport.h"
+#include "fwupd_core.h"
+#include "fwupd_port.h"
+#include "fwupd_serial_port.h"
 
 /* A leghosszabb fogadott sor (a CR LF nelkul): a leghosszabb data
  * (fwupdCHUNK_MAX Base64-ben) vagy info, a keret es a mezok. */
@@ -39,8 +46,63 @@ typedef struct {
   uint32_t ulTxBusy;   /* kerdes, mikozben az elozo valasz meg ment: a valasz kimenete utan kezelve */
 } fwupd_serial_stat_t;
 
+#ifdef THIS_IS_FWUPD_SERIAL
+/*------------------------------------------------------------------------------
+ * Constants
+ *----------------------------------------------------------------------------*/
+/* "FWU <fajta> " + a leghosszabb kimeno tartalom (status vagy req) + "*" + 8 + CR LF */
+#define fwupdserialTX_MAX     (240UL + fwupdHW_ID_MAX + fwupdDEVICE_ID_MAX + (2UL * fwupdWIN_BYTES))
+#define fwupdserialREAD_STEP  (64UL)
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+static uint8_t ucaRx[fwupdSERIAL_LINE_MAX + 1UL];
+static uint32_t ulRxLen;
+static E_BOOL_T eRxOverflow;
+static uint8_t ucaRd[fwupdserialREAD_STEP];  /* a porttol olvasott, meg fel nem dolgozott bajtok */
+static uint32_t ulRdLen;
+static uint32_t ulRdPos;
+static E_BOOL_T eLineDue;        /* egy egesz sor var, mert az elozo valasz meg megy */
+static uint32_t ulLineLen;
+static char caTx[fwupdserialTX_MAX];
+static char caId[fwupdDEVICE_ID_MAX + 1UL];
+static E_BOOL_T eGrant;          /* a torles egy lepese mehet (a valasz kiment) */
+static E_BOOL_T eStatusDoneDue;  /* status ment ki: a kimenete utan vFwupdV2StatusDone() */
+
+static fwupd_serial_stat_t xSer;
+
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
+static E_BOOL_T prveErasing(void);
+static E_BOOL_T prveQuiet(void);
+static E_BOOL_T prveSendLine(const char *pc_kind, const char *pc_content);
+static void prvvReplyNext(void);
+static E_BOOL_T prveIs(const uint8_t *puc_s, uint32_t ul_len, const char *pc_word);
+static E_BOOL_T prveSetId(const uint8_t *puc_v, uint32_t ul_len);
+static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len);
+void vFwupdTransportTask(void);
+void vFwupdTransportAbort(void);
+const char *pcFwupdSerialDeviceId(void);
+const fwupd_serial_stat_t *pxFwupdSerialStat(void);
+void vFwupdTransportStatusText(fwupd_txt_t *px_txt);
+E_BOOL_T eFwupdTransportInit(void);
+
+#endif /* defined THIS_IS_FWUPD_SERIAL */
+
+#ifndef THIS_IS_FWUPD_SERIAL
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
 /* Az eszkozazonosito, amelyet a gazda adott ("", amig nem adott). */
 const char *pcFwupdSerialDeviceId(void);
 const fwupd_serial_stat_t *pxFwupdSerialStat(void);
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+
+#endif /* not defined THIS_IS_FWUPD_SERIAL */
 
 #endif /* not defined FWUPD_SERIAL_H */

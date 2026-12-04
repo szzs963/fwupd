@@ -18,3 +18,6 @@
 - A verzió forrása: `src/core/fwupd_version.h`. Kiadás előtt: `bash test/run.sh`
   hibátlan, és legalább egy fogyasztó projektben (rtum_io) fordul és padon fut.
 - A kódban csak ASCII (`claude/common/dokumentacio.md`).
+- A modulok a mysc `skeleton.h` szerint (Global / Private / External), de az
+  őrmakró és a `THIS_IS_` a `FWUPD_` előtaggal: `FWUPD_SERIAL_H`,
+  `THIS_IS_FWUPD_SERIAL` (D-007).

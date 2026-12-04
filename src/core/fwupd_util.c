@@ -1,3 +1,6 @@
+#define THIS_IS_FWUPD_UTIL
+
+#include "fwupd_defs.h"
 #include "fwupd_util.h"
 
 /*------------------------------------------------------------------------------

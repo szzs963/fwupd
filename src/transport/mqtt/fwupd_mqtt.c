@@ -1,23 +1,7 @@
+#define THIS_IS_FWUPD_MQTT
+
+#include "fwupd_defs.h"
 #include "fwupd_mqtt.h"
-#include "fwupd_transport.h"
-#include "fwupd_core.h"
-#include "fwupd_port.h"
-#include "fwupd_mqtt_port.h"
-
-/*------------------------------------------------------------------------------
- * Allapot
- *----------------------------------------------------------------------------*/
-/* topicok */
-static char caTopicInfo[48];
-static char caTopicReq[48];
-static char caTopicData[48];
-static char caTopicStatus[16UL + (sizeof fwupdTYPE) + fwupdDEVICE_ID_MAX];
-static fwupd_mqtt_sub_t xSubInfo;
-static fwupd_mqtt_sub_t xSubData;
-
-/* a data-feliratkozas */
-static E_BOOL_T eDataSubAdded;   /* a feliratkozas kerve (ujrahivasa felesleges) */
-static uint32_t ulSubTime;
 
 /*------------------------------------------------------------------------------
  * Kuldes

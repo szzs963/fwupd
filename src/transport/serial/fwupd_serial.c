@@ -1,30 +1,7 @@
+#define THIS_IS_FWUPD_SERIAL
+
+#include "fwupd_defs.h"
 #include "fwupd_serial.h"
-#include "fwupd_transport.h"
-#include "fwupd_core.h"
-#include "fwupd_port.h"
-#include "fwupd_serial_port.h"
-
-/*------------------------------------------------------------------------------
- * Allapot
- *----------------------------------------------------------------------------*/
-/* "FWU <fajta> " + a leghosszabb kimeno tartalom (status vagy req) + "*" + 8 + CR LF */
-#define fwupdserialTX_MAX     (240UL + fwupdHW_ID_MAX + fwupdDEVICE_ID_MAX + (2UL * fwupdWIN_BYTES))
-#define fwupdserialREAD_STEP  (64UL)
-
-static uint8_t ucaRx[fwupdSERIAL_LINE_MAX + 1UL];
-static uint32_t ulRxLen;
-static E_BOOL_T eRxOverflow;
-static uint8_t ucaRd[fwupdserialREAD_STEP];  /* a porttol olvasott, meg fel nem dolgozott bajtok */
-static uint32_t ulRdLen;
-static uint32_t ulRdPos;
-static E_BOOL_T eLineDue;        /* egy egesz sor var, mert az elozo valasz meg megy */
-static uint32_t ulLineLen;
-static char caTx[fwupdserialTX_MAX];
-static char caId[fwupdDEVICE_ID_MAX + 1UL];
-static E_BOOL_T eGrant;          /* a torles egy lepese mehet (a valasz kiment) */
-static E_BOOL_T eStatusDoneDue;  /* status ment ki: a kimenete utan vFwupdV2StatusDone() */
-
-static fwupd_serial_stat_t xSer;
 
 /*------------------------------------------------------------------------------
  * Segedek

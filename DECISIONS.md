@@ -282,3 +282,38 @@ programozók virtuális soros portja).
 - Kockázat: a kártya újraindulásakor a gazda MQTT-kapcsolata megszakad; a
   közvetítő ezt túléli, és újrakapcsolódás után továbbítja a kártya `st=run`-
   ját.
+
+## D-007: A modulok a mysc `skeleton.h` szerint; az őrmakró és a `THIS_IS_` a `FWUPD_` előtaggal (2026-12-04)
+
+**Állapot:** elfogadva
+
+**Helyzet:** a modulok (`fwupd_core`, `fwupd_util`, `fwupd_v2`, `fwupd_mqtt`,
+`fwupd_serial`, `fwupd_relay`, `fwupd_mysc`) fejléce egyrészes volt, a modul
+állapota és konstansai a `.c`-ben álltak. A `my_c_style.md` („File
+Organization”) és a mysc `skeleton.h` háromrészes fejlécet ír elő (Global,
+Private `THIS_IS_<MODUL>` mellett, External), a változókkal és az összes
+prototípussal a Private részben. Az őrmakró és a `THIS_IS_` neve a szabály
+szerint a fájlnévből képződik, az alrendszer-előtag (itt: `fwupd_`) nélkül.
+
+**Döntés:** a modulok a `skeleton.h` szerint épülnek fel. Az őrmakró és a
+modulmakró **megtartja a `FWUPD_` előtagot**: `FWUPD_SERIAL_H`,
+`THIS_IS_FWUPD_SERIAL` (nem `SERIAL_H`, `THIS_IS_SERIAL`). A `.c` eleje:
+`#define THIS_IS_FWUPD_<MODUL>`, `#include "fwupd_defs.h"` (a csomag közös
+fejléce), a saját fejléc. A fejlécet, amelyre a modulnak szüksége van (más
+fwupd-fejléc, port), a Global rész húzza be, a Private részé is, így a
+fejléc önmagában fordul, és a Private rész a skeleton szerinti marad.
+Kivétel a nyilvános kulcs fejléce (`fwupdPUBKEY_HEADER`): az `static const`
+tömböt ad, ezért a `fwupd_mysc.h` Private részének Constants szakaszában
+áll (a Global részből minden beemelőbe kerülne egy példány).
+
+**Indoklás és elvetett lehetőségek:** a fwupd másolatként kerül a
+projektekbe, a projekt és a mysc fejlécei mellé; egy általános `SERIAL_H`,
+`CORE_H` vagy `UTIL_H` ütközhet egy projektbeli fejléccel, és az ütközés
+csendes (a második fejléc tartalma kimarad). A felhasználó döntése: a
+`FWUPD_` előtag marad, hogy biztosan ne ütközzünk.
+
+**Következmények:** új modul is így készül. A modulon kívül csak a Global és
+az External rész látszik; a `fwupd_mysc.h` belső makrói (`fwupdmysc*`,
+`fwupdTHREAD_ID_CMD_FW`) a Private részbe kerültek. A tárgykód nem változott
+(a `fwupd_mysc` kivételével, ahol a protothread `__LINE__`-értékei; az
+előfeldolgozott forrás ott is egyezik).

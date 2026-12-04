@@ -12,12 +12,31 @@
  * kapcsolatot (pl. fwupd_mqtt_port.h) a projekt.
  *----------------------------------------------------------------------------*/
 
+/*------------------------------------------------------------------------------
+ * Global
+ *----------------------------------------------------------------------------*/
 #include "fwupd_defs.h"
+#include "flash.h"
+#include "hashes.h"
+#include "ed25519.h"
+#include "fwupd_port.h"
+#include "fwupd_util.h"
+#include "fwupd_transport.h"
+#ifdef fwupdRELAY_TYPE
+#include "fwupd_relay.h"      /* kozvetito (D-005): a projekt fwupd_config.h-ja kapcsolja be */
+#endif
 
 /* A futo program verzioja (st=run v=) */
 #ifndef fwupdSW_VERSION
 #define fwupdSW_VERSION       strgSwVersion
 #endif
+
+#ifdef THIS_IS_FWUPD_MYSC
+/*------------------------------------------------------------------------------
+ * Constants
+ *----------------------------------------------------------------------------*/
+/* a firmware-kepek alairo kulcsanak nyilvanos fele (static const tomb) */
+#include fwupdPUBKEY_HEADER
 
 /* A kep elso ennyi bajtjaban keresi a bootloader a programinformacios tablat */
 #define fwupdmyscTABLE_SEARCH (0x200UL)
@@ -26,6 +45,60 @@
 
 #define fwupdTHREAD_ID_CMD_FW (fwupdTHREAD_ID_BASE bitor 0x01U)
 
+static const char strFwupdTaskName[] = "FWUPD";
+static const char strCmdFwName[] = "FW";
+static const char strCmdFwDesc[] = "firmware update";
+static const char strCmdFwHelp[] = "FW               : status\r\n"
+                                   "FW ABORT         : abort the download";
+static const char strFwCrLf[] = "\r\n";
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+static sys_task_t xTaskFwupd;
+static cli_cmd_t xCliCmdFw;
+
+static hash_t xMd5;
+static uint32_t ulIdStep;
+static uint32_t ulIdPos;
+static uint32_t ulTableIdx;
+static ed25519_verify_t xSigVer;
+
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
+static void prvvFlushDCache(void);
+static E_FWUPD_RES_T prveThreadRes(E_THREAD_RET_T e_ret);
+static uint32_t prvulLe32(const uint8_t *puc_p);
+static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t *puc_out);
+E_FWUPD_RES_T eFwupdPortErase(void);
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len);
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len);
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len);
+E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id);
+E_BOOL_T eFwupdPortStoreStale(void);
+const char *pcFwupdPortVersion(void);
+void vFwupdPortSigStart(const uint8_t *puc_sig);
+void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len);
+E_BOOL_T eFwupdPortSigFinish(void);
+uint32_t ulFwupdPortMs(void);
+void vFwupdPortReset(void);
+static void prvvTask(sys_task_vars_t *px_pars);
+threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars));
 E_BOOL_T eFwupdMyscInitialize(void);
+
+#endif /* defined THIS_IS_FWUPD_MYSC */
+
+#ifndef THIS_IS_FWUPD_MYSC
+/*------------------------------------------------------------------------------
+ * Prototypes
+ *----------------------------------------------------------------------------*/
+E_BOOL_T eFwupdMyscInitialize(void);
+
+/*------------------------------------------------------------------------------
+ * Variables
+ *----------------------------------------------------------------------------*/
+
+#endif /* not defined THIS_IS_FWUPD_MYSC */
 
 #endif /* not defined FWUPD_MYSC_H */

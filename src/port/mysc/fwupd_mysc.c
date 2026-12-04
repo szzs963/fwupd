@@ -1,34 +1,7 @@
+#define THIS_IS_FWUPD_MYSC
+
 #include "fwupd_defs.h"
-#include "flash.h"
-#include "hashes.h"
-#include "ed25519.h"
-#include "fwupd_port.h"
-#include "fwupd_util.h"
-#include "fwupd_transport.h"
 #include "fwupd_mysc.h"
-#ifdef fwupdRELAY_TYPE
-#include "fwupd_relay.h"      /* kozvetito (D-005): a projekt fwupd_config.h-ja kapcsolja be */
-#endif
-#include fwupdPUBKEY_HEADER
-
-/*------------------------------------------------------------------------------
- * Allapot
- *----------------------------------------------------------------------------*/
-static const char strFwupdTaskName[] = "FWUPD";
-static const char strCmdFwName[] = "FW";
-static const char strCmdFwDesc[] = "firmware update";
-static const char strCmdFwHelp[] = "FW               : status\r\n"
-                                   "FW ABORT         : abort the download";
-static const char strFwCrLf[] = "\r\n";
-
-static sys_task_t xTaskFwupd;
-static cli_cmd_t xCliCmdFw;
-
-static hash_t xMd5;
-static uint32_t ulIdStep;
-static uint32_t ulIdPos;
-static uint32_t ulTableIdx;
-static ed25519_verify_t xSigVer;
 
 /*------------------------------------------------------------------------------
  * Segedek

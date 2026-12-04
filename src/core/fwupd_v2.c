@@ -1,36 +1,7 @@
+#define THIS_IS_FWUPD_V2
+
+#include "fwupd_defs.h"
 #include "fwupd_v2.h"
-#include "fwupd_core.h"
-#include "fwupd_port.h"
-
-/*------------------------------------------------------------------------------
- * Allapot
- *----------------------------------------------------------------------------*/
-/* a beerkezett bejelentes (vFwupdV2Info masolja, a Step dolgozza fel) */
-static char caInfo[fwupdINFO_MAX + 1UL];
-static uint32_t ulInfoLen;
-static E_BOOL_T eInfoNew;
-
-/* letoltes */
-static E_BOOL_T eDlRunning;      /* a darabok utja kesz, a req-ek mennek */
-static uint32_t ulLastProgress;  /* az utolso beirt darab */
-static uint32_t ulLastReqOrProg; /* az utolso req vagy beirt darab (a req ismetlesehez) */
-static uint32_t ulLastDlStat;
-static uint32_t ulWinFrom;       /* az aktualis ablak: [ulWinFrom, ulWinEnd) */
-static uint32_t ulWinEnd;
-
-/* kuldes */
-static char caStatus[160UL + fwupdHW_ID_MAX];
-static const char *pcInfoWhy = "-";   /* az utolso nem ertelmezheto info hibas mezoje */
-static const char *pcInfoTry = "-";   /* az ertelmezes eppen vizsgalt mezoje */
-static E_BOOL_T eStatusDue;
-static E_BOOL_T eRebootQueued;   /* az st=reboot kuldese elindult */
-/* "p=2 id=" 7, eszkozazonosito, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
-static char caReq[80UL + fwupdDEVICE_ID_MAX + (2UL * fwupdWIN_BYTES)];
-static E_BOOL_T eReqDue;
-static E_BOOL_T eRunSent;
-static uint32_t ulRunSentAt;
-
-static fwupd_v2_stat_t xStat;
 
 /*------------------------------------------------------------------------------
  * Segedek

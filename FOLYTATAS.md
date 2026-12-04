@@ -1,5 +1,15 @@
 # Folytatás (2026-12-04 este)
 
+## A modulok szerkezete (2026-12-04 késő este)
+
+- Mind a hét modul a mysc `skeleton.h` szerint (D-007; `FWUPD_` előtag a
+  makrókban, a felhasználó döntése). Gazdagépes próba hibátlan; a rtum_io
+  másolatában ARM-ra fordul, a tárgykód egyezik (`fwupd_mysc`: csak
+  `__LINE__`). A modul fejlécei a Global részben; a nyilvános kulcs
+  fejléce a `fwupd_mysc.h` Private részében (D-007). Commitolva a develop-on,
+  **pusholatlan**.
+- A fogyasztók (rtum_io, sw_wan) a következő `fwupd_copy.sh`-val kapják meg.
+
 ## Hol tartunk
 
 - **0.2.0 kiadva** (tag `v0.2.0`, c14463b; main utánahúzva), padon igazolva a
