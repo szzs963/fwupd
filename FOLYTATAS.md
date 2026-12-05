@@ -9,9 +9,10 @@
   775. sora). Nem futott, később szólni: mqtt_protocol (`docs/mqtt.md`),
   rtum_io; a régi hivatkozásaik a `protokoll.md` elején
   álló táblázaton át továbbra is eligazítanak.
-- A sw_lan (UDP) portja kész, a padpróba-kérés a testlab-nál; a fw_server a
-  padon 10.20.1.250:47100. Az eredményből: docs/notes + CHANGELOG
-  Verification.
+- UDP padon igazolva (docs/notes/2026-12-05-padproba-udp-lan-kartya.md,
+  CHANGELOG Verification). Két fwupd-hiba a `TODO.md`-ben (st=run ismétlése,
+  szektoronkénti törlés a mysc-portban): **a felhasználó döntésére vár**,
+  melyiket javítsuk. Ha a st=run-javítás kész, szólni a fw_servernek.
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
 

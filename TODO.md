@@ -4,9 +4,16 @@ Szabályok: `/media/wrkvol/Projects/claude/common/feljegyzesek.md`.
 
 ## Hibák
 
+- A mysc-es port a tárat egy lépésben törli, nem szektoronként (*fwupd_mysc.c* `eFwupdPortErase()`), ezért a csendre várás szektoronként (D-006, D-008, *docs/protokoll_serial.md*, *docs/protokoll_udp.md*) nem érvényesül. (2026-12-05)
+  - az `eFlashErase()` (mysc *flash.c*) a szektor törlése után a BSY-t nézi, de a flash-ről futó CPU a törlés végéig áll, így a ciklus megszakítás nélkül megy tovább a következő szektorra
+  - a LAN-kártyán 2 szektor egy lépésben, kb. 2,4 s (*docs/notes/2026-12-05-padproba-udp-lan-kartya.md*); padon eddig elfogadható volt
+  - javítás: a port szektoronként hívja az `eFlashErase()`-t, a közbülső lépésekben BUSY-t ad
+- Újraindulás után a szerver nem kapja meg az `st=run`-t, ha az indulási status elveszik: a mag a saját képre szóló `info`-ra csak `fwupdT_RUNSTAT_MS` (10 perc) után ismétli (*fwupd_v2.c*). (2026-12-05)
+  - padon UDP-n (*docs/notes/2026-12-05-padproba-udp-lan-kartya.md*): az ARP kiszorította; a sw_lan portja javította (e265300), a mag gyengesége megmaradt
+  - javaslat: az indulás utáni első saját `info`-ra mindig `st=run`; a felhasználó döntésére vár
+
 ## Tervezett
 
-- [ ] UDP-szállítás (D-008): a fw_server UDP-bemenete, a sw_lan portja, padpróba a LAN-kártyán. (2026-12-04)
 
 - [ ] BC660K `+QMTRECV` vételi korlátjának mérése (trzj), a felület véglegesítése előtt.
 - [ ] Nem mysc-es portolási réteg (trzj).
