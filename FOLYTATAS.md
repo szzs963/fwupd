@@ -31,9 +31,9 @@ Lásd alább, „A protokoll leírása szétválasztva”.
   közvetítőn át (a rtum_io helyett az RTUC-n; ma ott csak 0.3.0 futott).
   Az RTUC-s padpróba sikeres (testlab `docs/notes/2026-12-05-fwupd04-rtuc.md`).
 - **0.4.0 kiadva** (tag `v0.4.0`, 66e145d; main utánahúzva; a develop
-  `0.4.1-dev`). A felhasználóra vár a push (develop, main, tag). Utána
-  szólni: sw_lan, rtuc_slave, sw_wan (a v0.4.0 tagre másolnak); a rtum_io
-  később.
+  `0.4.1-dev`). Pusholva (develop, main, tag). Értesítve: sw_lan,
+  rtuc_slave, sw_wan (a v0.4.0 tagre másolnak). Még szólni: rtum_io (0.4.0,
+  és a protokoll-leírás szétválása), mqtt_protocol (a szétválás).
 - Minden pusholva (c6444f5-ig).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
