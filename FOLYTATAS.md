@@ -1,6 +1,10 @@
 # Folytatás (2026-12-05)
 
-## A protokoll leírása szétválasztva (2026-12-05) — ITT TARTUNK
+## 0.4.0 kiadva (2026-12-05) — ITT TARTUNK
+
+Lásd alább, „A protokoll leírása szétválasztva”.
+
+## A protokoll leírása szétválasztva (2026-12-05)
 
 - A felhasználó döntött: a leírás a fwupd-ben marad, nem lesz külön projekt
   (D-009). Szétválasztva: `docs/protokoll.md` (közös) +
@@ -25,9 +29,11 @@
   Verification-be beírva.
 - A felhasználó döntése: a verzió **0.4.0**; előtte padpróba MQTT-n és a
   közvetítőn át (a rtum_io helyett az RTUC-n; ma ott csak 0.3.0 futott).
-  Kérve: rtuc_slave (az RTUC saját frissítése, c6444f5), sw_wan (WAN-kártya
-  kép c6444f5-tel, a közvetítőn át); a testlab vezeti. Az eredmény után:
-  CHANGELOG Verification, kiadás 0.4.0 (`claude/sw/kiadas_sw.md`).
+  Az RTUC-s padpróba sikeres (testlab `docs/notes/2026-12-05-fwupd04-rtuc.md`).
+- **0.4.0 kiadva** (tag `v0.4.0`, 66e145d; main utánahúzva; a develop
+  `0.4.1-dev`). A felhasználóra vár a push (develop, main, tag). Utána
+  szólni: sw_lan, rtuc_slave, sw_wan (a v0.4.0 tagre másolnak); a rtum_io
+  később.
 - Minden pusholva (c6444f5-ig).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
