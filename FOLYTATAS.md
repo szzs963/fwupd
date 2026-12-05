@@ -22,8 +22,12 @@
   c6444f5-ről másol (`--transport udp`), és megküldi, megjön-e az st=run, és
   szektoronként mennyi a GOOSE-csend. **Sikeres** (testlab
   `docs/notes/2026-12-05-lan-udp-szektoronkent.md`), a CHANGELOG
-  Verification-be beírva. Következő: a kiadás (verzió: a felhasználó; MQTT-n
-  és soros vonalon padon nem futott).
+  Verification-be beírva.
+- A felhasználó döntése: a verzió **0.4.0**; előtte padpróba MQTT-n és a
+  közvetítőn át (a rtum_io helyett az RTUC-n; ma ott csak 0.3.0 futott).
+  Kérve: rtuc_slave (az RTUC saját frissítése, c6444f5), sw_wan (WAN-kártya
+  kép c6444f5-tel, a közvetítőn át); a testlab vezeti. Az eredmény után:
+  CHANGELOG Verification, kiadás 0.4.0 (`claude/sw/kiadas_sw.md`).
 - Minden pusholva (c6444f5-ig).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
