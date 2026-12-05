@@ -33,8 +33,9 @@ Lásd alább, „A protokoll leírása szétválasztva”.
 - **0.4.0 kiadva** (tag `v0.4.0`, 66e145d; main utánahúzva; a develop
   `0.4.1-dev`). Pusholva (develop, main, tag). Értesítve: sw_lan,
   rtuc_slave, sw_wan (a v0.4.0 tagre másolnak). Az mqtt_protocol is értesítve
-  (a szétválás; hivatkozásaik javítását ők végzik). Még szólni: rtum_io
-  (0.4.0, és a protokoll-leírás szétválása).
+  (a szétválás; hivatkozásaik javítását ők végzik). A rtum_io is értesítve
+  (0.4.0, a szétválás; nem sürgős, padon náluk nem futott). Nyitott: a
+  sw_wan átállásának visszajelzése.
 - Minden pusholva (c6444f5-ig).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
