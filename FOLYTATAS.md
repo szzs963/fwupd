@@ -5,9 +5,9 @@
 - A felhasználó döntött: a leírás a fwupd-ben marad, nem lesz külön projekt
   (D-009). Szétválasztva: `docs/protokoll.md` (közös) +
   `protokoll_mqtt.md`, `protokoll_serial.md`, `protokoll_udp.md`; a tartalom
-  nem változott. Értesítve: fw_server, sw_lan. Nem futott, később szólni:
-  sw_wan (a kézikönyv 775. sora: „Soros keretezés”), mqtt_protocol
-  (`docs/mqtt.md`), rtum_io; a régi hivatkozásaik a `protokoll.md` elején
+  nem változott. Értesítve: fw_server, sw_lan, sw_wan (a kézikönyv
+  775. sora). Nem futott, később szólni: mqtt_protocol (`docs/mqtt.md`),
+  rtum_io; a régi hivatkozásaik a `protokoll.md` elején
   álló táblázaton át továbbra is eligazítanak.
 - A sw_lan (UDP) portja kész, a padpróba-kérés a testlab-nál; a fw_server a
   padon 10.20.1.250:47100. Az eredményből: docs/notes + CHANGELOG
@@ -19,7 +19,7 @@
   `docs/protokoll.md` „UDP-keretezés”, `src/transport/udp/`, a mag új
   visszahívása (`vFwupdCoreSetStepDoneFn`) és lekérdezése (`eFwupdCoreStartupDone`, a sw_lan kérése: RDY és GOOSE az indulási törlés után), `test/test_udp.c`; `bash
   test/run.sh` hibátlan. A D-008 elfogadva, commitolva a develop-on,
-  **pusholatlan**.
+  pusholva (2026-12-05).
 - A felhasználó döntött (sw_lan D-009): a szervercím AT-parancsból, az
   eszközazonosító a fix IP, a törlés alatti GOOSE-kiesés elfogadható. A kártya
   forrásportja = a szerver portja (D-008). A rev elküldve a sw_lan-nak.
@@ -39,7 +39,7 @@
   másolatában ARM-ra fordul, a tárgykód egyezik (`fwupd_mysc`: csak
   `__LINE__`). A modul fejlécei a Global részben; a nyilvános kulcs
   fejléce a `fwupd_mysc.h` Private részében (D-007). Commitolva a develop-on,
-  **pusholatlan**.
+  pusholva (2026-12-05).
 - A fogyasztók (rtum_io, sw_wan) a következő `fwupd_copy.sh`-val kapják meg.
 
 ## Hol tartunk
