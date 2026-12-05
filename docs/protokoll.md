@@ -167,7 +167,7 @@ A `hw=` minden `status`-ban ott van, közvetlenül az `st=` után (D-003). Az
 
 | `st=` | Mikor | További mezők |
 |---|---|---|
-| `run` | induláskor, és ha a bejelentés szerint nincs teendő (legfeljebb 10 percenként) | `v=` a futó verzió, `md5=` a futó kép |
+| `run` | induláskor; az indulás utáni első bejelentésre, ha az a futó kép; utána, ha a bejelentés szerint nincs teendő, legfeljebb 10 percenként | `v=` a futó verzió, `md5=` a futó kép |
 | `erase` | új kép, a tár törlése | `md5=` |
 | `dl` | letöltés közben, `fwupdT_DLSTAT_MS`-onként | `md5= got= len= miss=` (`miss`: a hiányzó darabok száma) |
 | `verify` | minden darab megvan, ellenőrzés | `md5=` |

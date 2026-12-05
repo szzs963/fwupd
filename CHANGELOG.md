@@ -31,6 +31,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Fixed
 
+- Egy frissítés után a szerver nem kapta meg az új kép `st=run`-ját, ha az indulási status elveszett (UDP-n az ARP miatt): az eszköz a saját képre szóló bejelentésre csak 10 perc múlva ismételte; most az indulás utáni első ilyen bejelentésre mindig küldi (*fwupd_v2.c*).
+  - minden szállításon; MQTT-n és soros vonalon induláskor legfeljebb egy fölösleges `st=run`
+  - 0.1.0 óta (a `p=2` óta)
+
 ### Security
 
 ### Dependencies

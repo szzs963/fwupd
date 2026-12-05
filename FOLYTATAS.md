@@ -10,9 +10,12 @@
   rtum_io; a régi hivatkozásaik a `protokoll.md` elején
   álló táblázaton át továbbra is eligazítanak.
 - UDP padon igazolva (docs/notes/2026-12-05-padproba-udp-lan-kartya.md,
-  CHANGELOG Verification). Két fwupd-hiba a `TODO.md`-ben (st=run ismétlése,
-  szektoronkénti törlés a mysc-portban): **a felhasználó döntésére vár**,
-  melyiket javítsuk. Ha a st=run-javítás kész, szólni a fw_servernek.
+  CHANGELOG Verification). Az st=run-hiba javítva (az első saját info-ra
+  mindig st=run, gazdagépen igazolva, padon még nem, ec388c2). A fw_server és
+  a sw_lan értesítve (MQTT-n és soros vonalon induláskor jöhet egy második,
+  azonos st=run).
+  Hátra: a szektoronkénti törlés a mysc-portban (`TODO.md` Hibák); padon az
+  st=run-javítás a következő fogyasztói fwupd-másolattal.
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
 

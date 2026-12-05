@@ -225,7 +225,14 @@ static void prvvOnInfoTask(void) {
   if (prveParseInfo(ptr(x_Offer)) not_eq E_BOOL_TRUE) { xStat.ulInfoErr++; pcInfoWhy = pcInfoTry; return; } else { ; }
   switch (eFwupdCoreOffer(ptr(x_Offer))) {
     case E_FWUPD_OFFER_OWN:
-      if ((eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE) and (prvulSince(ulRunSentAt) >= fwupdT_RUNSTAT_MS)) { prvvStatus("run", (const char *)ptrNULL); } else { ; }
+      /* az indulasi st=run elveszhetett (UDP: ARP, D-008), es a szerver erre
+       * var a frissites utan: az elso sajat info-ra mindig, utana legfeljebb
+       * fwupdT_RUNSTAT_MS-onkent */
+      if ((eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE)
+          and ((eOwnInfoRun not_eq E_BOOL_TRUE) or (prvulSince(ulRunSentAt) >= fwupdT_RUNSTAT_MS))) {
+        prvvStatus("run", (const char *)ptrNULL);
+        eOwnInfoRun = E_BOOL_TRUE;
+      } else { ; }
       break;
     case E_FWUPD_OFFER_START:
       prvvStatus("erase", (const char *)ptrNULL);
@@ -457,6 +464,7 @@ void vFwupdV2Init(void) {
   eStatusDue = E_BOOL_FALSE;
   eReqDue = E_BOOL_FALSE;
   eRunSent = E_BOOL_FALSE;
+  eOwnInfoRun = E_BOOL_FALSE;
   eRebootQueued = E_BOOL_FALSE;
   ulWinFrom = 0UL;
   ulWinEnd = 0UL;

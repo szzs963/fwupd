@@ -87,6 +87,7 @@ static int iIdleEvery = 7;        /* az IsIdle ennyiedik hivasra ad igazat */
 static int iIdleCalls;
 static int iStepDone;
 static int iMaxDgram;             /* a leghosszabb datagram a szervertol */
+static int iDropStatus;           /* a kovetkezo status elveszik, a kuldes megis sikeres (ARP) */
 #define NQ 4096
 static char *pcaToSrv[NQ];
 static int iToSrvN;
@@ -95,6 +96,7 @@ E_BOOL_T eFwupdUdpPortSend(const uint8_t *puc_data, uint32_t ul_len) {
   char *p;
   if (!iReady || (iToSrvN >= NQ)) { return E_BOOL_FALSE; }
   CHECK(ul_len <= 1472U);
+  if (iDropStatus && (ul_len > 11U) && (memcmp(puc_data, "FWU status ", 11) == 0)) { iDropStatus = 0; return E_BOOL_TRUE; }
   p = malloc(ul_len + 1); memcpy(p, puc_data, ul_len); p[ul_len] = 0;
   pcaToSrv[iToSrvN++] = p;
   return E_BOOL_TRUE;
@@ -222,6 +224,10 @@ static void vSetupImage(uint32_t ul_len, uint32_t ul_chunk) {
 }
 
 static void vReset(void) {
+  int i;
+  /* az elozo resz el nem kuldott datagramjai */
+  for (i = 0; i < iToSrvN; i++) { free(pcaToSrv[i]); }
+  iToSrvN = 0;
   memset(ucaQueued, 0, sizeof ucaQueued);
   iLogN = 0; iPolls = iReqs = iDataSent = 0;
   iReset = 0; iErases = 0; iEraseUnquiet = 0; iErasing = 0; iStepDone = 0; iIdleCalls = 0; iMaxDgram = 0;
@@ -317,6 +323,20 @@ int main(void) {
   vReset();
   { int k; for (k = 0; k < 3; k++) { ulMs++; vFwupdTransportTask(); } }
   CHECK(eFwupdCoreStartupDone() == E_BOOL_TRUE);
+
+  printf("7. az indulasi st=run elveszik (ARP): az elso sajat info-ra ujra, a masodikra nem\n");
+  vSetupImage(4000, 256);
+  memcpy(ucaOwn, ucaImgId, 16);
+  vReset();
+  iDropStatus = 1;
+  vRun(100);
+  CHECK(iDropStatus == 0);         /* az indulasi st=run elveszett */
+  CHECK(iPolls == 1);
+  CHECK(iLogHas("st=run"));        /* az info valaszakent */
+  vRun(6000);                      /* ujabb poll es info: nincs ujabb st=run */
+  CHECK(iPolls == 2);
+  { int k, n = 0; for (k = 0; k < iLogN; k++) { if (strstr(caLog[k], "st=run")) { n++; } } CHECK(n == 1); }
+  CHECK(iErases == 0);
 
   printf("%s (%d hiba)\n", iFails ? "HIBA" : "OK", iFails);
   return iFails ? 1 : 0;

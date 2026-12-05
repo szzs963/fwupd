@@ -88,6 +88,7 @@ static char caReq[80UL + fwupdDEVICE_ID_MAX + (2UL * fwupdWIN_BYTES)];
 static E_BOOL_T eReqDue;
 static E_BOOL_T eRunSent;
 static uint32_t ulRunSentAt;
+static E_BOOL_T eOwnInfoRun;   /* az indulas utani elso sajat info-ra mar ment st=run */
 
 static fwupd_v2_stat_t xStat;
 
