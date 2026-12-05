@@ -20,8 +20,10 @@
 - A felhasználó döntése (2026-12-05): előbb padpróba develop-pillanatképpel,
   utána kiadás (a verziót a felhasználó hagyja jóvá). A sw_lan értesítve:
   c6444f5-ről másol (`--transport udp`), és megküldi, megjön-e az st=run, és
-  szektoronként mennyi a GOOSE-csend. Az eredmény után: CHANGELOG
-  Verification, kiadás.
+  szektoronként mennyi a GOOSE-csend. **Sikeres** (testlab
+  `docs/notes/2026-12-05-lan-udp-szektoronkent.md`), a CHANGELOG
+  Verification-be beírva. Következő: a kiadás (verzió: a felhasználó; MQTT-n
+  és soros vonalon padon nem futott).
 - Minden pusholva (c6444f5-ig).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
