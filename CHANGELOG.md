@@ -9,6 +9,24 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+### Dependencies
+
+### Verification
+
+## [0.4.0] - 2026-12-05 17:16
+
+### Added
+
 - UDP-szállítás: a darabprotokoll UDP-datagramokban, az eszköz kérdez (`poll`), a szerver a feladónak válaszol (*src/transport/udp/*, `fwupd_copy.sh --transport udp`, D-008).
   - a kapcsolatot a projekt adja: `fwupd_udp_port.h`, a vétel a `vFwupdUdpReceive()`-vel
   - új beállítások: `fwupdT_POLL_MS` (alap 60 s), `fwupdUDP_STEP_DONE` (alap 0)
@@ -25,10 +43,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - a működés nem változott; a nyilvános függvények és típusok ugyanazok
   - a *fwupd_mysc.h* belső makrói (`fwupdmyscTABLE_SEARCH`, `fwupdmyscMD5_STEP`, `fwupdTHREAD_ID_CMD_FW`) a modulon kívül nem látszanak
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Egy frissítés után a szerver nem kapta meg az új kép `st=run`-ját, ha az indulási status elveszett (UDP-n az ARP miatt): az eszköz a saját képre szóló bejelentésre csak 10 perc múlva ismételte; most az indulás utáni első ilyen bejelentésre mindig küldi (*fwupd_v2.c*).
@@ -39,14 +53,11 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - a teljes törlés ideje nem változik, csak szektoronként szakad meg
   - 0.3.0 óta (azóta vár a mag lépésenként; addig a törlés elején várt, és ez a port egy lépésében érvényesült)
 
-### Security
-
-### Dependencies
-
 ### Verification
 
 - A szektoronkénti törlés (*fwupd_mysc.c*): a rtum_io egy másolatában ARM-ra figyelmeztetés nélkül fordul (Arm GNU Toolchain 14.2.rel1); `bash test/run.sh` hibátlan (a mysc-es portot nem fedi).
-- Az `st=run`-javítás és a szektoronkénti törlés padon a LAN-kártyán (sw_lan 7c03fb4 a fwupd `c6444f5`-tel, UDP, fw_server az R9-en), két frissítés: mindkettő `st=run`-nal zárult (26,7 s-mal a reboot után, a poll előtt; az első `info` után még egy); a szektoronként törlő képnél két lépés, a GOOSE-kiesés 1,0 s és 0,1 s (egy lépésben 2,1 s volt), az erase–dl köz 2,5 s-ról 7,2 s-ra nőtt (a két szektor közt kb. 4 s csendvárás). MQTT-n (rtum_io) és soros vonalon (sw_wan) padon nem futott. Részletek: testlab *docs/notes/2026-12-05-lan-udp-szektoronkent.md*.
+- Az `st=run`-javítás és a szektoronkénti törlés padon a LAN-kártyán (sw_lan 7c03fb4 a fwupd `c6444f5`-tel, UDP, fw_server az R9-en), két frissítés: mindkettő `st=run`-nal zárult (26,7 s-mal a reboot után, a poll előtt; az első `info` után még egy); a szektoronként törlő képnél két lépés, a GOOSE-kiesés 1,0 s és 0,1 s (egy lépésben 2,1 s volt), az erase–dl köz 2,5 s-ról 7,2 s-ra nőtt (a két szektor közt kb. 4 s csendvárás). Részletek: testlab *docs/notes/2026-12-05-lan-udp-szektoronkent.md*.
+- Ugyanez MQTT-n és a közvetítőn át az RTUC-0001-en (rtuc_slave 439dfc9 a fwupd `c6444f5`-tel, mqtt + relay; sw_wan 2bed671, soros): az RTUC saját frissítése és a WAN-kártya két frissítése sikeres, `cardresets=0`, a GOOSE nem esett ki. Az RTUC két `st=run`-t küldött (induláskor és az első `info`-ra); a kártya egyet, mert soros vonalon az `id` előtt nem jelent, és a közvetítő utána rögtön továbbadja a tárolt `info`-t. A kártya szektoronkénti törlése alatt a közvetítő `busy` +1, `timeouts` +4 (mint a régi maggal). A rtum_io-ban padon nem futott. Részletek: testlab *docs/notes/2026-12-05-fwupd04-rtuc.md*.
 - Az UDP-szállítás: `bash test/run.sh` (*test/test_udp.c*: 60 000 B, 1024 B-os darab, minden datagram kétszer, 5% veszteség; idegen és hibás datagram; kapcsolat nélkül).
 - Az UDP-szállítás padon a LAN-kártyán (sw_lan a fwupd `b2b5244`-vel, mysc 1.22.2.dev.1, fw_server az R9-en): három frissítés, az utolsó kettő `st=run`-nal zárult (167 KB, chunk 1024, 40 ms-os ütemmel 6,5 s); az elsőnél az `st=run` az ARP miatt elveszett, a sw_lan portja javította (*docs/notes/2026-12-05-padproba-udp-lan-kartya.md*).
 - A szerkezetváltás (D-007): `bash test/run.sh` hibátlan; a rtum_io egy másolatában ARM-ra fordul (Arm GNU Toolchain 14.2.rel1), a fwupd-modulok tárgykódja a debug-információ nélkül bájtra egyezik a 0.3.0-éval, a *fwupd_mysc.c*-é a protothread `__LINE__`-értékein kívül. Padon nem futott.
