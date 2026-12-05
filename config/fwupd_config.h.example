@@ -10,7 +10,7 @@
 /* mysc-es projekt: a mysc fejlecei, a mysc-es portolasi reteg (src/port/mysc) */
 #define fwupdMYSC
 
-/* A topic-ag: fw/<tipus>/... (docs/protokoll.md) */
+/* A topic-ag: fw/<tipus>/... (docs/protokoll_mqtt.md) */
 #define fwupdTYPE             "rtumio"
 
 /* Az azonositok (kotelezo, D-002): const char *, [A-Za-z0-9_.-], legfeljebb

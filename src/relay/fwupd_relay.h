@@ -4,7 +4,7 @@
 /*------------------------------------------------------------------------------
  * Kozvetito (D-005, D-006): a gazda (pl. RTUM, RTUC) egy kozvetitett eszkoz
  * (pl. a WAN-kartya) neveben szol a fw_server fele MQTT-n, es soros vonalon,
- * FWU-sorokban vezerli az eszkozt (docs/protokoll.md, "Soros keretezes").
+ * FWU-sorokban vezerli az eszkozt (docs/protokoll_serial.md).
  * A v2-uzeneteket szo szerint tovabbitja; a kepet nem tarolja, az alairast az
  * eszkoz ellenorzi.
  *
@@ -17,7 +17,7 @@
  *   fwupdRELAY_DEVICE_ID()  az eszkozazonosito (alap: fwupdDEVICE_ID(), a gazda
  *                           fix IP-je; MasterGood: szzs_sys_mqtt_protocol 3.2.)
  *   fwupdRELAY_CHUNK_MAX    a legnagyobb darab (alap: fwupdCHUNK_MAX)
- * Az idok alaperteke a docs/protokoll.md szerint (fwupdRELAY_T_*).
+ * Az idok alaperteke a docs/protokoll_serial.md szerint (fwupdRELAY_T_*).
  *----------------------------------------------------------------------------*/
 
 /*------------------------------------------------------------------------------

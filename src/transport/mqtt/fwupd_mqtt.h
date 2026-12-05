@@ -2,7 +2,7 @@
 #define FWUPD_MQTT_H
 
 /*------------------------------------------------------------------------------
- * Szallitas: a darabprotokoll 2. valtozata MQTT-n (docs/protokoll.md) a v2-
+ * Szallitas: a darabprotokoll 2. valtozata MQTT-n (docs/protokoll_mqtt.md) a v2-
  * menet (src/core/fwupd_v2.c) es az MQTT-kapcsolat (fwupd_mqtt_port.h, a
  * projekt adja) kozott: a topicok, a data-feliratkozas es a kuldes.
  *

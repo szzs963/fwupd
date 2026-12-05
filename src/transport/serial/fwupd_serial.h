@@ -3,7 +3,7 @@
 
 /*------------------------------------------------------------------------------
  * Szallitas: a darabprotokoll 2. valtozata soros vonalon, "FWU" sorokban
- * (docs/protokoll.md, "Soros keretezes", D-006). Az eszkoz oldala: passziv, a
+ * (docs/protokoll_serial.md, D-006). Az eszkoz oldala: passziv, a
  * gazda (kozvetito) vezerel, minden kerdesre pontosan egy valasz.
  *
  * A kozos szallitasi feluletet (fwupd_transport.h, D-004) valositja meg; a

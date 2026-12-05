@@ -12,12 +12,15 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 - UDP-szállítás: a darabprotokoll UDP-datagramokban, az eszköz kérdez (`poll`), a szerver a feladónak válaszol (*src/transport/udp/*, `fwupd_copy.sh --transport udp`, D-008).
   - a kapcsolatot a projekt adja: `fwupd_udp_port.h`, a vétel a `vFwupdUdpReceive()`-vel
   - új beállítások: `fwupdT_POLL_MS` (alap 60 s), `fwupdUDP_STEP_DONE` (alap 0)
-  - a protokoll: *docs/protokoll.md*, „UDP-keretezés”; a fw_server oldala még nincs meg
+  - a protokoll: *docs/protokoll_udp.md*
 - A mag a törlés minden csendre vart lépése után meghívhat egy visszahívást (`vFwupdCoreSetStepDoneFn()`); alapból nincs, a többi szállítás viselkedése változatlan (*fwupd_core.c*).
 - `eFwupdCoreStartupDone()`: igaz, ha a mag elhagyta az indulást, és az indulási törlés (elavult tár, csendre várás nélkül) is véget ért; a projekt eddig visszatarthatja, amit a törlés zavarna (*fwupd_core.c*, D-008).
 
 ### Changed
 
+- A protokoll leírása szétvált: a közös üzenetek a *docs/protokoll.md*-ben, a keretezés szállításonként a *docs/protokoll_mqtt.md*, *docs/protokoll_serial.md*, *docs/protokoll_udp.md*-ben (D-009).
+  - a protokoll nem változott; a korábbi szakaszok új helyét a *docs/protokoll.md* eleje sorolja fel
+  - akinek a hivatkozása a „Topicok”, „Soros keretezés” vagy „UDP-keretezés” szakaszra mutat, igazítsa át
 - A modulok fejléce háromrészes lett a mysc `skeleton.h` szerint (Global, Private, External); a modul állapota és prototípusai a fejléc Private részében (*src/\*/\*.h*, D-007).
   - a működés nem változott; a nyilvános függvények és típusok ugyanazok
   - a *fwupd_mysc.h* belső makrói (`fwupdmyscTABLE_SEARCH`, `fwupdmyscMD5_STEP`, `fwupdTHREAD_ID_CMD_FW`) a modulon kívül nem látszanak

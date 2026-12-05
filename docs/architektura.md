@@ -11,7 +11,7 @@ projekt          fwupd_config.h, fw_pubkey.h; az MQTT-kliens (pl. szzs_sw_eth_ks
    │
 src/port/mysc/            fwupd_mysc.c      a fwupd_port.h mysc-es megvalósítása + feladat + FW parancs
    │
-src/transport/mqtt/       fwupd_mqtt.c      szállítás MQTT-n: topicok, data-feliratkozás, küldés (docs/protokoll.md)
+src/transport/mqtt/       fwupd_mqtt.c      szállítás MQTT-n: topicok, data-feliratkozás, küldés (docs/protokoll_mqtt.md)
    │                      fwupd_mqtt_port.h amit a szállítás az MQTT-kapcsolattól kér (a projekt adja)
    │
 src/transport/serial/     fwupd_serial.c    szállítás soros vonalon: FWU-sorok, az eszköz passzív (D-006)
@@ -144,7 +144,7 @@ más típusnak vagy azonosítónak szóló, foglalt darabpuffer miatt eldobott
   Elhagyható: `fwupdRELAY_DEVICE_ID()` (alap: `fwupdDEVICE_ID()`, a gazda fix
   IP-je), `fwupdRELAY_CHUNK_MAX` (alap: `fwupdCHUNK_MAX`; az `ethwan`-hoz 512),
   `fwupdRELAY_T_INFO_MAX_MS` (a tárolt `info` lejárata, alap 150 s),
-  `fwupdRELAY_T_*` (`docs/protokoll.md`, „Idők”);
+  `fwupdRELAY_T_*` (`docs/protokoll_serial.md`, „Idők”);
 - a `fwupd_relay_port.h` megvalósítása: a gazda UART-ja az eszköz felé
   (RTUM/RTUC: UART5), és a `vFwupdRelayPortHold()`: igaznál a projekt nem
   küld az eszköznek mást (WAN-kártya: AT a USART1-en), és nem is indítja

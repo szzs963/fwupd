@@ -1,4 +1,17 @@
-# Folytatás (2026-12-04 éjjel)
+# Folytatás (2026-12-05)
+
+## A protokoll leírása szétválasztva (2026-12-05) — ITT TARTUNK
+
+- A felhasználó döntött: a leírás a fwupd-ben marad, nem lesz külön projekt
+  (D-009). Szétválasztva: `docs/protokoll.md` (közös) +
+  `protokoll_mqtt.md`, `protokoll_serial.md`, `protokoll_udp.md`; a tartalom
+  nem változott. Értesítve: fw_server, sw_lan. Nem futott, később szólni:
+  sw_wan (a kézikönyv 775. sora: „Soros keretezés”), mqtt_protocol
+  (`docs/mqtt.md`), rtum_io; a régi hivatkozásaik a `protokoll.md` elején
+  álló táblázaton át továbbra is eligazítanak.
+- A sw_lan (UDP) portja kész, a padpróba-kérés a testlab-nál; a fw_server a
+  padon 10.20.1.250:47100. Az eredményből: docs/notes + CHANGELOG
+  Verification.
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
 
@@ -11,8 +24,8 @@
   eszközazonosító a fix IP, a törlés alatti GOOSE-kiesés elfogadható. A kártya
   forrásportja = a szerver portja (D-008). A rev elküldve a sw_lan-nak.
 - A fw_server UDP-bemenete kész: 9d1ae7d (develop, pusholatlan), helyben
-  próbálva (`fw_e2e.py --udp`). Padon a szerver 192.168.48.20:47100 (R9),
-  `require_src_port = true`, allow 192.168.48.0/24; a sw_lan is megkapta (a
+  próbálva (`fw_e2e.py --udp`). Padon a szerver 10.20.1.250:47100 (R9, a GOOSE-hálózati csatolója; testlab D-005),
+  `require_src_port = true`, allow 10.20.1.0/24; a sw_lan is megkapta (a
   gazda AT-parancsához). Kell még: az ethlan kép a tárban (`fw_pack --type
   ethlan`).
 - Következő: a sw_lan portja (a teendőlistát megkapta);

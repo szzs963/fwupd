@@ -23,7 +23,7 @@ src/port/mysc/       a platformport mysc-es megvalósítása (+ feladat, FW para
 config/              a projektben maradó beállító fejléc mintája
 test/                gazdagépes próba (bash test/run.sh)
 tools/               fwupd_copy.sh: másolat egy projektbe
-docs/                protokoll.md, architektura.md, mysc.md
+docs/                protokoll.md (+ _mqtt, _serial, _udp), architektura.md, mysc.md
 ```
 
 ## Fordítás

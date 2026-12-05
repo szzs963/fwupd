@@ -394,3 +394,37 @@ egy része, és késik a GOOSE-heartbeat (1 s, TAL 2 s).
   LAN-kártya addig nem küld RDY-t, és nem indítja a GOOSE-publikálót (az RDY
   így 2–4 s-mal később jön). Elvetve: az indulási törlés is a „csendes?”
   kérdésen át — akkor a gazda már beszél, és URC kellene.
+
+## D-009: A protokoll leírása a fwupd-ben marad, szállításonként külön fájlban (2026-12-05)
+
+**Állapot:** elfogadva
+
+**Helyzet:** A CAN- és a GOOSE-protokollnak saját leíró projektje van
+(`satrax/MasterGoodProject/szzs_sys_can_protocol`, `szzs_sys_goose_protocol`).
+Felmerült, hogy a firmware-frissítésé is külön projektbe és munkamenetbe
+kerüljön, mert már három szállítása van (MQTT, soros, UDP). A leírás eddig egy
+fájl volt (`docs/protokoll.md`, 413 sor), a szállítások keretezése benne
+egy-egy fejezetként.
+
+**Döntés:** A leírás a fwupd-ben marad. A `docs/protokoll.md` a közös rész
+(üzenetek, azonosítók, a kép ellenőrzése, idők); a keretezés szállításonként
+külön fájlban: `docs/protokoll_mqtt.md`, `docs/protokoll_serial.md`,
+`docs/protokoll_udp.md`. Új szállítás (pl. LoRaWAN) új fájl.
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: külön projekt (`szzs_sys_*` vagy általános). A fwupd
+  projektfüggetlen (D-001), a protokollja nem MasterGood-rendszerszintű; az
+  eszközoldalt és a közvetítőt egyedül a fwupd valósítja meg, a túloldalon a
+  fw_server. Egy repóban a protokollváltozás és a megvalósítás egy commitban
+  mozog, és a `bash test/run.sh` ellenőrzi; egy harmadik munkamenet csak
+  egyeztetést adna. A felhasználó jóváhagyta (2026-12-05).
+- Újragondolandó, ha a protokollt a fwupd-től független megvalósítás is
+  használja, vagy a könyvtártól külön ütemben kell kiadni; akkor általános (nem
+  MasterGood alá tartozó) projektbe.
+- A MasterGood-specifikus rész (az `fw/` ág a topicfában, az azonosítók
+  képzése) továbbra is a `szzs_sys_mqtt_protocol`-ban.
+
+**Következmények:** A régebbi hivatkozások („Topicok”, „Soros keretezés”,
+„UDP-keretezés”) a `docs/protokoll.md` elején felsorolt új helyre mutatnak; a
+korábbi DECISIONS-bejegyzések szövege nem változik. A hivatkozó munkamenetek
+(fw_server, mqtt_protocol, rtum_io, sw_wan, sw_lan) értesítést kapnak.

@@ -2,8 +2,8 @@
 #define FWUPD_UDP_H
 
 /*------------------------------------------------------------------------------
- * Szallitas: a darabprotokoll 2. valtozata UDP-n (docs/protokoll.md,
- * "UDP-keretezes", D-008). Az eszkoz kezdemenyez: a szervernek poll-t kuld,
+ * Szallitas: a darabprotokoll 2. valtozata UDP-n (docs/protokoll_udp.md,
+ * D-008). Az eszkoz kezdemenyez: a szervernek poll-t kuld,
  * a szerver a felado cimere valaszol (info, data).
  *
  * Datagram: FWU <fajta> <tipus>/<eszkozazonosito>[ <tartalom>]
