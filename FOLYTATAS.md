@@ -11,11 +11,17 @@
   álló táblázaton át továbbra is eligazítanak.
 - UDP padon igazolva (docs/notes/2026-12-05-padproba-udp-lan-kartya.md,
   CHANGELOG Verification). Az st=run-hiba javítva (az első saját info-ra
-  mindig st=run, gazdagépen igazolva, padon még nem, ec388c2). A fw_server és
+  mindig st=run, gazdagépen igazolva, padon még nem, 0c12f68). A fw_server és
   a sw_lan értesítve (MQTT-n és soros vonalon induláskor jöhet egy második,
-  azonos st=run).
-  Hátra: a szektoronkénti törlés a mysc-portban (`TODO.md` Hibák); padon az
-  st=run-javítás a következő fogyasztói fwupd-másolattal.
+  azonos st=run). A sw_lan felvette a TODO-jába, a padi eredményt megküldi.
+- A szektoronkénti törlés kész (381d48c, a felhasználó kérésére): a mysc-port
+  egy lépésben egy szektort töröl, így a mag minden szektor előtt csendre vár.
+  A rtum_io egy másolatában ARM-ra fordul; padon még nem futott.
+- Hátra: padon mindkét javítás a következő fogyasztói fwupd-másolattal
+  (sw_lan, rtum_io, sw_wan); a fogyasztóknak szólni a 381d48c-ről. A
+  sw_lan „fwupd 0.4.0”-ra számít: a kiadásról a felhasználó dönt.
+- A felhasználóra vár: push (`git -C /media/wrkvol/Projects/fwupd push origin
+  develop`).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
 
