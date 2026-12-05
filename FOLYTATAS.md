@@ -17,11 +17,12 @@
 - A szektoronkénti törlés kész (381d48c, a felhasználó kérésére): a mysc-port
   egy lépésben egy szektort töröl, így a mag minden szektor előtt csendre vár.
   A rtum_io egy másolatában ARM-ra fordul; padon még nem futott.
-- Hátra: padon mindkét javítás a következő fogyasztói fwupd-másolattal
-  (sw_lan, rtum_io, sw_wan); a fogyasztóknak szólni a 381d48c-ről. A
-  sw_lan „fwupd 0.4.0”-ra számít: a kiadásról a felhasználó dönt.
-- A felhasználóra vár: push (`git -C /media/wrkvol/Projects/fwupd push origin
-  develop`).
+- A felhasználó döntése (2026-12-05): előbb padpróba develop-pillanatképpel,
+  utána kiadás (a verziót a felhasználó hagyja jóvá). A sw_lan értesítve:
+  c6444f5-ről másol (`--transport udp`), és megküldi, megjön-e az st=run, és
+  szektoronként mennyi a GOOSE-csend. Az eredmény után: CHANGELOG
+  Verification, kiadás.
+- Minden pusholva (c6444f5-ig).
 
 ## UDP-szállítás (2026-12-04 éjjel) — ITT TARTUNK
 
