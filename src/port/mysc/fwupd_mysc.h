@@ -62,6 +62,7 @@ static hash_t xMd5;
 static uint32_t ulIdStep;
 static uint32_t ulIdPos;
 static uint32_t ulTableIdx;
+static uint32_t ulEraseAddr;     /* a kovetkezo torlendo szektor eleje; 0: nem torol */
 static ed25519_verify_t xSigVer;
 
 /*------------------------------------------------------------------------------
@@ -69,6 +70,7 @@ static ed25519_verify_t xSigVer;
  *----------------------------------------------------------------------------*/
 static void prvvFlushDCache(void);
 static E_FWUPD_RES_T prveThreadRes(E_THREAD_RET_T e_ret);
+static uint32_t prvulSectorSize(uint32_t ul_addr);
 static uint32_t prvulLe32(const uint8_t *puc_p);
 static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t *puc_out);
 E_FWUPD_RES_T eFwupdPortErase(void);

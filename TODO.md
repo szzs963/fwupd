@@ -4,10 +4,6 @@ Szabályok: `/media/wrkvol/Projects/claude/common/feljegyzesek.md`.
 
 ## Hibák
 
-- A mysc-es port a tárat egy lépésben törli, nem szektoronként (*fwupd_mysc.c* `eFwupdPortErase()`), ezért a csendre várás szektoronként (D-006, D-008, *docs/protokoll_serial.md*, *docs/protokoll_udp.md*) nem érvényesül. (2026-12-05)
-  - az `eFlashErase()` (mysc *flash.c*) a szektor törlése után a BSY-t nézi, de a flash-ről futó CPU a törlés végéig áll, így a ciklus megszakítás nélkül megy tovább a következő szektorra
-  - a LAN-kártyán 2 szektor egy lépésben, kb. 2,4 s (*docs/notes/2026-12-05-padproba-udp-lan-kartya.md*); padon eddig elfogadható volt
-  - javítás: a port szektoronként hívja az `eFlashErase()`-t, a közbülső lépésekben BUSY-t ad
 
 ## Tervezett
 

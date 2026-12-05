@@ -34,6 +34,10 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 - Egy frissítés után a szerver nem kapta meg az új kép `st=run`-ját, ha az indulási status elveszett (UDP-n az ARP miatt): az eszköz a saját képre szóló bejelentésre csak 10 perc múlva ismételte; most az indulás utáni első ilyen bejelentésre mindig küldi (*fwupd_v2.c*).
   - minden szállításon; MQTT-n és soros vonalon induláskor legfeljebb egy fölösleges `st=run`
   - 0.1.0 óta (a `p=2` óta)
+- A mysc-es port a tárat egy lépésben törölte, ezért a mag csak az első szektor előtt várt a kapcsolat csendjére: a többi szektor törlése alatt (LAN-kártyán kb. 2,4 s egyben) a soros sorok és a datagramok elveszhettek; most egy lépés egy szektor (*fwupd_mysc.c*).
+  - a csendre várás most minden szektor előtt érvényesül (D-006, D-008)
+  - a teljes törlés ideje nem változik, csak szektoronként szakad meg
+  - 0.3.0 óta (azóta vár a mag lépésenként; addig a törlés elején várt, és ez a port egy lépésében érvényesült)
 
 ### Security
 
@@ -41,6 +45,7 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
+- A szektoronkénti törlés (*fwupd_mysc.c*): a rtum_io egy másolatában ARM-ra figyelmeztetés nélkül fordul (Arm GNU Toolchain 14.2.rel1); `bash test/run.sh` hibátlan (a mysc-es portot nem fedi). Padon nem futott.
 - Az UDP-szállítás: `bash test/run.sh` (*test/test_udp.c*: 60 000 B, 1024 B-os darab, minden datagram kétszer, 5% veszteség; idegen és hibás datagram; kapcsolat nélkül).
 - Az UDP-szállítás padon a LAN-kártyán (sw_lan a fwupd `b2b5244`-vel, mysc 1.22.2.dev.1, fw_server az R9-en): három frissítés, az utolsó kettő `st=run`-nal zárult (167 KB, chunk 1024, 40 ms-os ütemmel 6,5 s); az elsőnél az `st=run` az ARP miatt elveszett, a sw_lan portja javította (*docs/notes/2026-12-05-padproba-udp-lan-kartya.md*).
 - A szerkezetváltás (D-007): `bash test/run.sh` hibátlan; a rtum_io egy másolatában ARM-ra fordul (Arm GNU Toolchain 14.2.rel1), a fwupd-modulok tárgykódja a debug-információ nélkül bájtra egyezik a 0.3.0-éval, a *fwupd_mysc.c*-é a protothread `__LINE__`-értékein kívül. Padon nem futott.

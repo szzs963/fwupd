@@ -30,8 +30,13 @@ ezt ellenőrzi a `src/port/mysc/fwupd_mysc.c` (`eFwupdPortCheckId`).
 - **Indulás után** (`eFwupdPortStoreStale`): ha az AppStore érvényes és a futó
   programmal egyezik (egy frissítés után), a mag törli; különben egy későbbi
   SWD-s beírás után a bootloader ezt a régi képet másolná vissza.
-- **Törlés:** a CPU áll (a kód a flash-ből fut), 128 KB-os szektoronként kb.
-  1–2 s; a mag előtte legfeljebb `fwupdT_IDLEWAIT_MS`-ig vár a modem csendjére.
+- **Törlés:** szektoronként, egy lépés egy szektor (`eFwupdPortErase()`): a
+  CPU a törlés alatt áll (a kód a flash-ből fut), ezért az `eFlashErase()`
+  egy hívással a teljes tárat megszakítás nélkül törölné. 128 KB-os
+  szektoronként kb. 1–2 s; a mag minden szektor előtt legfeljebb
+  `fwupdT_IDLEWAIT_MS`-ig vár a kapcsolat csendjére. A tár eleje és vége
+  szektorhatár (STM32F4: 4 × 16 KB, 64 KB, utána 128 KB-osak), különben a
+  törlés hibával áll le.
 
 Előzmények, padmérések: rtum_io `docs/fw_mqtt.md` (1. változat) és
 `docs/notes/2026-12-03-fw-mqtt-*`.

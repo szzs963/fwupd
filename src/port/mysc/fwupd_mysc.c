@@ -30,6 +30,18 @@ static E_FWUPD_RES_T prveThreadRes(E_THREAD_RET_T e_ret) {
 }
 /*----------------------------------------------------------------------------*/
 
+/* Az STM32F4 szektorai (mysc flash.c, RM0090 3.3): 4 x 16 KB, 64 KB, utana
+ * 128 KB-osak. A szektor merete, amelynek az eleje ul_addr. */
+static uint32_t prvulSectorSize(uint32_t ul_addr) {
+  uint32_t ul_Ofs;
+
+  ul_Ofs = ul_addr - IFLASH_ADDR;
+  if (ul_Ofs < (64UL * 1024UL)) { return 16UL * 1024UL; } else { ; }
+  if (ul_Ofs < (128UL * 1024UL)) { return 64UL * 1024UL; } else { ; }
+  return 128UL * 1024UL;
+}
+/*----------------------------------------------------------------------------*/
+
 static uint32_t prvulLe32(const uint8_t *puc_p) {
   return ((uint32_t)puc_p[0]) bitor ((uint32_t)puc_p[1] << 8) bitor ((uint32_t)puc_p[2] << 16) bitor ((uint32_t)puc_p[3] << 24);
 }
@@ -53,8 +65,32 @@ static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_
 /*------------------------------------------------------------------------------
  * Portolasi reteg (fwupd_port.h)
  *----------------------------------------------------------------------------*/
+/* Lepesenkent egy szektor: a torles alatt a CPU all (a kod a flash-rol fut),
+ * igy az eFlashErase() BSY-varasa nem ad vissza vezerlest, es egy hivassal
+ * az egesz tarat torolne; a mag pedig minden lepes elott csendre var. */
 E_FWUPD_RES_T eFwupdPortErase(void) {
-  return prveThreadRes(eFlashErase(fwupdSTORE_ADDR, fwupdSTORE_SIZE));
+  E_THREAD_RET_T e_Ret;
+  uint32_t ul_Size;
+
+  if (ulEraseAddr eq_eq 0UL) { ulEraseAddr = fwupdSTORE_ADDR; } else { ; }
+  ul_Size = prvulSectorSize(ulEraseAddr);
+  if ((ulEraseAddr + ul_Size) > (fwupdSTORE_ADDR + fwupdSTORE_SIZE)) {
+    /* a tar vege nem szektorhatar */
+    ulEraseAddr = 0UL;
+    return E_FWUPD_RES_ERR;
+  } else { ; }
+  e_Ret = eFlashErase(ulEraseAddr, ul_Size);
+  if (e_Ret eq_eq E_THREAD_EXITED) {
+    ulEraseAddr = 0UL;
+    prvvFlushDCache();
+    return E_FWUPD_RES_ERR;
+  } else { ; }
+  if (e_Ret not_eq E_THREAD_ENDED) { return E_FWUPD_RES_BUSY; } else { ; }
+  ulEraseAddr += ul_Size;
+  if (ulEraseAddr < (fwupdSTORE_ADDR + fwupdSTORE_SIZE)) { return E_FWUPD_RES_BUSY; } else { ; }
+  ulEraseAddr = 0UL;
+  prvvFlushDCache();
+  return E_FWUPD_RES_OK;
 }
 /*----------------------------------------------------------------------------*/
 
@@ -209,6 +245,7 @@ E_BOOL_T eFwupdMyscInitialize(void) {
   E_BOOL_T e_Ok;
 
   ulIdStep = 0UL;
+  ulEraseAddr = 0UL;
   e_Ok = eFwupdTransportInit();
 #ifdef fwupdRELAY_TYPE
   if (eFwupdRelayInit() not_eq E_BOOL_TRUE) { e_Ok = E_BOOL_FALSE; } else { ; }
