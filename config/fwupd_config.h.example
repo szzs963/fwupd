@@ -10,7 +10,10 @@
 /* mysc-es projekt: a mysc fejlecei, a mysc-es portolasi reteg (src/port/mysc) */
 #define fwupdMYSC
 
-/* A topic-ag: fw/<tipus>/... (docs/protokoll_mqtt.md) */
+/* A topicok: <gyoker>/<tipus>/... (docs/protokoll_mqtt.md). A gyoker alapja
+ * "fw"; tobb szintu is lehet, / nelkul az elejen es a vegen (MasterGood: "mg/fw",
+ * szzs_sys_mqtt_protocol). */
+/* #define fwupdTOPIC_ROOT    "mg/fw" */
 #define fwupdTYPE             "rtumio"
 
 /* Az azonositok (kotelezo, D-002): const char *, [A-Za-z0-9_.-], legfeljebb

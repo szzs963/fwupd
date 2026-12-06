@@ -10,6 +10,9 @@
 #ifndef fwupdTYPE
 #error "fwupd: a fwupdTYPE kotelezo (fwupd_config.h)"
 #endif
+#ifndef fwupdTOPIC_ROOT
+#define fwupdTOPIC_ROOT       "fw"        /* a topicfa gyokere: <gyoker>/<tipus>/... (docs/protokoll_mqtt.md) */
+#endif
 #ifndef fwupdSTORE_SIZE
 #error "fwupd: a fwupdSTORE_SIZE kotelezo (fwupd_config.h)"
 #endif

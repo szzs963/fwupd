@@ -17,6 +17,7 @@
  *   fwupdRELAY_DEVICE_ID()  az eszkozazonosito (alap: fwupdDEVICE_ID(), a gazda
  *                           fix IP-je; MasterGood: szzs_sys_mqtt_protocol 3.2.)
  *   fwupdRELAY_CHUNK_MAX    a legnagyobb darab (alap: fwupdCHUNK_MAX)
+ * A topicok gyokere a gazdaeval kozos: fwupdTOPIC_ROOT (alap: "fw").
  * Az idok alaperteke a docs/protokoll_serial.md szerint (fwupdRELAY_T_*).
  *----------------------------------------------------------------------------*/
 
@@ -103,10 +104,10 @@ typedef enum {
 } E_RELAY_Q_T;
 
 /* MQTT */
-static char caTopicInfo[16UL + (sizeof fwupdRELAY_TYPE)];
-static char caTopicReq[16UL + (sizeof fwupdRELAY_TYPE)];
-static char caTopicData[16UL + (sizeof fwupdRELAY_TYPE)];
-static char caTopicStatus[16UL + (sizeof fwupdRELAY_TYPE) + fwupdDEVICE_ID_MAX];
+static char caTopicInfo[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdRELAY_TYPE)];
+static char caTopicReq[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdRELAY_TYPE)];
+static char caTopicData[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdRELAY_TYPE)];
+static char caTopicStatus[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdRELAY_TYPE) + fwupdDEVICE_ID_MAX];
 static fwupd_mqtt_sub_t xSubInfo;
 static fwupd_mqtt_sub_t xSubData;
 static E_BOOL_T eDataSub;        /* a data-feliratkozas kerve */

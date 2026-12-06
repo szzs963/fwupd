@@ -9,6 +9,11 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- A topicok gyökere fordítási opció: `fwupdTOPIC_ROOT` (*fwupd_config.h*), többszintű is lehet (MasterGood: `"mg/fw"`); az MQTT-szállításra és a közvetítőre is érvényes.
+  - alapértéke `"fw"`: aki nem adja meg, annál a topicok változatlanok
+  - a topic-pufferek mérete a gyökér és a típus hosszából számolódik (eddig az info/req/data fix 48 bájt)
+  - Részletek: *docs/protokoll_mqtt.md* „Topicok”
+
 ### Changed
 
 ### Deprecated
@@ -22,6 +27,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- Gazdagépen (`bash test/run.sh`): az MQTT-szállítás és a közvetítő próbája `fw` és `mg/fw` gyökérrel is hibátlan; fogyasztóban, padon még nem.
 
 ## [0.4.0] - 2026-12-05 17:16
 

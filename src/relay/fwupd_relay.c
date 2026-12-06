@@ -356,12 +356,12 @@ static void prvvSerial(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-/* A status topic: fw/<tipus>/<eszkozazonosito>/status. Hamis, ha nem fer el. */
+/* A status topic: <gyoker>/<tipus>/<eszkozazonosito>/status. Hamis, ha nem fer el. */
 static E_BOOL_T prveBuildStatusTopic(void) {
   fwupd_txt_t x_Txt;
 
   vFwupdTxtInit(ptr(x_Txt), caTopicStatus, (uint32_t)(sizeof caTopicStatus));
-  vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdRELAY_TYPE "/"); vFwupdTxtStr(ptr(x_Txt), fwupdRELAY_DEVICE_ID()); vFwupdTxtStr(ptr(x_Txt), "/status");
+  vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdRELAY_TYPE "/"); vFwupdTxtStr(ptr(x_Txt), fwupdRELAY_DEVICE_ID()); vFwupdTxtStr(ptr(x_Txt), "/status");
   if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
   return E_BOOL_TRUE;
 }
@@ -468,9 +468,9 @@ E_BOOL_T eFwupdRelayInit(void) {
   eLost = E_BOOL_FALSE;
   eHold = E_BOOL_FALSE;
   ulLastPoll = ulFwupdPortMs() - fwupdRELAY_T_POLL_MS;
-  vFwupdTxtInit(ptr(x_Txt), caTopicInfo, (uint32_t)(sizeof caTopicInfo)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdRELAY_TYPE "/info");
-  vFwupdTxtInit(ptr(x_Txt), caTopicReq, (uint32_t)(sizeof caTopicReq)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdRELAY_TYPE "/req");
-  vFwupdTxtInit(ptr(x_Txt), caTopicData, (uint32_t)(sizeof caTopicData)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdRELAY_TYPE "/data");
+  vFwupdTxtInit(ptr(x_Txt), caTopicInfo, (uint32_t)(sizeof caTopicInfo)); vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdRELAY_TYPE "/info");
+  vFwupdTxtInit(ptr(x_Txt), caTopicReq, (uint32_t)(sizeof caTopicReq)); vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdRELAY_TYPE "/req");
+  vFwupdTxtInit(ptr(x_Txt), caTopicData, (uint32_t)(sizeof caTopicData)); vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdRELAY_TYPE "/data");
   xSubInfo.pcFilter = caTopicInfo;
   xSubInfo.ucQos = 0U;
   xSubInfo.vReceive = prvvOnInfo;

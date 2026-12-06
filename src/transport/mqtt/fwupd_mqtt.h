@@ -29,11 +29,11 @@
 /*------------------------------------------------------------------------------
  * Variables
  *----------------------------------------------------------------------------*/
-/* topicok */
-static char caTopicInfo[48];
-static char caTopicReq[48];
-static char caTopicData[48];
-static char caTopicStatus[16UL + (sizeof fwupdTYPE) + fwupdDEVICE_ID_MAX];
+/* topicok: <gyoker>/<tipus>/... */
+static char caTopicInfo[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdTYPE)];
+static char caTopicReq[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdTYPE)];
+static char caTopicData[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdTYPE)];
+static char caTopicStatus[16UL + (sizeof fwupdTOPIC_ROOT) + (sizeof fwupdTYPE) + fwupdDEVICE_ID_MAX];
 static fwupd_mqtt_sub_t xSubInfo;
 static fwupd_mqtt_sub_t xSubData;
 

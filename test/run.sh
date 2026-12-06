@@ -10,6 +10,11 @@ gcc $F -I"$D" -I"$D/../src/core" -I"$D/../src/transport/mqtt" \
   "$D/test_host.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/mqtt/fwupd_mqtt.c" \
   -o "$O/test_host"
 "$O/test_host"
+# ugyanez tobbszintu topic-gyokerrel (MasterGood: mg/fw)
+gcc $F -DfwupdTOPIC_ROOT='"mg/fw"' -I"$D" -I"$D/../src/core" -I"$D/../src/transport/mqtt" \
+  "$D/test_host.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/mqtt/fwupd_mqtt.c" \
+  -o "$O/test_host_mg"
+"$O/test_host_mg"
 # a soros szallitas (D-006)
 gcc $F -I"$D/serial" -I"$D/../src/core" -I"$D/../src/transport/serial" \
   "$D/test_serial.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" \
@@ -20,6 +25,10 @@ gcc $F -I"$D/relay" -I"$D/../src/core" -I"$D/../src/transport/serial" -I"$D/../s
   "$D/test_relay.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" "$D/../src/relay/fwupd_relay.c" \
   -o "$O/test_relay"
 "$O/test_relay"
+gcc $F -DfwupdTOPIC_ROOT='"mg/fw"' -I"$D/relay" -I"$D/../src/core" -I"$D/../src/transport/serial" -I"$D/../src/transport/mqtt" -I"$D/../src/relay" \
+  "$D/test_relay.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" "$D/../src/relay/fwupd_relay.c" \
+  -o "$O/test_relay_mg"
+"$O/test_relay_mg"
 # az UDP-szallitas (D-008)
 gcc $F -I"$D/udp" -I"$D/../src/core" -I"$D/../src/transport/udp" \
   "$D/test_udp.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/udp/fwupd_udp.c" \

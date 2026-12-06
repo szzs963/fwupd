@@ -33,8 +33,8 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
 | gazda → eszköz | `info` | v2 `info` | bejelentés |
 | gazda → eszköz | `data` | v2 `data` | egy darab |
 | gazda → eszköz | `poll` | — | lekérdezés |
-| eszköz → gazda | `req` | v2 `req` | kérés; a gazda a `fw/<típus>/req`-re teszi |
-| eszköz → gazda | `status` | v2 `status` | a gazda a `fw/<típus>/<id>/status`-ra teszi |
+| eszköz → gazda | `req` | v2 `req` | kérés; a gazda a `<gyökér>/<típus>/req`-re teszi |
+| eszköz → gazda | `status` | v2 `status` | a gazda a `<gyökér>/<típus>/<id>/status`-ra teszi |
 | eszköz → gazda | `ok` | — | fogadva, nincs kimenő üzenet |
 | eszköz → gazda | `busy` | — | nem fogadtam (törlés, vagy a darabpuffer foglalt): ismételd |
 | eszköz → gazda | `noid` | — | nincs eszközazonosítóm: küldj `id`-t |

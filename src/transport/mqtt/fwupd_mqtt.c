@@ -12,13 +12,13 @@ static void prvvStatusDone(uint32_t ul_result) {
 }
 /*----------------------------------------------------------------------------*/
 
-/* A status topic: fw/<tipus>/<eszkozazonosito>/status, minden kuldes elott,
+/* A status topic: <gyoker>/<tipus>/<eszkozazonosito>/status, minden kuldes elott,
  * mert az eszkozazonosito futas kozben derulhet ki. Hamis, ha nem fer el. */
 static E_BOOL_T prveBuildStatusTopic(void) {
   fwupd_txt_t x_Txt;
 
   vFwupdTxtInit(ptr(x_Txt), caTopicStatus, (uint32_t)(sizeof caTopicStatus));
-  vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/"); vFwupdTxtStr(ptr(x_Txt), fwupdDEVICE_ID()); vFwupdTxtStr(ptr(x_Txt), "/status");
+  vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdTYPE "/"); vFwupdTxtStr(ptr(x_Txt), fwupdDEVICE_ID()); vFwupdTxtStr(ptr(x_Txt), "/status");
   if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { vFwupdV2Trunc(); return E_BOOL_FALSE; } else { ; }
   return E_BOOL_TRUE;
 }
@@ -124,9 +124,9 @@ E_BOOL_T eFwupdTransportInit(void) {
   vFwupdCoreSetQuietFn(eFwupdMqttPortIsIdle);
   eDataSubAdded = E_BOOL_FALSE;
   /* topicok */
-  vFwupdTxtInit(ptr(x_Txt), caTopicInfo, (uint32_t)(sizeof caTopicInfo)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/info");
-  vFwupdTxtInit(ptr(x_Txt), caTopicReq, (uint32_t)(sizeof caTopicReq)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/req");
-  vFwupdTxtInit(ptr(x_Txt), caTopicData, (uint32_t)(sizeof caTopicData)); vFwupdTxtStr(ptr(x_Txt), "fw/" fwupdTYPE "/data");
+  vFwupdTxtInit(ptr(x_Txt), caTopicInfo, (uint32_t)(sizeof caTopicInfo)); vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdTYPE "/info");
+  vFwupdTxtInit(ptr(x_Txt), caTopicReq, (uint32_t)(sizeof caTopicReq)); vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdTYPE "/req");
+  vFwupdTxtInit(ptr(x_Txt), caTopicData, (uint32_t)(sizeof caTopicData)); vFwupdTxtStr(ptr(x_Txt), fwupdTOPIC_ROOT "/" fwupdTYPE "/data");
   caTopicStatus[0] = (char)CHAR_CODE_NULL;
   /* az info-ra mindig, a data-ra csak letoltes kozben */
   xSubInfo.pcFilter = caTopicInfo;

@@ -99,7 +99,7 @@ E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, ui
   if (strstr(pc_topic, "/status")) {
     snprintf(caLastStatusTopic, sizeof caLastStatusTopic, "%s", pc_topic);
     if (iStatusN < 4000) { memcpy(caStatusLog[iStatusN], puc_data, ul_len); caStatusLog[iStatusN][ul_len] = 0; iStatusN++; }
-  } else if (strcmp(pc_topic, "fw/test/req") == 0) {
+  } else if (strcmp(pc_topic, fwupdTOPIC_ROOT "/test/req") == 0) {
     memcpy(caLastReq, puc_data, ul_len); caLastReq[ul_len] = 0; iReqNew = 1; iReqs++;
   }
   vPendingDone = v_done;
@@ -163,7 +163,7 @@ static void vSrvInfo(void) {
   vHex(ca_Sig, ucaSrvSig, 64);
   if (iSrvHasSig) { sprintf(ca_Msg, "p=2 v=%s md5=%s len=%u chunk=%u sig=%s", pcSrvVer, ca_Id, ulImgLen, ulSrvChunk, ca_Sig); }
   else { sprintf(ca_Msg, "p=2 v=%s md5=%s len=%u chunk=%u", pcSrvVer, ca_Id, ulImgLen, ulSrvChunk); }
-  iDeliver("fw/test/info", ca_Msg);
+  iDeliver(fwupdTOPIC_ROOT "/test/info", ca_Msg);
 }
 static void vSrvReq(void) {
   char ca_Id[33], ca_Want[200];
@@ -215,7 +215,7 @@ static void vSrvSendOne(void) {
   vB64(ca_B, uca_D, len);
   vHex(ca_Img, ucaImgId, 4);
   sprintf(ca_Msg, "p=2 img=%s i=%u crc=%08x d=%s", ca_Img, idx, crc, ca_B);
-  iDeliver("fw/test/data", ca_Msg);
+  iDeliver(fwupdTOPIC_ROOT "/test/data", ca_Msg);
 }
 
 /*------------------------------------------------------------------------------
@@ -285,7 +285,7 @@ int main(void) {
   CHECK(memcmp(ucaStore, ucaImg, 40000) == 0);
   CHECK(iHasStatus("p=2 st=run hw=MG-FgA8AANRNTIxODMy v=0.0.1 md5=1111"));
   CHECK(iHasStatus("p=2 st=dl hw=MG-FgA8AANRNTIxODMy md5="));
-  CHECK(strcmp(caLastStatusTopic, "fw/test/10.0.0.5/status") == 0);
+  CHECK(strcmp(caLastStatusTopic, fwupdTOPIC_ROOT "/test/10.0.0.5/status") == 0);
   CHECK(iHasStatus("st=erase") && iHasStatus("st=dl") && iHasStatus("st=verify") && iHasStatus("st=reboot"));
   printf("  req=%d ido=%u ms\n", iReqs, ulMs);
 
@@ -356,10 +356,10 @@ int main(void) {
   vNewImage(5000, 512, 1);
   vSrvInfo(); vRun(200);
   CHECK(eFwupdCoreState() == E_FWUPD_ST_DL);
-  iDeliver("fw/test/data", "p=2 img=00000000 i=0 crc=00000000 d=AAAA");
-  iDeliver("fw/test/data", "p=1 img=00000000 i=0 crc=00000000 d=AAAA");
-  iDeliver("fw/test/data", "p=2 img=00000000 i=0 crc=00000000 d=AAAA ");
-  iDeliver("fw/test/info", "p=2 v=1 md5=zz len=1 chunk=32");
+  iDeliver(fwupdTOPIC_ROOT "/test/data", "p=2 img=00000000 i=0 crc=00000000 d=AAAA");
+  iDeliver(fwupdTOPIC_ROOT "/test/data", "p=1 img=00000000 i=0 crc=00000000 d=AAAA");
+  iDeliver(fwupdTOPIC_ROOT "/test/data", "p=2 img=00000000 i=0 crc=00000000 d=AAAA ");
+  iDeliver(fwupdTOPIC_ROOT "/test/info", "p=2 v=1 md5=zz len=1 chunk=32");
   CHECK(pxFwupdMqttStat()->ulOther >= 1);
   vRun(300000);
   CHECK(pxFwupdMqttStat()->ulInfoErr >= 1);
@@ -380,7 +380,7 @@ int main(void) {
   pcTestHwId = "MG-FgA8AANRNTIxODMy";
   vRun(60000);
   CHECK(iReqs > 0);
-  CHECK(strcmp(caLastStatusTopic, "fw/test/10.0.0.5/status") == 0);
+  CHECK(strcmp(caLastStatusTopic, fwupdTOPIC_ROOT "/test/10.0.0.5/status") == 0);
   vRun(300000);
   CHECK(iReset == 1);
 

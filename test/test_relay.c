@@ -177,9 +177,9 @@ E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, ui
   if (!iConnected) { return E_BOOL_FALSE; }
   if (iHold) { iPubWhileHold++; }
   memcpy(ca_M, puc_data, ul_len); ca_M[ul_len] = 0;
-  if (strcmp(pc_topic, "fw/ethwan/192.168.48.71/status") == 0) {
+  if (strcmp(pc_topic, fwupdTOPIC_ROOT "/ethwan/192.168.48.71/status") == 0) {
     if (iStatusN < 2000) { strncpy(caStatusLog[iStatusN], ca_M, 299); caStatusLog[iStatusN][299] = 0; iStatusN++; }
-  } else if (strcmp(pc_topic, "fw/ethwan/req") == 0) {
+  } else if (strcmp(pc_topic, fwupdTOPIC_ROOT "/ethwan/req") == 0) {
     iReqs++; vServerReq(ca_M);
   } else { CHECK(!"ismeretlen topic"); }
   return E_BOOL_TRUE;
@@ -206,7 +206,7 @@ static void vHex(const uint8_t *p, uint32_t n, char *out) { uint32_t i; for (i =
 static void vServerTick(void) {
   uint32_t i, n = (ulImgLen + ulChunk - 1) / ulChunk;
   if (!iConnected || iServerOff) { return; }
-  if (ulMs - ulLastInfo >= 60000 || ulLastInfo == 0) { ulLastInfo = ulMs; vDeliver("fw/ethwan/info", caInfo); }
+  if (ulMs - ulLastInfo >= 60000 || ulLastInfo == 0) { ulLastInfo = ulMs; vDeliver(fwupdTOPIC_ROOT "/ethwan/info", caInfo); }
   if (ulMs - ulLastData < 150) { return; }
   for (i = 0; i < n; i++) {
     if (ucaQueued[i]) {
@@ -220,7 +220,7 @@ static void vServerTick(void) {
       c = ulFwupdCrc32(fwupdCRC_INIT, h, 22); c = ulFwupdCrc32(c, &ucaImg[ofs], l);
       vB64(&ucaImg[ofs], l, ca_B64); vHex(ucaImgId, 4, ca_Img);
       sprintf(ca_D, "p=2 img=%s i=%u crc=%08x d=%s", ca_Img, i, c, ca_B64);
-      vDeliver("fw/ethwan/data", ca_D);
+      vDeliver(fwupdTOPIC_ROOT "/ethwan/data", ca_D);
       ulLastData = ulMs; iDataSent++;
       return;
     }

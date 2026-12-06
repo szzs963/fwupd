@@ -7,10 +7,15 @@ Első alkalmazás: a rtum_io (a bróker a WAN-kártyán át).
 
 | Topic | Ki küldi | QoS | Mit |
 |---|---|---|---|
-| `fw/<típus>/info` | szerver | 0 | bejelentés, 60 s-onként, retain nélkül |
-| `fw/<típus>/req` | eszköz | 1 | kérés: mi hiányzik egy ablakban |
-| `fw/<típus>/data` | szerver | 0 | egy darab |
-| `fw/<típus>/<eszközazonosító>/status` | eszköz | 0 | hol tart |
+| `<gyökér>/<típus>/info` | szerver | 0 | bejelentés, 60 s-onként, retain nélkül |
+| `<gyökér>/<típus>/req` | eszköz | 1 | kérés: mi hiányzik egy ablakban |
+| `<gyökér>/<típus>/data` | szerver | 0 | egy darab |
+| `<gyökér>/<típus>/<eszközazonosító>/status` | eszköz | 0 | hol tart |
+
+`<gyökér>`: a topicfa gyökere, a rendszer adja; egy- vagy többszintű, `/`
+nélkül az elején és a végén (pl. `fw`, `mg/fw`). A fwupd-ben a
+`fwupdTOPIC_ROOT` fordítási opció, alapértéke `fw`; a közvetítő is ezt
+használja. MasterGood: `../satrax/MasterGoodProject/szzs_sys_mqtt_protocol/docs/mqtt.md`.
 
 `<típus>`: rövid eszköztípus-név (pl. `rtumio`, `rtumsw`, `rtucsl`).
 

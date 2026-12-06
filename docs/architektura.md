@@ -60,7 +60,7 @@ fordítás `#error`-ral áll meg), és `const char *`-ot ad:
 
 | Makró | Mi | Hol jelenik meg | MasterGood |
 |---|---|---|---|
-| `fwupdDEVICE_ID()` | eszközazonosító: az eszköz helye a rendszerben | a status topic (`fw/<típus>/<id>/status`), a `req` `id=` mezője | a fix IP (`AT+SXIP?`) |
+| `fwupdDEVICE_ID()` | eszközazonosító: az eszköz helye a rendszerben | a status topic (`<gyökér>/<típus>/<id>/status`), a `req` `id=` mezője | a fix IP (`AT+SXIP?`) |
 | `fwupdHW_ID()` | hardverazonosító: a fizikai panel, cserénél változik | a `status` `hw=` mezője | `MG-<UID base64url>` |
 
 - Érvényes: 1–64 karakter (`fwupdDEVICE_ID_MAX`, `fwupdHW_ID_MAX`) az
@@ -80,7 +80,7 @@ fordítás `#error`-ral áll meg), és `const char *`-ot ad:
    eltérést, és a korábbi másolat azóta megszűnt részeit is törli.
 2. A projektben marad:
    - `fwupd_config.h` a `config/fwupd_config.h.example` alapján (`fwupdTYPE`,
-     a két azonosító, a tár helye és mérete, darabméret, ablak, idők, a
+     a topicok gyökere: `fwupdTOPIC_ROOT`, alapja `fw`; a két azonosító, a tár helye és mérete, darabméret, ablak, idők, a
      nyilvános kulcs fejléce);
    - `fw_pubkey.h`;
    - az `app_thread_id.h`-ban a `fwupdTHREAD_ID_BASE`;
@@ -149,8 +149,8 @@ más típusnak vagy azonosítónak szóló, foglalt darabpuffer miatt eldobott
   (RTUM/RTUC: UART5), és a `vFwupdRelayPortHold()`: igaznál a projekt nem
   küld az eszköznek mást (WAN-kártya: AT a USART1-en), és nem is indítja
   újra, amíg az eszköz töröl vagy a bootloadere másol;
-- a közvetítő a gazda MQTT-portján iratkozik fel (`fw/<típus>/info`, és
-  letöltés közben `fw/<típus>/data`): a port legalább két további
+- a közvetítő a gazda MQTT-portján iratkozik fel (`<gyökér>/<típus>/info`, és
+  letöltés közben `<gyökér>/<típus>/data`): a port legalább két további
   feliratkozást kell fogadjon.
 
 Egy közvetítő egy eszközt kezel.
