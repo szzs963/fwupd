@@ -7,6 +7,10 @@
   tag). Utána értesítendő: rtum_io, rtuc_slave (a `v0.5.0` tagre
   másolhatnak), fw_server.
 - Nyitott: a közvetítő (`mg/fw/ethwan/...`) padpróbája.
+- A rtum_io padi jegyzete (levél -761c): rtum_io *docs/notes/2026-12-06-mgfw-padproba.md*,
+  testlab *docs/notes/2026-12-06-rtumio-mgfw.md*; az 1. kör a v0.3.0-s
+  (fw/) képről is átállt az mg/fw-s A-ra. A rtum_io 0.4.1-et vár: az
+  értesítésben megírni, hogy a verzió 0.5.0.
 
 ## Topic-gyökér opció (2026-12-06)
 
