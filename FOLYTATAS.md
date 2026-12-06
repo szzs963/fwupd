@@ -1,6 +1,14 @@
 # Folytatás (2026-12-06)
 
-## Topic-gyökér opció (2026-12-06) — ITT TARTUNK
+## 0.5.0 kiadva (2026-12-06) — ITT TARTUNK
+
+- A felhasználó jóváhagyta: **0.5.0** (tag `v0.5.0`, ee18d0a; main
+  utánahúzva; a develop `0.5.1-dev`). A push a felhasználóé (develop, main,
+  tag). Utána értesítendő: rtum_io, rtuc_slave (a `v0.5.0` tagre
+  másolhatnak), fw_server.
+- Nyitott: a közvetítő (`mg/fw/ethwan/...`) padpróbája.
+
+## Topic-gyökér opció (2026-12-06)
 
 - A fw_server levele (20261206-152212-0f7e): a felhasználó döntése, hogy a
   MasterGood topic-gyökere `mg/fw` lesz (második fw_server-példány a
@@ -22,8 +30,7 @@
 - **Padon sikeres** (fw_server levele -19e3): a rtum_io `mg/fw`-vel A → B
   frissült; CHANGELOG Verification beírva. A közvetítő (`ethwan`) `mg/fw`-n
   padon még nem futott.
-- Következő: kiadás (0.5.0? — a felhasználó hagyja jóvá), amikor egy
-  fogyasztó padon kipróbálta.
+- Kiadva: 0.5.0 (lásd fent).
 
 ## 0.4.0 kiadva (2026-12-05) — ITT TARTUNK
 
