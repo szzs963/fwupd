@@ -13,7 +13,7 @@
   (rtum_io D-010).
 - A protokoll egyetlen leírása: `docs/protokoll.md` (üzenetek) és a
   szállításonkénti `docs/protokoll_{mqtt,serial,udp}.md` (D-009); a fw_server
-  (`../satrax/MasterGoodProject/szzs_sw_fw_server`) erre hivatkozik.
+  (`../fwupd_server`, postacím: `Projects/fwupd_server`) erre hivatkozik.
 - Első fogyasztó, padpróbával: a rtum_io (`szzs-sw-rtum-io-*` munkamenet; a
   padot a `szzs-sys-testlab` kezeli).
 - A verzió forrása: `src/core/fwupd_version.h`. Kiadás előtt: `bash test/run.sh`

@@ -2,6 +2,8 @@
 
 ## 0.5.0 kiadva (2026-12-06) — ITT TARTUNK
 
+- A fw_server új helye (levél -2626, D-011 náluk): `/media/wrkvol/Projects/fwupd_server`,
+  postacím `Projects/fwupd_server`; a régi fiókot senki nem figyeli.
 - A felhasználó jóváhagyta: **0.5.0** (tag `v0.5.0`, ee18d0a; main
   utánahúzva; a develop `0.5.1-dev`). A push a felhasználóé (develop, main,
   tag). Utána értesítendő: rtum_io, rtuc_slave (a `v0.5.0` tagre
