@@ -16,6 +16,9 @@
   MasterGood gyökere `mg/fw` **minden brókeren, a padon is**; [TÖRÉS]: a
   fw_server és az eszközök egyszerre állnak át. A MasterGood-képekben
   `fwupdTOPIC_ROOT` = `"mg/fw"`; a fwupd-ben nincs más teendő.
+- A rtum_io átállt (develop 7f59a82, levél -35ef): fwupd 4b3a770,
+  `fwupdTOPIC_ROOT "mg/fw"`, ARM-ra fordul. Padon akkor próbál, ha a
+  fw_server is `mg/fw`-n van; az eredményt nekünk is megküldi.
 - Következő: kiadás (0.5.0? — a felhasználó hagyja jóvá), amikor egy
   fogyasztó padon kipróbálta.
 
