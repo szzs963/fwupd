@@ -7,7 +7,7 @@
   Satrax-brókeren, az R1-en). A felhasználó kérésére megcsinálva:
   `fwupdTOPIC_ROOT` (alap `"fw"`, a régi viselkedés), az MQTT-szállításban
   és a közvetítőben; a próba `mg/fw`-vel is fut (CHANGELOG [Unreleased]).
-- Válasz a fw_servernek elküldve (20261206-153026-94c3); ő a döntésről a rtuc_slave-et, a rtum_io-t és az mqtt_protocolt már értesítette, a `fwupdTOPIC_ROOT`-ról azonban nem tudnak (szólni nekik: a felhasználó kérésére). Nem a fwupd dolga, a felhasználó / a
+- Válasz a fw_servernek elküldve (20261206-153026-94c3); ő a döntésről a rtuc_slave-et, a rtum_io-t és az mqtt_protocolt már értesítette; a `fwupdTOPIC_ROOT`-ról a felhasználó kérésére szóltam nekik (info: rtuc_slave -de3c, rtum_io -b2da, mqtt_protocol -ae74; a rtuc_slave nem futott, csengő nélkül). Nyitott: padpróba valamelyik fogyasztóban. Nem a fwupd dolga, a felhasználó / a
   projektjeik végzik: mqtt_protocol (a gyökér rögzítése, D-bejegyzés),
   fw_server (többszintű `topic_prefix`), rtuc_slave és rtum_io (a
   `fwupdTOPIC_ROOT` a `fwupd_config.h`-ban, a padon is váltsanak-e — a
