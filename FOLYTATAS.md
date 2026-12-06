@@ -12,6 +12,10 @@
   fw_server (többszintű `topic_prefix`), rtuc_slave és rtum_io (a
   `fwupdTOPIC_ROOT` a `fwupd_config.h`-ban, a padon is váltsanak-e — a
   felhasználó döntése).
+- Az mqtt_protocol rögzítette (D-006, develop 8c681a5; levél -cad8): a
+  MasterGood gyökere `mg/fw` **minden brókeren, a padon is**; [TÖRÉS]: a
+  fw_server és az eszközök egyszerre állnak át. A MasterGood-képekben
+  `fwupdTOPIC_ROOT` = `"mg/fw"`; a fwupd-ben nincs más teendő.
 - Következő: kiadás (0.5.0? — a felhasználó hagyja jóvá), amikor egy
   fogyasztó padon kipróbálta.
 
