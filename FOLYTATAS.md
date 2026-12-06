@@ -1,4 +1,19 @@
-# Folytatás (2026-12-05)
+# Folytatás (2026-12-06)
+
+## Topic-gyökér opció (2026-12-06) — ITT TARTUNK
+
+- A fw_server levele (20261206-152212-0f7e): a felhasználó döntése, hogy a
+  MasterGood topic-gyökere `mg/fw` lesz (második fw_server-példány a
+  Satrax-brókeren, az R1-en). A felhasználó kérésére megcsinálva:
+  `fwupdTOPIC_ROOT` (alap `"fw"`, a régi viselkedés), az MQTT-szállításban
+  és a közvetítőben; a próba `mg/fw`-vel is fut (CHANGELOG [Unreleased]).
+- Válasz a fw_servernek elküldve (20261206-153026-94c3; csengő nem ment, nem fut). Nem a fwupd dolga, a felhasználó / a
+  projektjeik végzik: mqtt_protocol (a gyökér rögzítése, D-bejegyzés),
+  fw_server (többszintű `topic_prefix`), rtuc_slave és rtum_io (a
+  `fwupdTOPIC_ROOT` a `fwupd_config.h`-ban, a padon is váltsanak-e — a
+  felhasználó döntése).
+- Következő: kiadás (0.5.0? — a felhasználó hagyja jóvá), amikor egy
+  fogyasztó padon kipróbálta.
 
 ## 0.4.0 kiadva (2026-12-05) — ITT TARTUNK
 
