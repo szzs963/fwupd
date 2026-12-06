@@ -1,5 +1,35 @@
 # Folytatás (2026-12-06)
 
+## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
+
+- A GOOSE-projekt kérdezte (levél -d70c), átvehető-e a fwupd Ed25519-ellenőrzése
+  a GOOSE-blokk hitelesítésére. A válasz (-0006): nem, a 84 bájt nem fér a 64 bájtba,
+  és az ellenőrzés 28 ms. A HMAC-SHA256/128 a jó irány.
+- A felhasználó ajánlatot kért a HMAC-re, és megbeszélést az érintettekkel. Az
+  ajánlat: a posta levelében, -1248 (goose_protocol) és -415c (mysc), egyforma
+  törzzsel. Lényege: a 19. bájt `kulcs_id`; a kulcs telepítésenként külön, nem kerül a
+  firmware-be, NVS/konfig-flash, helyi konzolos betöltés; két kulcs a cseréhez; a
+  mysc-ben SHA-256 + HMAC.
+- A goose_protocol átnézte (-1b65). A 2. változat (-050f) ezeket vette át: `kulcs_id` 0 =
+  nincs kulcs; az egyenlő (`inditas`, `seq`) elfogadása; a visszajátszási ablak felső
+  határa T_élő; a 9. publikáló kockázata. A végleges példányt ők tárolják
+  (`docs/hmac_ajanlat.md`); az Árpádnak szóló levelet ők írják, a felhasználó küldi.
+- A mysc válaszolt (-3054). Az API-ja a `vHashHmacSha256…` sorozat. Becslése 30–50
+  µs/üzenet, a munka fél-egy nap. A kulcs helye az RTUC-n a külső I2C-memória (PARS/CONS),
+  ez kiolvasható. Ezzel ment a 3., végleges változat (-2780) a goose_protocolnak.
+- A felhasználó döntött (goose D-004, -70aa): a kulcs a firmware-be fordul, telepítésenként
+  külön fejléccel; a külső memória és a `GOOSEKEY` elvetve. Továbbítva a mysc-nek (-59bb).
+  A goose_protocolnak jeleztem (-1036): a kép frissítéskor titkosítatlanul utazik
+  (MQTT-bróker, UDP), így a kulcs ott is kiolvasható.
+- A felhasználó döntött (-7a17): a `kulcs_id` elmarad, a blokk formátuma nem változik. A
+  csere alatt a firmware két kulcsot tart, és a fogadó mindkettővel próbálkozik.
+- Leváltva (-7394): a firmware egyetlen kulcsot tart. A csere egy frissítési kör
+  karbantartási ablakban; közben a régi és az új kulcsú eszközök egymásnak ⊥-ak.
+- A fwupd részéről lezárva. Döntés a felhasználóé és Árpádé (a levelet a goose_protocol
+  írja); utána mysc-, rtuc_slave- és stamplc-munka. Az
+  rtuc_slave-nek és a stamplc-nek még nincs munkamenete; nekik csak a döntés után kell
+  szólni. Ez nem a fwupd munkája: a fwupd csak közvetít, kód itt nem lesz.
+
 ## 0.5.0 kiadva (2026-12-06) — ITT TARTUNK
 
 - A fw_server új helye (levél -2626, D-011 náluk): `/media/wrkvol/Projects/fwupd_server`,
