@@ -6,7 +6,10 @@
   utánahúzva; a develop `0.5.1-dev`). A push a felhasználóé (develop, main,
   tag). Utána értesítendő: rtum_io, rtuc_slave (a `v0.5.0` tagre
   másolhatnak), fw_server.
-- Nyitott: a közvetítő (`mg/fw/ethwan/...`) padpróbája.
+- A közvetítő mg/fw-n részben igazolva (levél -6d42): induláskor a WAN-kártya
+  `st=run v=1.4.0`-ja az `mg/fw/ethwan/192.168.48.71/status` alatt ment ki,
+  `fw/` alatt semmi. Nyitott: a kártya frissítése a közvetítőn át mg/fw-n
+  (a 0.5.0 Verification-je ezt nem tartalmazza; a következő kiadásé lehet).
 - A rtum_io padi jegyzete (levél -761c): rtum_io *docs/notes/2026-12-06-mgfw-padproba.md*,
   testlab *docs/notes/2026-12-06-rtumio-mgfw.md*; az 1. kör a v0.3.0-s
   (fw/) képről is átállt az mg/fw-s A-ra. A rtum_io 0.4.1-et vár: az
