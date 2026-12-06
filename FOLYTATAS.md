@@ -10,6 +10,11 @@
   `st=run v=1.4.0`-ja az `mg/fw/ethwan/192.168.48.71/status` alatt ment ki,
   `fw/` alatt semmi. Nyitott: a kártya frissítése a közvetítőn át mg/fw-n
   (a 0.5.0 Verification-je ezt nem tartalmazza; a következő kiadásé lehet).
+- A Satrax-brókeren is sikeres (levél -3f61; rtum_io 58f5641,
+  *docs/notes/2026-12-06-satrax-broker-padproba.md*): az R1-es fw_server a pad
+  RTUM_IO-ját C → D frissítette, bróker oda-vissza váltva; a közvetítő ott is
+  továbbít (ethwan st=run). A kártya frissítése a közvetítőn át továbbra sem
+  próbált.
 - A rtum_io padi jegyzete (levél -761c): rtum_io *docs/notes/2026-12-06-mgfw-padproba.md*,
   testlab *docs/notes/2026-12-06-rtumio-mgfw.md*; az 1. kör a v0.3.0-s
   (fw/) képről is átállt az mg/fw-s A-ra. A rtum_io 0.4.1-et vár: az
