@@ -28,7 +28,9 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
-- Gazdagépen (`bash test/run.sh`): az MQTT-szállítás és a közvetítő próbája `fw` és `mg/fw` gyökérrel is hibátlan; fogyasztóban, padon még nem.
+- Gazdagépen (`bash test/run.sh`): az MQTT-szállítás és a közvetítő próbája `fw` és `mg/fw` gyökérrel is hibátlan.
+- Padon, a rtum_io-ban (develop 7f59a82, fwupd 4b3a770, `fwupdTOPIC_ROOT "mg/fw"`; 2026-12-06): a fw_server `--prefix mg/fw`-vel frissítette a pad RTUM_IO-ját az A-képről a B-re (102384 B, chunk 512, újrakérés nélkül; reboot után 25 s-mal st=run az új képpel); minden status az `mg/fw/rtumio/<IP>/status` alatt. A közvetítő (`mg/fw/ethwan/...`) padon még nem futott.
+  - Részletek: a fw_server levele (posta 20261206-155443-19e3), a szerver naplója az R9-en: `~/fwserver-2026-12-06d.out`
 
 ## [0.4.0] - 2026-12-05 17:16
 

@@ -19,6 +19,9 @@
 - A rtum_io átállt (develop 7f59a82, levél -35ef): fwupd 4b3a770,
   `fwupdTOPIC_ROOT "mg/fw"`, ARM-ra fordul. Padon akkor próbál, ha a
   fw_server is `mg/fw`-n van; az eredményt nekünk is megküldi.
+- **Padon sikeres** (fw_server levele -19e3): a rtum_io `mg/fw`-vel A → B
+  frissült; CHANGELOG Verification beírva. A közvetítő (`ethwan`) `mg/fw`-n
+  padon még nem futott.
 - Következő: kiadás (0.5.0? — a felhasználó hagyja jóvá), amikor egy
   fogyasztó padon kipróbálta.
 
