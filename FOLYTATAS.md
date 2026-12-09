@@ -26,6 +26,9 @@
   A mysc_sam_s70 template átállt (-9987): `--rev f6a6625 --port mysc`, a saját
   `fwupd_mysc.c` megszűnt, `fwupdSERIAL_CLI`, `cliCMD_ARRAY_SIZE` 800U; fordul.
   Nyitott: eszközön és PC-gazdával kipróbálni; utána kiadás (0.6.0).
+  **Vállalt értesítés:** a mysc 1.26.0 kiadása az első sikeres SAMS70-es
+  FWU-letöltésre vár (a felhasználó döntése, levél -0900): a sikerről, vagy ha
+  a CLI-n változtatni kell, szólni a `Projects/mysc` postáján.
 - Push a felhasználóé (develop).
 
 ## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
