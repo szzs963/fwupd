@@ -13,7 +13,8 @@
 #include "fwupd_defs.h"
 
 /* A beerkezett bajtok kiolvasasa: legfeljebb ul_max bajt a puc_buf-ba; a
- * kiolvasott bajtok szama (0, ha nincs). */
+ * kiolvasott bajtok szama (0, ha nincs).
+ * fwupdSERIAL_CLI mellett nem kell: a sorokat az FWU CLI-parancs adja at. */
 uint32_t ulFwupdSerialPortRead(uint8_t *puc_buf, uint32_t ul_max);
 /* Egy sor kuldese. A puffer a kuldes vegeig ervenyes marad (a szallitas nem
  * irja at, amig az eFwupdSerialPortTxDone() hamis). Hamis, ha az elozo kuldes

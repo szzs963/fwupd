@@ -2,7 +2,8 @@
  * Gazdagepes proba: a soros szallitas (src/transport/serial, D-006) az eszkoz
  * oldalan, a mag es a v2-menet felett, hamis portolasi reteggel, hamis soros
  * vonallal es egy gazdamodellel (kozvetito + szerver: FWU-sorok, id, info,
- * data, poll, busy, turelem, idotullepes, ismetles). Futtatas: bash test/run.sh
+ * data, poll, busy, turelem, idotullepes, ismetles). -DfwupdSERIAL_CLI-vel a
+ * sorokat egy CLI-modell adja at (eFwupdSerialLine). Futtatas: bash test/run.sh
  *----------------------------------------------------------------------------*/
 #include <stdio.h>
 #include <string.h>
@@ -290,11 +291,40 @@ static void vReset(void) {
   CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
 }
 
+#ifdef fwupdSERIAL_CLI
+/* A CLI modellje (fwupdSERIAL_CLI): a vonalrol sorokat vag, es az FWU
+ * parancs modjara atadja; ha a fwupd meg nem veszi at, kesobb ismetli. */
+static uint8_t ucaCliLine[2100];
+static uint32_t ulCliLen;
+static int iCliHas;
+static int iCliRetries;
+static void vCliTick(void) {
+  uint32_t ul_B;
+  while (!iCliHas && (ulToDevTail < ulToDevHead)) {
+    ul_B = ucaToDev[ulToDevTail++];
+    if (ul_B == '\n') { iCliHas = 1; }
+    else if (ulCliLen < sizeof ucaCliLine) { ucaCliLine[ulCliLen++] = (uint8_t)ul_B; }
+  }
+  if (ulToDevTail == ulToDevHead) { ulToDevTail = 0; ulToDevHead = 0; }
+  if (iCliHas) {
+    if (eFwupdSerialLine(ucaCliLine, ulCliLen) == E_BOOL_TRUE) { iCliHas = 0; ulCliLen = 0; }
+    else { iCliRetries++; }
+  }
+}
+#endif
+
+static void vDevTick(void) {
+#ifdef fwupdSERIAL_CLI
+  vCliTick();
+#endif
+  vFwupdTransportTask();
+}
+
 static void vRun(uint32_t ul_maxMs) {
   uint32_t t;
   for (t = 0; (t < ul_maxMs) && !iReset; t++) {
     ulMs++;
-    vFwupdTransportTask();
+    vDevTick();
     vHostTick();
   }
 }
@@ -304,7 +334,11 @@ int main(void) {
   uint32_t c;
   srand(7);
 
+#ifdef fwupdSERIAL_CLI
+  printf("soros szallitas, CLI-s port (fwupdSERIAL_CLI)\n");
+#else
   printf("soros szallitas\n");
+#endif
   /* a CRC proba-vektora (docs/protokoll.md) */
   c = ulFwupdCrc32(fwupdCRC_INIT, (const uint8_t *)"123456789", 9);
   CHECK(c == 0x0376e6e7UL);
@@ -342,7 +376,7 @@ int main(void) {
     memcpy(&ucaToDev[ulToDevHead], "FWU poll*00000000\r\n", 19); ulToDevHead += 19;
     memcpy(&ucaToDev[ulToDevHead], ca_L, strlen(ca_L)); ulToDevHead += (uint32_t)strlen(ca_L);
     memcpy(&ucaToDev[ulToDevHead], ca_Long, strlen(ca_Long)); ulToDevHead += (uint32_t)strlen(ca_Long);
-    { int k; for (k = 0; k < 100; k++) { ulMs++; vFwupdTransportTask(); } }
+    { int k; for (k = 0; k < 100; k++) { ulMs++; vDevTick(); } }
     CHECK(iFromDevNew == 0);
     CHECK(pxFwupdSerialStat()->ulCrcErr >= 1);
     CHECK(pxFwupdSerialStat()->ulFmtErr >= 2);

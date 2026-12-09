@@ -105,6 +105,15 @@ Mint fent, de `--transport serial`, és a projektben:
 - a sorpuffer a `fwupdCHUNK_MAX`-ból számolódik (`fwupdSERIAL_LINE_MAX`,
   512 B-os darabnál kb. 770 B).
 
+Konzollal közös vonalon (CLI-s port, `docs/protokoll_serial.md` „CLI-s port”):
+a `fwupd_config.h`-ban `#define fwupdSERIAL_CLI`. Ekkor a fwupd nem olvas a
+vonalról (a `ulFwupdSerialPortRead()` nem kell, a saját sorpuffere sincs); a
+projekt `FWU` CLI-parancsa a teljes sort (`FWU ...*<crc>`, CR LF nélkül) az
+`eFwupdSerialLine()`-nak adja, és ha az hamisat ad (az előző válasz még
+megy), később ismétli. A válasz a `eFwupdSerialPortSend()`-en át megy ki. A
+CLI sorpufferének a leghosszabb sort is el kell fogadnia
+(`fwupdSERIAL_LINE_MAX`).
+
 Az `FW` kimenet negyedik sora után egy ötödik: `lines= lcrcerr= lfmterr=
 lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
 túl hosszú sor, `busy` és `noid` válasz, és a kérdés, amely az előző válasz

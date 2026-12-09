@@ -156,8 +156,10 @@ static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
  * A feladat
  *----------------------------------------------------------------------------*/
 void vFwupdTransportTask(void) {
+#ifndef fwupdSERIAL_CLI
   uint8_t uc_B;
   uint32_t ul_L;
+#endif
 
   vFwupdV2Step();
   /* soros vonalon a darabok utja mindig kesz */
@@ -168,6 +170,7 @@ void vFwupdTransportTask(void) {
     vFwupdV2StatusDone();
   } else { ; }
 
+#ifndef fwupdSERIAL_CLI
   /* egyszerre egy kerdes: ha a sor az elozo valasz kimenete alatt ert be
    * (a gazda a valasz utolso bajtja utan azonnal kerdezhet, a TxDone kesobb
    * jelez), a valasz kimenete utan kezeljuk; addig nem olvasunk tovabb */
@@ -199,6 +202,23 @@ void vFwupdTransportTask(void) {
     else if (ulRxLen < (uint32_t)(sizeof ucaRx)) { ucaRx[ulRxLen] = uc_B; ulRxLen++; }
     else { eRxOverflow = E_BOOL_TRUE; }
   }
+#endif
+}
+/*----------------------------------------------------------------------------*/
+
+/* Egy sor kivulrol (CLI-s porton az FWU parancs, fwupdSERIAL_CLI): a teljes
+ * sor az "FWU " elotaggal, a CR LF nelkul (a vegen allo CR-t levagja). Hamis,
+ * ha az elozo valasz meg megy: ekkor a hivo kesobb ismetli (egyszerre egy
+ * kerdes, D-006). */
+E_BOOL_T eFwupdSerialLine(const uint8_t *puc_line, uint32_t ul_len) {
+  uint32_t ul_L;
+
+  if (eFwupdSerialPortTxDone() not_eq E_BOOL_TRUE) { return E_BOOL_FALSE; } else { ; }
+  ul_L = ul_len;
+  if ((ul_L > 0UL) and (puc_line[ul_L - 1UL] eq_eq (uint8_t)'\r')) { ul_L--; } else { ; }
+  if (ul_L > fwupdSERIAL_LINE_MAX) { xSer.ulOverflow++; return E_BOOL_TRUE; } else { ; }
+  prvvHandleLine(puc_line, ul_L);
+  return E_BOOL_TRUE;
 }
 /*----------------------------------------------------------------------------*/
 
@@ -233,11 +253,13 @@ void vFwupdTransportStatusText(fwupd_txt_t *px_txt) {
 E_BOOL_T eFwupdTransportInit(void) {
   vFwupdV2Init();
   vFwupdCoreSetQuietFn(prveQuiet);
+#ifndef fwupdSERIAL_CLI
   ulRdLen = 0UL;
   ulRdPos = 0UL;
   eLineDue = E_BOOL_FALSE;
   ulRxLen = 0UL;
   eRxOverflow = E_BOOL_FALSE;
+#endif
   caId[0] = (char)CHAR_CODE_NULL;
   eGrant = E_BOOL_FALSE;
   eStatusDoneDue = E_BOOL_FALSE;

@@ -19,6 +19,11 @@ gcc $F -DfwupdTOPIC_ROOT='"mg/fw"' -I"$D" -I"$D/../src/core" -I"$D/../src/transp
 gcc $F -I"$D/serial" -I"$D/../src/core" -I"$D/../src/transport/serial" \
   "$D/test_serial.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" \
   -o "$O/test_serial"
+# ugyanez CLI-s porton: a sorokat az FWU parancs adja at (fwupdSERIAL_CLI)
+gcc $F -DfwupdSERIAL_CLI -I"$D/serial" -I"$D/../src/core" -I"$D/../src/transport/serial" \
+  "$D/test_serial.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" \
+  -o "$O/test_serial_cli"
+"$O/test_serial_cli"
 "$O/test_serial"
 # a kozvetito (gazda) a soros szallitassal (kartya) egyutt (D-005, D-006)
 gcc $F -I"$D/relay" -I"$D/../src/core" -I"$D/../src/transport/serial" -I"$D/../src/transport/mqtt" -I"$D/../src/relay" \

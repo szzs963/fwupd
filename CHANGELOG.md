@@ -13,6 +13,11 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
   - SAMS70-en a törlés lépése a 8 KB-os törlési egység, a tár visszaolvasása előtt a Cortex-M7 D-cache-ét érvényteleníti
   - az STM32F4-es ág változatlan; a tár eleje és vége ott is törlési-egység-határ legyen
   - Részletek: DECISIONS.md D-010, *docs/mysc.md* „Törlés”
+- Soros szállítás konzollal közös (CLI-s) porton: `fwupdSERIAL_CLI` opció és `eFwupdSerialLine()` (*fwupd_serial.c*, *fwupd_serial.h*).
+  - a fwupd ekkor nem olvas a vonalról; a sort a projekt `FWU` CLI-parancsa adja át, a válasz a `eFwupdSerialPortSend()`-en megy
+  - alapban nincs bekapcsolva: aki nem adja meg, annál a soros szállítás változatlan
+  - az `FWU` parancs a mysc-es portban még nincs meg (a mysc CLI-jének bővítése kell hozzá)
+  - Részletek: *docs/protokoll_serial.md* „CLI-s port”
 
 ### Changed
 
@@ -30,6 +35,7 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 - SAMS70: a mysc_sam_s70 mintaprojektjének (template) fordítási beállításaival `arm-none-eabi-gcc`-vel fordul; az előfeldolgozott forrás a projekt eddigi saját példányáétól csak a protothread-sorszámokban tér el. Kártyán még nem futott.
 - STM32F4: az ág a v0.5.0-étól csak megjegyzésben tér el; `bash test/run.sh` hibátlan.
+- CLI-s soros út: gazdagépen (`bash test/run.sh`, a soros próba CLI-modellel is: a sorokat a `eFwupdSerialLine()` kapja) hibátlan; eszközön még nem futott.
 
 ## [0.5.0] - 2026-12-06 15:55
 

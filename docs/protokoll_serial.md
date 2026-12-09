@@ -23,7 +23,29 @@ FWU <fajta>[ <tartalom>]*<crc>\r\n
   (a típus `chunk`-ja ehhez igazodik).
 - CLI-s porton az `FWU` egy CLI-parancs; a gazda a visszhangot és a promptot
   azon ismeri fel, hogy nem `FWU `-val kezdődik. CLI nélküli porton az eszköz
-  csak `FWU`-sorokat küld.
+  csak `FWU`-sorokat küld. A konzolos port részletei: „CLI-s port”.
+
+## CLI-s port (a konzollal közös vonal)
+
+Az eszköz konzolja (CLI) és a fwupd ugyanazon a vonalon (pl. a SAMS70-es
+szzs_sw_mbmc UART0-ja, a gazda a PC). Az eszközön a `FWU` egy CLI-parancs,
+amely a teljes sort a soros szállításnak adja (`fwupdSERIAL_CLI`,
+`eFwupdSerialLine()`); a keret, a fajták és a menet ugyanaz.
+
+- **A gazda** minden olyan sort eldob, amely nem `FWU `-val kezdődik, rossz a
+  CRC-je, vagy nem az eszköz fajtája (`ok`, `busy`, `noid`, `req`, `status`):
+  így kiesik a CLI parancs előtti és utáni kiírása (mysc: `---`, prompt), és
+  egy esetleges visszhang is (a gazda saját `id`/`info`/`data`/`poll`-ja). A
+  mysc CLI-je nem visszhangoz.
+- **Az eszköz** a válaszát egyben írja a vonalra; a konzolra írt más szöveg
+  (napló) nem kerülhet egy `FWU`-sor közepére. A félbevágott sort a CRC
+  kiszűri, de a gazda ismétel: letöltés alatt a napló jobb, ha hallgat.
+- **A sor hossza:** a CLI sorpufferének a leghosszabb `data`- és `info`-sort
+  is el kell fogadnia (`fwupdSERIAL_LINE_MAX`). Kisebb pufferhez a típus
+  `chunk`-ja kisebb (256 B: kb. 430 karakteres `data`-sor; az `info`-sor kb.
+  300). A túl hosszú sort a CLI csonkítja; a CRC kiszűri.
+- **Törlés alatt** a gazda nem küld semmit (a konzolra sem gépelünk): a
+  bájtok elvesznek, a CLI-be félsor kerülhet.
 
 ## Fajták
 
