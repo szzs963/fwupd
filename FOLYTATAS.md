@@ -26,6 +26,11 @@
   A mysc_sam_s70 template átállt (-9987): `--rev f6a6625 --port mysc`, a saját
   `fwupd_mysc.c` megszűnt, `fwupdSERIAL_CLI`, `cliCMD_ARRAY_SIZE` 800U; fordul.
   Nyitott: eszközön és PC-gazdával kipróbálni; utána kiadás (0.6.0).
+  A fwupd_server PC-s gazdája kész (-9ddf, náluk D-012, commitolatlan, a
+  felhasználó jóváhagyására vár): `[serial.<nev>]` a config.toml-ban, a
+  konzolos sort az utolsó „FWU ”-tól veszi, megnyitáskor Ctrl-C; pty-n
+  szimulátorral FRISSÍTVE-ig fut, valódi eszközön még nem. A típusnevet és az
+  azonosítót az mbmc-vel / a felhasználóval egyeztetik.
   **Vállalt értesítés:** a mysc 1.26.0 kiadása az első sikeres SAMS70-es
   FWU-letöltésre vár (a felhasználó döntése, levél -0900): a sikerről, vagy ha
   a CLI-n változtatni kell, szólni a `Projects/mysc` postáján.
