@@ -1,4 +1,17 @@
-# Folytatás (2026-12-06)
+# Folytatás (2026-12-09)
+
+## SAMS70-es mysc-port (2026-12-09) — ITT TARTUNK
+
+- A mysc_sam_s70 kérte (levél -f60d, -28d6): a `port/mysc` a SAMS70-en is
+  forduljon. A felhasználó választotta: kapcsoló a `port/mysc`-ben (D-010,
+  `#ifdef flashERASE_UNIT`), **csak develop**, kiadás nincs (develop e6da5f9).
+- Ellenőrizve: a mysc_sam_s70 template beállításaival fordul, az előfeldolgozott
+  forrás az ő példányukétól csak a protothread-sorszámokban tér el; az
+  STM32F4-es ág csak megjegyzésben változott; `test/run.sh` hibátlan.
+- Válasz elküldve (-3019). Nyitott: kártyás próba SAMS70-en (első projekt:
+  satrax/SyncDAQforPowerGridProject/szzs_sw_mbmc); utána a felhasználó dönt a
+  kiadásról (0.6.0), akkor a mysc_sam_s70 `--port mysc`-re áll át.
+- Push a felhasználóé (develop).
 
 ## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
 
@@ -30,7 +43,7 @@
   rtuc_slave-nek és a stamplc-nek még nincs munkamenete; nekik csak a döntés után kell
   szólni. Ez nem a fwupd munkája: a fwupd csak közvetít, kód itt nem lesz.
 
-## 0.5.0 kiadva (2026-12-06) — ITT TARTUNK
+## 0.5.0 kiadva (2026-12-06)
 
 - A fw_server új helye (levél -2626, D-011 náluk): `/media/wrkvol/Projects/fwupd_server`,
   postacím `Projects/fwupd_server`; a régi fiókot senki nem figyeli.
