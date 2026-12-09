@@ -23,6 +23,8 @@
   dönt) és a mysc_sam_s70 munkapéldányában. A fwupd_server vállalta a PC-s
   gazdát (fw_server soros kimenete, levél -f6ce); válaszoltam (-23b5). A
   mysc_sam_s70 template-mintát tesz, a szzs_sw_mbmc kipróbálja (-bdbe).
+  A mysc_sam_s70 template átállt (-9987): `--rev f6a6625 --port mysc`, a saját
+  `fwupd_mysc.c` megszűnt, `fwupdSERIAL_CLI`, `cliCMD_ARRAY_SIZE` 800U; fordul.
   Nyitott: eszközön és PC-gazdával kipróbálni; utána kiadás (0.6.0).
 - Push a felhasználóé (develop).
 
