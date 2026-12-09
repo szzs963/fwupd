@@ -33,10 +33,11 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
-- SAMS70: a mysc_sam_s70 mintaprojektjének (template) fordítási beállításaival `arm-none-eabi-gcc`-vel fordul; az előfeldolgozott forrás a projekt eddigi saját példányáétól csak a protothread-sorszámokban tér el. Kártyán még nem futott.
+- SAMS70: a mysc_sam_s70 mintaprojektjének (template) fordítási beállításaival `arm-none-eabi-gcc`-vel fordul; az előfeldolgozott forrás a projekt eddigi saját példányáétól csak a protothread-sorszámokban tér el. Kártyán: lásd lent (szzs_sw_mbmc).
 - STM32F4: az ág a v0.5.0-étól csak megjegyzésben tér el; `bash test/run.sh` hibátlan.
 - CLI-s soros út, mysc-es `FWU` parancs: a mysc_sam_s70 template beállításaival (munkapéldány, CLI-bővítéssel) `fwupdSERIAL_CLI`-vel és `cliCMD_ARRAY_SIZE=800U`-val fordul; a 192U-s alapérték a várt fordítási hibát adja.
-- CLI-s soros út: gazdagépen (`bash test/run.sh`, a soros próba CLI-modellel is: a sorokat a `eFwupdSerialLine()` kapja) hibátlan; eszközön még nem futott.
+- CLI-s soros út: gazdagépen (`bash test/run.sh`, a soros próba CLI-modellel is: a sorokat a `eFwupdSerialLine()` kapja) hibátlan.
+- SAMS70, kártyán (2026-12-09): a szzs_sw_mbmc (v311, fwupd f6a6625, `--transport serial --port mysc`, `fwupdSERIAL_CLI`) a konzollal közös porton (J-Link VCOM, 115200 baud, 256 B-os darab) a fwupd_server PC-s gazdájával frissült: törlés 11 s, 252 darab 76 s alatt ismétlés nélkül, újraindulás után FRISSÍTVE; az aláírás ellenőrzése rendben. Részletek: fwupd_server *docs/notes/2026-12-09-mbmc-soros-padproba.md*.
 
 ## [0.5.0] - 2026-12-06 15:55
 

@@ -31,6 +31,10 @@
   konzolos sort az utolsó „FWU ”-tól veszi, megnyitáskor Ctrl-C; pty-n
   szimulátorral FRISSÍTVE-ig fut, valódi eszközön még nem. A típusnevet és az
   azonosítót az mbmc-vel / a felhasználóval egyeztetik.
+  **A padpróba SIKERES** (-8276, 2026-12-09): szzs_sw_mbmc v311, konzolos
+  port, a fwupd_server PC-s gazdájával FRISSÍTVE; CHANGELOG Verification
+  beírva. A mysc értesítve (-e392; a mysc 1.26.0 erre várt). Következő: a
+  felhasználó dönt a 0.6.0 kiadásáról.
   **Vállalt értesítés:** a mysc 1.26.0 kiadása az első sikeres SAMS70-es
   FWU-letöltésre vár (a felhasználó döntése, levél -0900): a sikerről, vagy ha
   a CLI-n változtatni kell, szólni a `Projects/mysc` postáján.
