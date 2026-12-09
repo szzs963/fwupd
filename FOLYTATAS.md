@@ -11,6 +11,9 @@
 - Válasz elküldve (-3019). Nyitott: kártyás próba SAMS70-en (első projekt:
   satrax/SyncDAQforPowerGridProject/szzs_sw_mbmc); utána a felhasználó dönt a
   kiadásról (0.6.0), akkor a mysc_sam_s70 `--port mysc`-re áll át.
+- A mysc_sam_s70 válasza (-1ce2): a `flashERASE_UNIT` név marad, átnevezés
+  előtt szólnak; az átállásról (most `--rev e6da5f9` vagy a tag után) a
+  felhasználót kérdezik és megírják; a kártyás eredményt elküldik.
 - Push a felhasználóé (develop).
 
 ## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
