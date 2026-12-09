@@ -114,6 +114,18 @@ megy), később ismétli. A válasz a `eFwupdSerialPortSend()`-en át megy ki. A
 CLI sorpufferének a leghosszabb sort is el kell fogadnia
 (`fwupdSERIAL_LINE_MAX`).
 
+mysc-es porttal (`--port mysc`) az `FWU` parancsot a port adja
+(`fwupd_mysc.c`, `fwupdSERIAL_CLI` mellett). A projektben:
+- mysc ≥ 1.26.0 vagy mysc_sam_s70 (a CLI a parancsnak a nyers sort is
+  átadja: `cli_cmd_vars_t` `pcLine`, `ulLineLen`);
+- a `myscopts.h`-ban `cliCMD_ARRAY_SIZE` legalább `fwupdSERIAL_LINE_MAX + 2`
+  (különben fordítási hiba; 512 B-os darabnál 800U, 256 B-osnál 480U), és a
+  konzol RX FIFO-ja is elbírja a teljes sort;
+- a `eFwupdSerialPortSend()` a CLI TX FIFO-jába írjon (ugyanazon a
+  csatornán), különben a válasz megelőzheti a CLI `---`-ját; az
+  `eFwupdSerialPortTxDone()` akkor igaz, ha a FIFO üres és az utolsó bájt is
+  kiment.
+
 Az `FW` kimenet negyedik sora után egy ötödik: `lines= lcrcerr= lfmterr=
 lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
 túl hosszú sor, `busy` és `noid` válasz, és a kérdés, amely az előző válasz

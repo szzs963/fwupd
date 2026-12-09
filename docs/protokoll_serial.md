@@ -44,6 +44,9 @@ amely a teljes sort a soros szállításnak adja (`fwupdSERIAL_CLI`,
   is el kell fogadnia (`fwupdSERIAL_LINE_MAX`). Kisebb pufferhez a típus
   `chunk`-ja kisebb (256 B: kb. 430 karakteres `data`-sor; az `info`-sor kb.
   300). A túl hosszú sort a CLI csonkítja; a CRC kiszűri.
+- **Késés:** a mysc CLI-je 100 ms-onként fut, egy sor feldolgozása ennyivel
+  később indulhat; ez belefér a `T_RESP`-be, de a letöltés lassabb. A gazda
+  csak a válasz után küldi a következő sort (mint mindig).
 - **Törlés alatt** a gazda nem küld semmit (a konzolra sem gépelünk): a
   bájtok elvesznek, a CLI-be félsor kerülhet.
 

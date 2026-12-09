@@ -263,6 +263,41 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cm
 }
 /*----------------------------------------------------------------------------*/
 
+#ifdef fwupdSERIAL_CLI
+/* Egy FWU-sor atadasa a soros szallitasnak; hamis, ha az elozo valasz meg
+ * megy. A CLI a sort szavakra bontja (a szokozok helyen NUL), a nyers sort a
+ * cli_cmd_vars_t pcLine / ulLineLen adja (mysc CLI): a szokozok visszaallnak.
+ * A csonkolt sort (a CLI a puffer vegen a sor veget az utolso helyre irja) a
+ * szallitas tul hosszukent dobja el (lovf=), nem CRC-hibakent. Minden
+ * hivaskor ujra: a CLI a mezoket a kezelo hivasai elott ujratoltheti. */
+static E_BOOL_T prveFwuLine(cli_cmd_vars_t *px_vars) {
+  char *pc_Line;
+  uint32_t ul_Len;
+  uint32_t ul_I;
+
+  pc_Line = (char *)px_vars->pcLine;
+  ul_Len = px_vars->ulLineLen;
+  for (ul_I = 0UL; ul_I < ul_Len; ul_I++) {
+    if (pc_Line[ul_I] eq_eq (char)CHAR_CODE_NULL) { pc_Line[ul_I] = ' '; } else { ; }
+  }
+  if (ul_Len >= (cliCMD_ARRAY_SIZE - 1U)) { ul_Len = fwupdSERIAL_LINE_MAX + 1UL; } else { ; }
+  return eFwupdSerialLine((const uint8_t *)pc_Line, ul_Len);
+}
+/*----------------------------------------------------------------------------*/
+
+/* FWU <fajta> ...*<crc>: egy FWU-sor a konzolrol (CLI-s port, D-006). A
+ * valaszt a szallitas a portjan at irja ki (eFwupdSerialPortSend), a CLI
+ * semmit sem ir hozza. Amig az elozo valasz megy, var. */
+threadSTATIC_FUNCTION(prveCliCmdFwu(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars)) {
+  (void)uy_argc;
+  (void)pca_argv;
+  threadBEGIN(ptr(px_vars->xPt), fwupdTHREAD_ID_CMD_FWU)
+  threadWAIT_UNTIL(ptr(px_vars->xPt), prveFwuLine(px_vars))
+  threadEND(ptr(px_vars->xPt))
+}
+/*----------------------------------------------------------------------------*/
+#endif
+
 /* Indulaskor, a projekt kapcsolatanak (pl. MQTT-kliens) inditasa utan. Hamis,
  * ha a kapcsolat nem fogad akkora uzenetet, amekkora darabot a beallitas
  * enged (fwupdCHUNK_MAX). */
@@ -283,6 +318,13 @@ E_BOOL_T eFwupdMyscInitialize(void) {
   xCliCmdFw.pcCmdHelp = strCmdFwHelp;
   xCliCmdFw.eHandler = prveCliCmdFw;
   vCliAddCmd(ptr(xCliCmdFw));
+#ifdef fwupdSERIAL_CLI
+  xCliCmdFwu.pcCmdName = strCmdFwuName;
+  xCliCmdFwu.pcCmdDesc = strCmdFwuDesc;
+  xCliCmdFwu.pcCmdHelp = strCmdFwuHelp;
+  xCliCmdFwu.eHandler = prveCliCmdFwu;
+  vCliAddCmd(ptr(xCliCmdFwu));
+#endif
   return e_Ok;
 }
 /*----------------------------------------------------------------------------*/

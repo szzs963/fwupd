@@ -9,7 +9,12 @@
  * app_thread_id.h-ban fwupdTHREAD_ID_BASE, a fwupdPUBKEY_HEADER fejlec. Inditas:
  * a projekt kapcsolatanak inditasa utan eFwupdMyscInitialize(). A szallitast
  * a forditasba vett src/transport/<t>/ adja (fwupd_transport.h, D-004), a
- * kapcsolatot (pl. fwupd_mqtt_port.h) a projekt.
+ * kapcsolatot (pl. fwupd_mqtt_port.h) a projekt. Soros szallitas konzollal
+ * kozos vonalon: fwupdSERIAL_CLI (az FWU CLI-parancs; a mysc CLI-jenek a
+ * cli_cmd_vars_t pcLine / ulLineLen mezoje kell, es a cliCMD_ARRAY_SIZE
+ * legalabb fwupdSERIAL_LINE_MAX + 2; a
+ * soros port eFwupdSerialPortSend()-je a CLI TX FIFO-jaba irjon, kulonben a
+ * valasz megelozheti a CLI "---"-jat).
  *----------------------------------------------------------------------------*/
 
 /*------------------------------------------------------------------------------
@@ -22,6 +27,14 @@
 #include "fwupd_port.h"
 #include "fwupd_util.h"
 #include "fwupd_transport.h"
+#ifdef fwupdSERIAL_CLI
+#include "fwupd_serial.h"     /* eFwupdSerialLine(), fwupdSERIAL_LINE_MAX */
+/* a CLI sorpufferebe a leghosszabb FWU-sor is beferjen, es a csonkolt sor
+ * (ulLineLen = cliCMD_ARRAY_SIZE - 1) biztosan hosszabb legyen nala */
+#if (cliCMD_ARRAY_SIZE < (fwupdSERIAL_LINE_MAX + 2UL))
+#error "fwupd: fwupdSERIAL_CLI: a cliCMD_ARRAY_SIZE (myscopts.h) legalabb fwupdSERIAL_LINE_MAX + 2"
+#endif
+#endif
 #ifdef fwupdRELAY_TYPE
 #include "fwupd_relay.h"      /* kozvetito (D-005): a projekt fwupd_config.h-ja kapcsolja be */
 #endif
@@ -51,12 +64,21 @@ static const char strCmdFwDesc[] = "firmware update";
 static const char strCmdFwHelp[] = "FW               : status\r\n"
                                    "FW ABORT         : abort the download";
 static const char strFwCrLf[] = "\r\n";
+#ifdef fwupdSERIAL_CLI
+#define fwupdTHREAD_ID_CMD_FWU (fwupdTHREAD_ID_BASE bitor 0x02U)
+static const char strCmdFwuName[] = "FWU";
+static const char strCmdFwuDesc[] = "firmware update line (host)";
+static const char strCmdFwuHelp[] = "FWU <kind> ...*<crc> : one line of the serial protocol, sent by the host";
+#endif
 
 /*------------------------------------------------------------------------------
  * Variables
  *----------------------------------------------------------------------------*/
 static sys_task_t xTaskFwupd;
 static cli_cmd_t xCliCmdFw;
+#ifdef fwupdSERIAL_CLI
+static cli_cmd_t xCliCmdFwu;
+#endif
 
 static hash_t xMd5;
 static uint32_t ulIdStep;
@@ -87,6 +109,10 @@ uint32_t ulFwupdPortMs(void);
 void vFwupdPortReset(void);
 static void prvvTask(sys_task_vars_t *px_pars);
 threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars));
+#ifdef fwupdSERIAL_CLI
+static E_BOOL_T prveFwuLine(cli_cmd_vars_t *px_vars);
+threadSTATIC_FUNCTION(prveCliCmdFwu(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars));
+#endif
 E_BOOL_T eFwupdMyscInitialize(void);
 
 #endif /* defined THIS_IS_FWUPD_MYSC */
