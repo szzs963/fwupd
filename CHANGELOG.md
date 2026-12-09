@@ -9,16 +9,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
-- A mysc-es port a SAMS70-en (Cortex-M7, mysc_sam_s70) is fordul: `--port mysc`, a családot a mysc `flash.h`-ja választja (`flashERASE_UNIT`) (*fwupd_mysc.c*).
-  - SAMS70-en a törlés lépése a 8 KB-os törlési egység, a tár visszaolvasása előtt a Cortex-M7 D-cache-ét érvényteleníti
-  - az STM32F4-es ág változatlan; a tár eleje és vége ott is törlési-egység-határ legyen
-  - Részletek: DECISIONS.md D-010, *docs/mysc.md* „Törlés”
-- Soros szállítás konzollal közös (CLI-s) porton: `fwupdSERIAL_CLI` opció és `eFwupdSerialLine()` (*fwupd_serial.c*, *fwupd_serial.h*).
-  - a fwupd ekkor nem olvas a vonalról; a sort a projekt `FWU` CLI-parancsa adja át, a válasz a `eFwupdSerialPortSend()`-en megy
-  - alapban nincs bekapcsolva: aki nem adja meg, annál a soros szállítás változatlan
-  - a mysc-es portban az `FWU` CLI-parancs (*fwupd_mysc.c*); ehhez mysc ≥ 1.26.0 vagy mysc_sam_s70 (a CLI a nyers sort is átadja), és a `cliCMD_ARRAY_SIZE` legalább `fwupdSERIAL_LINE_MAX + 2` (fordítási hiba, ha kisebb)
-  - Részletek: *docs/protokoll_serial.md* „CLI-s port”
-
 ### Changed
 
 ### Deprecated
@@ -30,6 +20,22 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Security
 
 ### Dependencies
+
+### Verification
+
+## [0.6.0] - 2026-12-09 15:24
+
+### Added
+
+- A mysc-es port a SAMS70-en (Cortex-M7, mysc_sam_s70) is fordul: `--port mysc`, a családot a mysc `flash.h`-ja választja (`flashERASE_UNIT`) (*fwupd_mysc.c*).
+  - SAMS70-en a törlés lépése a 8 KB-os törlési egység, a tár visszaolvasása előtt a Cortex-M7 D-cache-ét érvényteleníti
+  - az STM32F4-es ág változatlan; a tár eleje és vége ott is törlési-egység-határ legyen
+  - Részletek: DECISIONS.md D-010, *docs/mysc.md* „Törlés”
+- Soros szállítás konzollal közös (CLI-s) porton: `fwupdSERIAL_CLI` opció és `eFwupdSerialLine()` (*fwupd_serial.c*, *fwupd_serial.h*).
+  - a fwupd ekkor nem olvas a vonalról; a sort a projekt `FWU` CLI-parancsa adja át, a válasz a `eFwupdSerialPortSend()`-en megy
+  - alapban nincs bekapcsolva: aki nem adja meg, annál a soros szállítás változatlan
+  - a mysc-es portban az `FWU` CLI-parancs (*fwupd_mysc.c*); ehhez mysc ≥ 1.26.0 vagy mysc_sam_s70 (a CLI a nyers sort is átadja), és a `cliCMD_ARRAY_SIZE` legalább `fwupdSERIAL_LINE_MAX + 2` (fordítási hiba, ha kisebb)
+  - Részletek: *docs/protokoll_serial.md* „CLI-s port”
 
 ### Verification
 
