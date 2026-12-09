@@ -20,6 +20,9 @@
   sorolvasó nélkül, `FWU` CLI-parancs a mysc-es portban; a visszhang és a
   napló kezelése a `docs/protokoll_serial.md`-be); (2) PC-s gazda (soros ↔
   fw_server) — a fwupd_server dolga. A felhasználó dönt, hogy elkészül-e.
+  A mysc CLI-ről (levél -6990): nincs visszhang; a parancs argc/argv-t kap
+  (legfeljebb 8 szó), a nyers sort nem; a sorpuffer 192 B. Kell a mysc(_sam_s70)
+  CLI-be: állítható sorpuffer és a nyers sor átadása (a mysc-vel közös API).
 - Push a felhasználóé (develop).
 
 ## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
