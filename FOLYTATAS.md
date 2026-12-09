@@ -14,15 +14,16 @@
 - A mysc_sam_s70 válasza (-1ce2): a `flashERASE_UNIT` név marad, átnevezés
   előtt szólnak; az átállásról (most `--rev e6da5f9` vagy a tag után) a
   felhasználót kérdezik és megírják; a kártyás eredményt elküldik.
-- **Konzollal közös soros port (levél -a1a4, válasz -d117) — döntésre vár:** a
-  szzs_sw_mbmc a fwupd-t a konzol UART0-ján futtatná, a gazda a PC. Hiányzik:
-  (1) a CLI-s út az eszközön (publikus `vFwupdSerialLine()`, opció a
-  sorolvasó nélkül, `FWU` CLI-parancs a mysc-es portban; a visszhang és a
-  napló kezelése a `docs/protokoll_serial.md`-be); (2) PC-s gazda (soros ↔
-  fw_server) — a fwupd_server dolga. A felhasználó dönt, hogy elkészül-e.
-  A mysc CLI-ről (levél -6990): nincs visszhang; a parancs argc/argv-t kap
-  (legfeljebb 8 szó), a nyers sort nem; a sorpuffer 192 B. Kell a mysc(_sam_s70)
-  CLI-be: állítható sorpuffer és a nyers sor átadása (a mysc-vel közös API).
+- **Konzollal közös soros port (a felhasználó döntése: elkészül; PC-gazda a
+  fwupd_server-től):** kész a develop-on: `fwupdSERIAL_CLI` +
+  `eFwupdSerialLine()` (1e72d6a), a mysc-es port `FWU` CLI-parancsa
+  (f6a6625), leírás: `docs/protokoll_serial.md` „CLI-s port”. A mysc CLI-
+  bővítése (`cli_cmd_vars_t` `pcLine`/`ulLineLen`, állítható
+  `cliCMD_ARRAY_SIZE`): a mysc-ben (1.26.0, commitolatlan — a felhasználó
+  dönt) és a mysc_sam_s70 munkapéldányában. A fwupd_server vállalta a PC-s
+  gazdát (fw_server soros kimenete, levél -f6ce); válaszoltam (-23b5). A
+  mysc_sam_s70 template-mintát tesz, a szzs_sw_mbmc kipróbálja (-bdbe).
+  Nyitott: eszközön és PC-gazdával kipróbálni; utána kiadás (0.6.0).
 - Push a felhasználóé (develop).
 
 ## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
