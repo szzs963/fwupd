@@ -14,6 +14,12 @@
 - A mysc_sam_s70 válasza (-1ce2): a `flashERASE_UNIT` név marad, átnevezés
   előtt szólnak; az átállásról (most `--rev e6da5f9` vagy a tag után) a
   felhasználót kérdezik és megírják; a kártyás eredményt elküldik.
+- **Konzollal közös soros port (levél -a1a4, válasz -d117) — döntésre vár:** a
+  szzs_sw_mbmc a fwupd-t a konzol UART0-ján futtatná, a gazda a PC. Hiányzik:
+  (1) a CLI-s út az eszközön (publikus `vFwupdSerialLine()`, opció a
+  sorolvasó nélkül, `FWU` CLI-parancs a mysc-es portban; a visszhang és a
+  napló kezelése a `docs/protokoll_serial.md`-be); (2) PC-s gazda (soros ↔
+  fw_server) — a fwupd_server dolga. A felhasználó dönt, hogy elkészül-e.
 - Push a felhasználóé (develop).
 
 ## GOOSE-HMAC ajánlat (2026-12-06 este) — válaszra vár
