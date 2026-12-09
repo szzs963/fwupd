@@ -25,21 +25,21 @@ static E_BOOL_T prveBuildStatusTopic(void) {
 /*----------------------------------------------------------------------------*/
 
 static void prvvSend(void) {
-  const char *pc_Msg;
+  const char* pc_Msg;
 
   if (eFwupdMqttPortIsConnected() not_eq E_BOOL_TRUE) { return; } else { ; }
   if (eFwupdV2IdsOk() not_eq E_BOOL_TRUE) { return; } else { ; }
   pc_Msg = pcFwupdV2Status();
   if (pc_Msg not_eq ptrNULL) {
     if (prveBuildStatusTopic() not_eq E_BOOL_TRUE) { vFwupdV2StatusSent(); return; } else { ; }
-    if (eFwupdMqttPortPublish(caTopicStatus, (const uint8_t *)pc_Msg, ulFwupdStrLen(pc_Msg), 0U, E_BOOL_FALSE, prvvStatusDone) eq_eq E_BOOL_TRUE) {
+    if (eFwupdMqttPortPublish(caTopicStatus, (const uint8_t*)pc_Msg, ulFwupdStrLen(pc_Msg), 0U, E_BOOL_FALSE, prvvStatusDone) eq_eq E_BOOL_TRUE) {
       vFwupdV2StatusSent();
     } else { ; }
     return;
   } else { ; }
   pc_Msg = pcFwupdV2Req();
   if (pc_Msg not_eq ptrNULL) {
-    if (eFwupdMqttPortPublish(caTopicReq, (const uint8_t *)pc_Msg, ulFwupdStrLen(pc_Msg), 1U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
+    if (eFwupdMqttPortPublish(caTopicReq, (const uint8_t*)pc_Msg, ulFwupdStrLen(pc_Msg), 1U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
       vFwupdV2ReqSent();
     } else { ; }
   } else { ; }
@@ -49,14 +49,14 @@ static void prvvSend(void) {
 /*------------------------------------------------------------------------------
  * Visszahivasok (az MQTT-kliens feladatabol)
  *----------------------------------------------------------------------------*/
-static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len) {
+static void prvvOnInfo(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len) {
   (void)pc_topic;
   vFwupdV2Info(puc_data, ul_len);
 }
 /*----------------------------------------------------------------------------*/
 
 /* Foglalt darabpuffernel a darab elvesz; a kovetkezo req ujrakeri. */
-static void prvvOnData(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len) {
+static void prvvOnData(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len) {
   (void)pc_topic;
   (void)eFwupdV2Data(puc_data, ul_len);
 }
@@ -101,13 +101,13 @@ void vFwupdTransportAbort(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-const fwupd_v2_stat_t *pxFwupdMqttStat(void) {
+const fwupd_v2_stat_t* pxFwupdMqttStat(void) {
   return pxFwupdV2Stat();
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdTransportStatusText(fwupd_txt_t *px_txt) {
-  const char *pc_Flag;
+void vFwupdTransportStatusText(fwupd_txt_t* px_txt) {
+  const char* pc_Flag;
 
   if (eFwupdV2DlRunning() eq_eq E_BOOL_TRUE) { pc_Flag = "/run"; }
   else if (eDataSubAdded eq_eq E_BOOL_TRUE) { pc_Flag = "/sub"; }

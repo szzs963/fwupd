@@ -47,13 +47,13 @@ static uint32_t ulSubTime;
 static void prvvStatusDone(uint32_t ul_result);
 static E_BOOL_T prveBuildStatusTopic(void);
 static void prvvSend(void);
-static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len);
-static void prvvOnData(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len);
+static void prvvOnInfo(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len);
+static void prvvOnData(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len);
 static void prvvStopSub(void);
 void vFwupdTransportTask(void);
 void vFwupdTransportAbort(void);
-const fwupd_v2_stat_t *pxFwupdMqttStat(void);
-void vFwupdTransportStatusText(fwupd_txt_t *px_txt);
+const fwupd_v2_stat_t* pxFwupdMqttStat(void);
+void vFwupdTransportStatusText(fwupd_txt_t* px_txt);
 E_BOOL_T eFwupdTransportInit(void);
 
 #endif /* defined THIS_IS_FWUPD_MQTT */
@@ -64,7 +64,7 @@ E_BOOL_T eFwupdTransportInit(void);
  *----------------------------------------------------------------------------*/
 /* A szamlalok (a v2-menete; a konzol a vFwupdTransportStatusText()-en at
  * latja oket). */
-const fwupd_v2_stat_t *pxFwupdMqttStat(void);
+const fwupd_v2_stat_t* pxFwupdMqttStat(void);
 
 /*------------------------------------------------------------------------------
  * Variables

@@ -9,8 +9,8 @@
 #define fwupdDEVICE_ID_MAX    (15UL)   /* IPv4 pontozva: a data igy fer 1472 B-ba */
 #define fwupdT_POLL_MS        (5000UL)
 #define fwupdUDP_STEP_DONE    (1)
-extern const char *pcTestDevId;
-extern const char *pcTestHwId;
+extern const char* pcTestDevId;
+extern const char* pcTestHwId;
 #define fwupdDEVICE_ID()      (pcTestDevId)
 #define fwupdHW_ID()          (pcTestHwId)
 #endif

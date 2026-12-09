@@ -11,7 +11,7 @@ static uint32_t prvulSince(uint32_t ul_t) {
 }
 /*----------------------------------------------------------------------------*/
 
-static E_BOOL_T prveStartsWith(const uint8_t *puc_s, uint32_t ul_len, const char *pc_p) {
+static E_BOOL_T prveStartsWith(const uint8_t* puc_s, uint32_t ul_len, const char* pc_p) {
   uint32_t ul_I;
 
   for (ul_I = 0UL; pc_p[ul_I] not_eq (char)CHAR_CODE_NULL; ul_I++) {
@@ -22,7 +22,7 @@ static E_BOOL_T prveStartsWith(const uint8_t *puc_s, uint32_t ul_len, const char
 /*----------------------------------------------------------------------------*/
 
 /* Az uzenetben a "<kulcs>=" utani ertek kezdete (ptrNULL, ha nincs). */
-static const char *prvpcField(const char *pc_msg, const char *pc_key) {
+static const char* prvpcField(const char* pc_msg, const char* pc_key) {
   uint32_t ul_I;
   uint32_t ul_K;
 
@@ -32,12 +32,12 @@ static const char *prvpcField(const char *pc_msg, const char *pc_key) {
       if ((pc_key[ul_K] eq_eq (char)CHAR_CODE_NULL) and (pc_msg[ul_I + ul_K] eq_eq '=')) { return ptr(pc_msg[ul_I + ul_K + 1UL]); } else { ; }
     } else { ; }
   }
-  return (const char *)ptrNULL;
+  return (const char*)ptrNULL;
 }
 /*----------------------------------------------------------------------------*/
 
 /* A soron vegig: rajta van-e a "pc_v" ertek (a kovetkezo szokozig). */
-static E_BOOL_T prveValIs(const char *pc_val, const char *pc_v) {
+static E_BOOL_T prveValIs(const char* pc_val, const char* pc_v) {
   uint32_t ul_I;
 
   if (pc_val eq_eq ptrNULL) { return E_BOOL_FALSE; } else { ; }
@@ -48,7 +48,7 @@ static E_BOOL_T prveValIs(const char *pc_val, const char *pc_v) {
 }
 /*----------------------------------------------------------------------------*/
 
-static void prvvCopy(char *pc_dst, uint32_t ul_size, const uint8_t *puc_src, uint32_t ul_len) {
+static void prvvCopy(char* pc_dst, uint32_t ul_size, const uint8_t* puc_src, uint32_t ul_len) {
   uint32_t ul_I;
 
   if (ul_len >= ul_size) { ul_len = ul_size - 1UL; } else { ; }
@@ -75,7 +75,7 @@ static void prvvDataClear(void) {
 /*------------------------------------------------------------------------------
  * MQTT-visszahivasok (az MQTT-kliens feladatabol)
  *----------------------------------------------------------------------------*/
-static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len) {
+static void prvvOnInfo(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len) {
   (void)pc_topic;
   xStat.ulInfos++;
   if (ul_len > fwupdINFO_MAX) { return; } else { ; }
@@ -89,7 +89,7 @@ static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t u
 
 /* Csak az eszkoz celkepenek darabja, amig letolt; tele sornal eldobjuk (az
  * eszkoz a kovetkezo req-ben ujrakeri). */
-static void prvvOnData(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len) {
+static void prvvOnData(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len) {
   uint8_t uca_Img[4];
   uint32_t ul_Slot;
   char ca_Hex[9];
@@ -113,7 +113,7 @@ static void prvvOnData(const char *pc_topic, const uint8_t *puc_data, uint32_t u
  * Soros vonal: kerdes
  *----------------------------------------------------------------------------*/
 /* FWU <fajta>[ <tartalom>]*<crc>\r\n a caTx-be, es elkuldi. */
-static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char *pc_kind, const char *pc_content, uint32_t ul_contentLen) {
+static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char* pc_kind, const char* pc_content, uint32_t ul_contentLen) {
   fwupd_txt_t x_Txt;
   uint8_t uca_Crc[4];
   uint32_t ul_Crc;
@@ -127,7 +127,7 @@ static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char *pc_kind, const char *pc_con
     for (ul_I = 0UL; ul_I < ul_contentLen; ul_I++) { vFwupdTxtChar(ptr(x_Txt), pc_content[ul_I]); }
   } else { ; }
   if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
-  ul_Crc = ulFwupdCrc32(fwupdCRC_INIT, (const uint8_t *)caTx, ulFwupdStrLen(caTx));
+  ul_Crc = ulFwupdCrc32(fwupdCRC_INIT, (const uint8_t*)caTx, ulFwupdStrLen(caTx));
   uca_Crc[0] = (uint8_t)((ul_Crc >> 24) bitand 0xffUL);
   uca_Crc[1] = (uint8_t)((ul_Crc >> 16) bitand 0xffUL);
   uca_Crc[2] = (uint8_t)((ul_Crc >> 8) bitand 0xffUL);
@@ -137,7 +137,7 @@ static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char *pc_kind, const char *pc_con
   vFwupdTxtStr(ptr(x_Txt), "\r\n");
   if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { xStat.ulTrunc++; return E_BOOL_FALSE; } else { ; }
   ulTxLen = ulFwupdStrLen(caTx);
-  if (eFwupdRelayPortSend((const uint8_t *)caTx, ulTxLen) not_eq E_BOOL_TRUE) { return E_BOOL_FALSE; } else { ; }
+  if (eFwupdRelayPortSend((const uint8_t*)caTx, ulTxLen) not_eq E_BOOL_TRUE) { return E_BOOL_FALSE; } else { ; }
   eQ = e_q;
   eAwait = E_BOOL_TRUE;
   eBusyWait = E_BOOL_FALSE;
@@ -149,7 +149,7 @@ static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char *pc_kind, const char *pc_con
 /*----------------------------------------------------------------------------*/
 
 static void prvvResend(void) {
-  if (eFwupdRelayPortSend((const uint8_t *)caTx, ulTxLen) eq_eq E_BOOL_TRUE) { ulSentAt = ulFwupdPortMs(); } else { ; }
+  if (eFwupdRelayPortSend((const uint8_t*)caTx, ulTxLen) eq_eq E_BOOL_TRUE) { ulSentAt = ulFwupdPortMs(); } else { ; }
 }
 /*----------------------------------------------------------------------------*/
 
@@ -182,9 +182,9 @@ static void prvvDataPop(void) {
  *----------------------------------------------------------------------------*/
 /* Az eszkoz status-a: tovabbitjuk, es az allapota szerint kezeljuk a
  * data-t es a turelmet. */
-static void prvvOnStatus(const char *pc_msg) {
-  const char *pc_St;
-  const char *pc_Md5;
+static void prvvOnStatus(const char* pc_msg) {
+  const char* pc_St;
+  const char* pc_Md5;
   char ca_Hex[9];
   uint32_t ul_I;
 
@@ -218,7 +218,7 @@ static void prvvOnStatus(const char *pc_msg) {
 /*----------------------------------------------------------------------------*/
 
 /* Egy beerkezett sor (CR LF nelkul) */
-static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len) {
+static void prvvHandleLine(const uint8_t* puc_l, uint32_t ul_len) {
   uint8_t uca_Crc[4];
   uint32_t ul_Star;
   uint32_t ul_Crc;
@@ -278,7 +278,7 @@ static void prvvSerial(void) {
   uint32_t ul_N;
   uint32_t ul_I;
   uint32_t ul_L;
-  const char *pc_Id;
+  const char* pc_Id;
 
   /* bejovo bajtok */
   ul_N = ulFwupdRelayPortRead(uca_Buf, fwupdrelayREAD_STEP);
@@ -351,7 +351,7 @@ static void prvvSerial(void) {
   } else { ; }
   if (prvulSince(ulLastPoll) >= fwupdRELAY_T_POLL_MS) {
     ulLastPoll = ulFwupdPortMs();
-    (void)prveAsk(E_RELAY_Q_POLL, "poll", (const char *)ptrNULL, 0UL);
+    (void)prveAsk(E_RELAY_Q_POLL, "poll", (const char*)ptrNULL, 0UL);
   } else { ; }
 }
 /*----------------------------------------------------------------------------*/
@@ -385,13 +385,13 @@ static void prvvMqtt(void) {
   if (eFwupdV2IdValid(fwupdRELAY_DEVICE_ID(), fwupdDEVICE_ID_MAX) not_eq E_BOOL_TRUE) { return; } else { ; }
   if (eStatusDue eq_eq E_BOOL_TRUE) {
     if (prveBuildStatusTopic() not_eq E_BOOL_TRUE) { eStatusDue = E_BOOL_FALSE; return; } else { ; }
-    if (eFwupdMqttPortPublish(caTopicStatus, (const uint8_t *)caStatus, ulFwupdStrLen(caStatus), 0U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
+    if (eFwupdMqttPortPublish(caTopicStatus, (const uint8_t*)caStatus, ulFwupdStrLen(caStatus), 0U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
       eStatusDue = E_BOOL_FALSE;
       xStat.ulPubs++;
     } else { ; }
   }
   else if (eReqDue eq_eq E_BOOL_TRUE) {
-    if (eFwupdMqttPortPublish(caTopicReq, (const uint8_t *)caReq, ulFwupdStrLen(caReq), 1U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
+    if (eFwupdMqttPortPublish(caTopicReq, (const uint8_t*)caReq, ulFwupdStrLen(caReq), 1U, E_BOOL_FALSE, (fwupd_mqtt_pub_done_t)ptrNULL) eq_eq E_BOOL_TRUE) {
       eReqDue = E_BOOL_FALSE;
       xStat.ulPubs++;
     } else { ; }
@@ -415,12 +415,12 @@ void vFwupdRelayTask(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-const fwupd_relay_stat_t *pxFwupdRelayStat(void) {
+const fwupd_relay_stat_t* pxFwupdRelayStat(void) {
   return ptr(xStat);
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdRelayStatusText(fwupd_txt_t *px_txt) {
+void vFwupdRelayStatusText(fwupd_txt_t* px_txt) {
   vFwupdTxtStr(px_txt, "relay type=" fwupdRELAY_TYPE " dev=");
   if (eFwupdV2IdValid(fwupdRELAY_DEVICE_ID(), fwupdDEVICE_ID_MAX) eq_eq E_BOOL_TRUE) { vFwupdTxtStr(px_txt, fwupdRELAY_DEVICE_ID()); } else { vFwupdTxtStr(px_txt, "(none)"); }
   vFwupdTxtStr(px_txt, " card=");

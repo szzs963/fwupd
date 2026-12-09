@@ -6,7 +6,7 @@
 /*------------------------------------------------------------------------------
  * Szoveg
  *----------------------------------------------------------------------------*/
-void vFwupdTxtInit(fwupd_txt_t *px_txt, char *pc_buf, uint32_t ul_size) {
+void vFwupdTxtInit(fwupd_txt_t* px_txt, char* pc_buf, uint32_t ul_size) {
   px_txt->pcBuf = pc_buf;
   px_txt->ulSize = ul_size;
   px_txt->ulLen = 0UL;
@@ -15,7 +15,7 @@ void vFwupdTxtInit(fwupd_txt_t *px_txt, char *pc_buf, uint32_t ul_size) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdTxtChar(fwupd_txt_t *px_txt, char c_char) {
+void vFwupdTxtChar(fwupd_txt_t* px_txt, char c_char) {
   if ((px_txt->ulLen + 1UL) < px_txt->ulSize) {
     px_txt->pcBuf[px_txt->ulLen] = c_char;
     px_txt->ulLen++;
@@ -24,12 +24,12 @@ void vFwupdTxtChar(fwupd_txt_t *px_txt, char c_char) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdTxtStr(fwupd_txt_t *px_txt, const char *pc_str) {
+void vFwupdTxtStr(fwupd_txt_t* px_txt, const char* pc_str) {
   while (*pc_str not_eq (char)CHAR_CODE_NULL) { vFwupdTxtChar(px_txt, *pc_str); pc_str++; }
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdTxtDec(fwupd_txt_t *px_txt, uint32_t ul_value) {
+void vFwupdTxtDec(fwupd_txt_t* px_txt, uint32_t ul_value) {
   char ca_Dig[10];
   uint32_t ul_N;
 
@@ -39,7 +39,7 @@ void vFwupdTxtDec(fwupd_txt_t *px_txt, uint32_t ul_value) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdTxtHex(fwupd_txt_t *px_txt, const uint8_t *puc_data, uint32_t ul_len) {
+void vFwupdTxtHex(fwupd_txt_t* px_txt, const uint8_t* puc_data, uint32_t ul_len) {
   static const char cas_Hex[] = "0123456789abcdef";
   uint32_t ul_I;
 
@@ -53,15 +53,15 @@ void vFwupdTxtHex(fwupd_txt_t *px_txt, const uint8_t *puc_data, uint32_t ul_len)
 /*------------------------------------------------------------------------------
  * Mezok
  *----------------------------------------------------------------------------*/
-void vFwupdRdInit(fwupd_rd_t *px_rd, const char *pc_msg, uint32_t ul_len) {
+void vFwupdRdInit(fwupd_rd_t* px_rd, const char* pc_msg, uint32_t ul_len) {
   px_rd->pcPos = pc_msg;
   px_rd->pcEnd = pc_msg + ul_len;
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdRdField(fwupd_rd_t *px_rd, const char *pc_key, const char **ppc_val, uint32_t *pul_len) {
-  const char *pc_P;
-  const char *pc_V;
+E_BOOL_T eFwupdRdField(fwupd_rd_t* px_rd, const char* pc_key, const char** ppc_val, uint32_t* pul_len) {
+  const char* pc_P;
+  const char* pc_V;
 
   pc_P = px_rd->pcPos;
   while (*pc_key not_eq (char)CHAR_CODE_NULL) {
@@ -85,7 +85,7 @@ E_BOOL_T eFwupdRdField(fwupd_rd_t *px_rd, const char *pc_key, const char **ppc_v
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdRdAtEnd(const fwupd_rd_t *px_rd) {
+E_BOOL_T eFwupdRdAtEnd(const fwupd_rd_t* px_rd) {
   return (px_rd->pcPos >= px_rd->pcEnd) ? E_BOOL_TRUE : E_BOOL_FALSE;
 }
 /*----------------------------------------------------------------------------*/
@@ -98,7 +98,7 @@ static int32_t prvlHexDigit(char c_char) {
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdParseHex(const char *pc_val, uint32_t ul_valLen, uint8_t *puc_out, uint32_t ul_bytes) {
+E_BOOL_T eFwupdParseHex(const char* pc_val, uint32_t ul_valLen, uint8_t* puc_out, uint32_t ul_bytes) {
   uint32_t ul_I;
   int32_t l_Hi;
   int32_t l_Lo;
@@ -114,7 +114,7 @@ E_BOOL_T eFwupdParseHex(const char *pc_val, uint32_t ul_valLen, uint8_t *puc_out
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdParseDec(const char *pc_val, uint32_t ul_valLen, uint32_t *pul_out) {
+E_BOOL_T eFwupdParseDec(const char* pc_val, uint32_t ul_valLen, uint32_t* pul_out) {
   uint32_t ul_I;
   uint32_t ul_V;
 
@@ -140,7 +140,7 @@ static int32_t prvlB64Digit(char c_char) {
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdBase64Decode(const char *pc_val, uint32_t ul_valLen, uint8_t *puc_out, uint32_t ul_outSize, uint32_t *pul_outLen) {
+E_BOOL_T eFwupdBase64Decode(const char* pc_val, uint32_t ul_valLen, uint8_t* puc_out, uint32_t ul_outSize, uint32_t* pul_outLen) {
   uint32_t ul_I;
   uint32_t ul_J;
   uint32_t ul_Pad;
@@ -179,14 +179,14 @@ E_BOOL_T eFwupdBase64Decode(const char *pc_val, uint32_t ul_valLen, uint8_t *puc
  * CRC-32/MPEG-2, bitenkent ("123456789" -> 0x0376E6E7). Folytathato: a
  * kovetkezo hivas ul_crc-je az elozo eredmenye.
  *----------------------------------------------------------------------------*/
-uint32_t ulFwupdCrc32(uint32_t ul_crc, const uint8_t *puc_data, uint32_t ul_len) {
+uint32_t ulFwupdCrc32(uint32_t ul_crc, const uint8_t* puc_data, uint32_t ul_len) {
   uint32_t ul_I;
   uint32_t ul_B;
 
   for (ul_I = 0UL; ul_I < ul_len; ul_I++) {
-    ul_crc ^= ((uint32_t)puc_data[ul_I] << 24);
+    ul_crc xor_eq ((uint32_t)puc_data[ul_I] << 24);
     for (ul_B = 0UL; ul_B < 8UL; ul_B++) {
-      if ((ul_crc bitand 0x80000000UL) not_eq 0UL) { ul_crc = (ul_crc << 1) ^ fwupdCRC_POLY; }
+      if ((ul_crc bitand 0x80000000UL) not_eq 0UL) { ul_crc = (ul_crc << 1) xor fwupdCRC_POLY; }
       else { ul_crc <<= 1; }
     }
   }
@@ -194,7 +194,7 @@ uint32_t ulFwupdCrc32(uint32_t ul_crc, const uint8_t *puc_data, uint32_t ul_len)
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdBytesEq(const uint8_t *puc_a, const uint8_t *puc_b, uint32_t ul_len) {
+E_BOOL_T eFwupdBytesEq(const uint8_t* puc_a, const uint8_t* puc_b, uint32_t ul_len) {
   uint32_t ul_I;
 
   for (ul_I = 0UL; ul_I < ul_len; ul_I++) {
@@ -204,14 +204,14 @@ E_BOOL_T eFwupdBytesEq(const uint8_t *puc_a, const uint8_t *puc_b, uint32_t ul_l
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdBytesCopy(uint8_t *puc_dst, const uint8_t *puc_src, uint32_t ul_len) {
+void vFwupdBytesCopy(uint8_t* puc_dst, const uint8_t* puc_src, uint32_t ul_len) {
   uint32_t ul_I;
 
   for (ul_I = 0UL; ul_I < ul_len; ul_I++) { puc_dst[ul_I] = puc_src[ul_I]; }
 }
 /*----------------------------------------------------------------------------*/
 
-uint32_t ulFwupdStrLen(const char *pc_str) {
+uint32_t ulFwupdStrLen(const char* pc_str) {
   uint32_t ul_N;
 
   ul_N = 0UL;

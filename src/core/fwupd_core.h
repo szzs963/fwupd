@@ -85,7 +85,7 @@ typedef struct {
 /*------------------------------------------------------------------------------
  * Constants
  *----------------------------------------------------------------------------*/
-static const char * const pcaStateName[] = {
+static const char* const pcaStateName[] = {
   "init", "idle", "erase", "dl", "verify", "baderase", "reboot"
 };
 
@@ -153,36 +153,36 @@ static char caWhy[12];
  * Prototypes
  *----------------------------------------------------------------------------*/
 static void prvvSetState(E_FWUPD_ST_T e_state);
-static void prvvSetWhy(const char *pc_why);
+static void prvvSetWhy(const char* pc_why);
 static void prvvSetGot(uint32_t ul_idx);
-static E_BOOL_T prveIsBad(const uint8_t *puc_id, const uint8_t *puc_sig);
-static void prvvAddBad(E_BAD_KIND_T e_kind, const uint8_t *puc_id, const uint8_t *puc_sig);
-static void prvvRejectTarget(const uint8_t *puc_id, const char *pc_why);
+static E_BOOL_T prveIsBad(const uint8_t* puc_id, const uint8_t* puc_sig);
+static void prvvAddBad(E_BAD_KIND_T e_kind, const uint8_t* puc_id, const uint8_t* puc_sig);
+static void prvvRejectTarget(const uint8_t* puc_id, const char* pc_why);
 static E_BOOL_T prveChunkOk(uint32_t ul_chunk);
-E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer);
-void vFwupdCoreAbort(const char *pc_why);
+E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t* px_offer);
+void vFwupdCoreAbort(const char* pc_why);
 void vFwupdCoreRebootSent(void);
-uint8_t *pucFwupdCoreChunkBuf(void);
+uint8_t* pucFwupdCoreChunkBuf(void);
 uint32_t ulFwupdCoreChunkLen(uint32_t ul_idx);
 E_BOOL_T eFwupdCoreHave(uint32_t ul_idx);
 E_FWUPD_CHUNK_T eFwupdCoreChunkPut(uint32_t ul_idx, uint32_t ul_len);
 static E_FWUPD_RES_T prveWriteStep(void);
-static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T *pe_sigBad);
+static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T* pe_sigBad);
 static E_FWUPD_RES_T prveEraseStep(void);
 E_FWUPD_EV_T eFwupdCoreStep(void);
 E_FWUPD_ST_T eFwupdCoreState(void);
-const char *pcFwupdCoreStateName(void);
-const uint8_t *pucFwupdCoreTargetId(void);
-const char *pcFwupdCoreTargetVer(void);
+const char* pcFwupdCoreStateName(void);
+const uint8_t* pucFwupdCoreTargetId(void);
+const char* pcFwupdCoreTargetVer(void);
 E_BOOL_T eFwupdCoreTargetValid(void);
 uint32_t ulFwupdCoreLen(void);
 uint32_t ulFwupdCoreChunk(void);
 uint32_t ulFwupdCoreChunkCount(void);
 uint32_t ulFwupdCoreGotBytes(void);
 uint32_t ulFwupdCoreGotChunks(void);
-const char *pcFwupdCoreWhy(void);
-const fwupd_core_stat_t *pxFwupdCoreStat(void);
-E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id);
+const char* pcFwupdCoreWhy(void);
+const fwupd_core_stat_t* pxFwupdCoreStat(void);
+E_BOOL_T eFwupdCoreOwnId(uint8_t* puc_id);
 void vFwupdCoreSetQuietFn(E_BOOL_T (*e_quiet)(void));
 void vFwupdCoreSetStepDoneFn(void (*v_done)(void));
 E_BOOL_T eFwupdCoreStartupDone(void);
@@ -205,14 +205,14 @@ void vFwupdCoreSetStepDoneFn(void (*v_done)(void));
  * vissza, amit a torles zavarna (pl. LAN-kartya: RDY, GOOSE; D-008). */
 E_BOOL_T eFwupdCoreStartupDone(void);
 
-E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer);
-void vFwupdCoreAbort(const char *pc_why);
+E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t* px_offer);
+void vFwupdCoreAbort(const char* pc_why);
 E_FWUPD_EV_T eFwupdCoreStep(void);
 void vFwupdCoreRebootSent(void);
 
 /* A darab puffere (fwupdCHUNK_MAX bajt); ptrNULL, ha nem letoltes allapot
  * vagy a puffer foglalt (az elozo darab beirasa tart). */
-uint8_t *pucFwupdCoreChunkBuf(void);
+uint8_t* pucFwupdCoreChunkBuf(void);
 /* A pufferbe dekodolt darab atadasa; a CRC-t a szallitas ellenorizte. */
 E_FWUPD_CHUNK_T eFwupdCoreChunkPut(uint32_t ul_idx, uint32_t ul_len);
 /* Az ul_idx. darab elvart hossza (0, ha nincs ilyen darab). */
@@ -220,18 +220,18 @@ uint32_t ulFwupdCoreChunkLen(uint32_t ul_idx);
 E_BOOL_T eFwupdCoreHave(uint32_t ul_idx);
 
 E_FWUPD_ST_T eFwupdCoreState(void);
-const char *pcFwupdCoreStateName(void);
-const uint8_t *pucFwupdCoreTargetId(void);
-const char *pcFwupdCoreTargetVer(void);
+const char* pcFwupdCoreStateName(void);
+const uint8_t* pucFwupdCoreTargetId(void);
+const char* pcFwupdCoreTargetVer(void);
 E_BOOL_T eFwupdCoreTargetValid(void);
 uint32_t ulFwupdCoreLen(void);
 uint32_t ulFwupdCoreChunk(void);
 uint32_t ulFwupdCoreChunkCount(void);
 uint32_t ulFwupdCoreGotBytes(void);
 uint32_t ulFwupdCoreGotChunks(void);
-E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id);
-const char *pcFwupdCoreWhy(void);
-const fwupd_core_stat_t *pxFwupdCoreStat(void);
+E_BOOL_T eFwupdCoreOwnId(uint8_t* puc_id);
+const char* pcFwupdCoreWhy(void);
+const fwupd_core_stat_t* pxFwupdCoreStat(void);
 
 /*------------------------------------------------------------------------------
  * Variables

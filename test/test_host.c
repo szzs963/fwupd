@@ -39,7 +39,7 @@ E_FWUPD_RES_T eFwupdPortErase(void) {
   iErases++;
   return E_FWUPD_RES_OK;
 }
-E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len) {
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t* puc_data, uint32_t ul_len) {
   uint32_t ul_I;
   if (iWriteBusy == 0) { iWriteBusy = 1; return E_FWUPD_RES_BUSY; }
   iWriteBusy = 0;
@@ -49,16 +49,16 @@ E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t
   }
   return E_FWUPD_RES_OK;
 }
-void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len) { memcpy(puc_data, &ucaStore[ul_ofs], ul_len); }
-E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len) {
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t* puc_data, uint32_t ul_len) { memcpy(puc_data, &ucaStore[ul_ofs], ul_len); }
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len) {
   return ((ul_len == ulImgLen) && (memcmp(puc_id, ucaImgId, 16) == 0) && (memcmp(ucaStore, ucaImg, ul_len) == 0)) ? E_FWUPD_RES_OK : E_FWUPD_RES_ERR;
 }
-E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id) { memcpy(puc_id, ucaOwn, 16); return E_BOOL_TRUE; }
+E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id) { memcpy(puc_id, ucaOwn, 16); return E_BOOL_TRUE; }
 E_BOOL_T eFwupdPortStoreStale(void) { return E_BOOL_FALSE; }
-const char *pcFwupdPortVersion(void) { return "0.0.1"; }
+const char* pcFwupdPortVersion(void) { return "0.0.1"; }
 /* hamis alairas: a kep CRC-je az elso 4 bajtban, a tobbi nulla */
-void vFwupdPortSigStart(const uint8_t *puc_sig) { memcpy(ucaSigWant, puc_sig, 64); ulSigCrc = fwupdCRC_INIT; }
-void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len) { ulSigCrc = ulFwupdCrc32(ulSigCrc, puc_data, ul_len); }
+void vFwupdPortSigStart(const uint8_t* puc_sig) { memcpy(ucaSigWant, puc_sig, 64); ulSigCrc = fwupdCRC_INIT; }
+void vFwupdPortSigAdd(const uint8_t* puc_data, uint32_t ul_len) { ulSigCrc = ulFwupdCrc32(ulSigCrc, puc_data, ul_len); }
 E_BOOL_T eFwupdPortSigFinish(void) {
   uint8_t uca_S[64] = { 0 };
   memcpy(uca_S, &ulSigCrc, 4);
@@ -70,9 +70,9 @@ void vFwupdPortReset(void) { iReset = 1; }
 /*------------------------------------------------------------------------------
  * Hamis MQTT
  *----------------------------------------------------------------------------*/
-const char *pcTestDevId = "10.0.0.5";
-const char *pcTestHwId = "MG-FgA8AANRNTIxODMy";
-static fwupd_mqtt_sub_t *pxaSubs[4];
+const char* pcTestDevId = "10.0.0.5";
+const char* pcTestHwId = "MG-FgA8AANRNTIxODMy";
+static fwupd_mqtt_sub_t* pxaSubs[4];
 static fwupd_mqtt_pub_done_t vPendingDone;
 static char caLastStatusTopic[100];
 static int iPendingDone;
@@ -84,16 +84,16 @@ static int iReqs;
 static int iSubAdds;
 static int iSubRemoves;
 
-void vFwupdMqttPortSubscribe(fwupd_mqtt_sub_t *px_sub) {
+void vFwupdMqttPortSubscribe(fwupd_mqtt_sub_t* px_sub) {
   int i;
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { return; } }
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == NULL) { pxaSubs[i] = px_sub; iSubAdds++; return; } }
 }
-void vFwupdMqttPortUnsubscribe(fwupd_mqtt_sub_t *px_sub) {
+void vFwupdMqttPortUnsubscribe(fwupd_mqtt_sub_t* px_sub) {
   int i;
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { pxaSubs[i] = NULL; iSubRemoves++; } }
 }
-E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len, uint8_t uc_qos, E_BOOL_T e_retain, fwupd_mqtt_pub_done_t v_done) {
+E_BOOL_T eFwupdMqttPortPublish(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len, uint8_t uc_qos, E_BOOL_T e_retain, fwupd_mqtt_pub_done_t v_done) {
   (void)uc_qos; (void)e_retain;
   if (iPendingDone) { return E_BOOL_FALSE; }
   if (strstr(pc_topic, "/status")) {
@@ -106,7 +106,7 @@ E_BOOL_T eFwupdMqttPortPublish(const char *pc_topic, const uint8_t *puc_data, ui
   iPendingDone = 1;
   return E_BOOL_TRUE;
 }
-E_BOOL_T eFwupdMqttPortIsSubscribed(const fwupd_mqtt_sub_t *px_sub) {
+E_BOOL_T eFwupdMqttPortIsSubscribed(const fwupd_mqtt_sub_t* px_sub) {
   int i;
   for (i = 0; i < 4; i++) { if (pxaSubs[i] == px_sub) { return E_BOOL_TRUE; } }
   return E_BOOL_FALSE;
@@ -115,11 +115,11 @@ E_BOOL_T eFwupdMqttPortIsConnected(void) { return E_BOOL_TRUE; }
 E_BOOL_T eFwupdMqttPortIsIdle(void) { return E_BOOL_TRUE; }
 uint32_t ulFwupdMqttPortRxMax(void) { return 2048; }
 
-static int iDeliver(const char *pc_topic, const char *pc_msg) {
+static int iDeliver(const char* pc_topic, const char* pc_msg) {
   int i;
   for (i = 0; i < 4; i++) {
     if (pxaSubs[i] && (strcmp(pxaSubs[i]->pcFilter, pc_topic) == 0)) {
-      pxaSubs[i]->vReceive(pc_topic, (const uint8_t *)pc_msg, (uint32_t)strlen(pc_msg));
+      pxaSubs[i]->vReceive(pc_topic, (const uint8_t*)pc_msg, (uint32_t)strlen(pc_msg));
       return 1;
     }
   }
@@ -138,11 +138,11 @@ static int iDropPct;
 static int iCorruptPct;
 static int iSilent;               /* a szerver nem kuld darabot */
 
-static void vHex(char *pc_out, const uint8_t *puc, uint32_t n) {
+static void vHex(char* pc_out, const uint8_t* puc, uint32_t n) {
   uint32_t i;
   for (i = 0; i < n; i++) { sprintf(pc_out + (2 * i), "%02x", puc[i]); }
 }
-static void vB64(char *pc_out, const uint8_t *puc, uint32_t n) {
+static void vB64(char* pc_out, const uint8_t* puc, uint32_t n) {
   static const char t[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   uint32_t i, o = 0;
   for (i = 0; i < n; i += 3) {
@@ -156,7 +156,7 @@ static void vB64(char *pc_out, const uint8_t *puc, uint32_t n) {
   }
   pc_out[o] = 0;
 }
-static const char *pcSrvVer = "1.2.3";
+static const char* pcSrvVer = "1.2.3";
 static void vSrvInfo(void) {
   char ca_Msg[400], ca_Id[33], ca_Sig[129];
   vHex(ca_Id, ucaImgId, 16);
@@ -167,7 +167,7 @@ static void vSrvInfo(void) {
 }
 static void vSrvReq(void) {
   char ca_Id[33], ca_Want[200];
-  const char *pc_M;
+  const char* pc_M;
   uint32_t ul_From, ul_I, ul_N;
   iReqNew = 0;
   vHex(ca_Id, ucaImgId, 16);
@@ -254,7 +254,7 @@ static void vRun(uint32_t ul_ms) {
     vFwupdTransportTask();
   }
 }
-static int iHasStatus(const char *pc_s) {
+static int iHasStatus(const char* pc_s) {
   int i;
   for (i = 0; i < iStatusN; i++) { if (strstr(caStatusLog[i], pc_s)) { return 1; } }
   return 0;
@@ -267,7 +267,7 @@ int main(void) {
   memset(ucaOwn, 0x11, 16);
 
   printf("egysegek\n");
-  CHECK(ulFwupdCrc32(fwupdCRC_INIT, (const uint8_t *)"123456789", 9) == 0x0376E6E7UL);
+  CHECK(ulFwupdCrc32(fwupdCRC_INIT, (const uint8_t*)"123456789", 9) == 0x0376E6E7UL);
   CHECK(eFwupdBase64Decode("TWFu", 4, uca_Out, 16, &ul_Len) == E_BOOL_TRUE && ul_Len == 3 && memcmp(uca_Out, "Man", 3) == 0);
   CHECK(eFwupdBase64Decode("TWE=", 4, uca_Out, 16, &ul_Len) == E_BOOL_TRUE && ul_Len == 2 && memcmp(uca_Out, "Ma", 2) == 0);
   CHECK(eFwupdBase64Decode("TQ==", 4, uca_Out, 16, &ul_Len) == E_BOOL_TRUE && ul_Len == 1 && uca_Out[0] == 'M');

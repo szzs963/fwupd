@@ -79,8 +79,8 @@ static uint32_t ulWinEnd;
 
 /* kuldes */
 static char caStatus[160UL + fwupdHW_ID_MAX];
-static const char *pcInfoWhy = "-";   /* az utolso nem ertelmezheto info hibas mezoje */
-static const char *pcInfoTry = "-";   /* az ertelmezes eppen vizsgalt mezoje */
+static const char* pcInfoWhy = "-";   /* az utolso nem ertelmezheto info hibas mezoje */
+static const char* pcInfoTry = "-";   /* az ertelmezes eppen vizsgalt mezoje */
 static E_BOOL_T eStatusDue;
 static E_BOOL_T eRebootQueued;   /* az st=reboot kuldese elindult */
 /* "p=2 id=" 7, eszkozazonosito, " md5=" 5+32, " chunk=" 7+4, " from=" 6+10, " miss=" 6, bitterkep, lezaro */
@@ -96,29 +96,29 @@ static fwupd_v2_stat_t xStat;
  * Prototypes
  *----------------------------------------------------------------------------*/
 static uint32_t prvulSince(uint32_t ul_t);
-static void prvvPutLe(uint8_t *puc_p, uint32_t ul_v, uint32_t ul_n);
-static E_BOOL_T prveIdOk(const char *pc_id, uint32_t ul_max);
-E_BOOL_T eFwupdV2IdValid(const char *pc_id, uint32_t ul_max);
+static void prvvPutLe(uint8_t* puc_p, uint32_t ul_v, uint32_t ul_n);
+static E_BOOL_T prveIdOk(const char* pc_id, uint32_t ul_max);
+E_BOOL_T eFwupdV2IdValid(const char* pc_id, uint32_t ul_max);
 E_BOOL_T eFwupdV2IdsOk(void);
-static void prvvStatus(const char *pc_st, const char *pc_why);
-const char *pcFwupdV2Status(void);
+static void prvvStatus(const char* pc_st, const char* pc_why);
+const char* pcFwupdV2Status(void);
 void vFwupdV2StatusSent(void);
 void vFwupdV2StatusDone(void);
 static E_BOOL_T prveBuildReq(void);
 static E_BOOL_T prveWindowDone(void);
-const char *pcFwupdV2Req(void);
+const char* pcFwupdV2Req(void);
 void vFwupdV2ReqSent(void);
-static E_BOOL_T prveParseInfo(fwupd_offer_t *px_offer);
+static E_BOOL_T prveParseInfo(fwupd_offer_t* px_offer);
 static void prvvOnInfoTask(void);
-void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len);
-E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t *puc_data, uint32_t ul_len);
+void vFwupdV2Info(const uint8_t* puc_data, uint32_t ul_len);
+E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t* puc_data, uint32_t ul_len);
 E_BOOL_T eFwupdV2WantData(void);
 void vFwupdV2DlReady(void);
 E_BOOL_T eFwupdV2DlRunning(void);
 void vFwupdV2Step(void);
-const fwupd_v2_stat_t *pxFwupdV2Stat(void);
+const fwupd_v2_stat_t* pxFwupdV2Stat(void);
 void vFwupdV2Trunc(void);
-void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag);
+void vFwupdV2StatusText(fwupd_txt_t* px_txt, const char* pc_dlFlag);
 void vFwupdV2Init(void);
 
 #endif /* defined THIS_IS_FWUPD_V2 */
@@ -134,9 +134,9 @@ void vFwupdV2Init(void);
 void vFwupdV2Step(void);
 
 /* Az info tartalma (a hivas idejere ervenyes; a Step dolgozza fel). */
-void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len);
+void vFwupdV2Info(const uint8_t* puc_data, uint32_t ul_len);
 /* A data tartalma: dekodolas a mag puffereben, ellenorzes, atadas. */
-E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t *puc_data, uint32_t ul_len);
+E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t* puc_data, uint32_t ul_len);
 
 /* Igaz, ha a mag darabokat var (a szallitas ekkor nyitja meg a darabok utjat,
  * pl. az MQTT-n a data-feliratkozast). */
@@ -150,25 +150,25 @@ E_BOOL_T eFwupdV2DlRunning(void);
 E_BOOL_T eFwupdV2IdsOk(void);
 /* Igaz, ha pc_id ervenyes azonosito: 1..ul_max karakter az [A-Za-z0-9_.-]
  * halmazbol (lezaro nullaval). */
-E_BOOL_T eFwupdV2IdValid(const char *pc_id, uint32_t ul_max);
+E_BOOL_T eFwupdV2IdValid(const char* pc_id, uint32_t ul_max);
 
 /* A kuldesre varo status tartalma, vagy ptrNULL. A szallitas a kuldes
  * elfogadasakor a vFwupdV2StatusSent()-et, a kiment uzenet utan a
  * vFwupdV2StatusDone()-t hivja (az st=reboot utan ekkor indul ujra). */
-const char *pcFwupdV2Status(void);
+const char* pcFwupdV2Status(void);
 void vFwupdV2StatusSent(void);
 void vFwupdV2StatusDone(void);
 /* A kuldesre varo req tartalma (a hivaskor epul), vagy ptrNULL; az
  * elfogadasakor vFwupdV2ReqSent(). */
-const char *pcFwupdV2Req(void);
+const char* pcFwupdV2Req(void);
 void vFwupdV2ReqSent(void);
 
-const fwupd_v2_stat_t *pxFwupdV2Stat(void);
+const fwupd_v2_stat_t* pxFwupdV2Stat(void);
 /* A szallitas csonka uzenete (pl. a status topic nem fer el): trunc= szamlalo. */
 void vFwupdV2Trunc(void);
 /* Allapot a konzolhoz (tobb sor, CR LF-fel elvalasztva); pc_dlFlag a
  * szallitas jelzese az allapot utan (pl. "/run", "/sub", ""). */
-void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag);
+void vFwupdV2StatusText(fwupd_txt_t* px_txt, const char* pc_dlFlag);
 
 /*------------------------------------------------------------------------------
  * Variables

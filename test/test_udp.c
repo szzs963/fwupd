@@ -46,7 +46,7 @@ E_FWUPD_RES_T eFwupdPortErase(void) {
   iErases++;
   return E_FWUPD_RES_OK;
 }
-E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len) {
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t* puc_data, uint32_t ul_len) {
   uint32_t ul_I;
   if (iWriteBusy == 0) { iWriteBusy = 1; return E_FWUPD_RES_BUSY; }
   iWriteBusy = 0;
@@ -56,17 +56,17 @@ E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t
   }
   return E_FWUPD_RES_OK;
 }
-void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len) { memcpy(puc_data, &ucaStore[ul_ofs], ul_len); }
-E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len) {
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t* puc_data, uint32_t ul_len) { memcpy(puc_data, &ucaStore[ul_ofs], ul_len); }
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len) {
   return ((ul_len == ulImgLen) && (memcmp(puc_id, ucaImgId, 16) == 0) && (memcmp(ucaStore, ucaImg, ul_len) == 0)) ? E_FWUPD_RES_OK : E_FWUPD_RES_ERR;
 }
-E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id) { memcpy(puc_id, ucaOwn, 16); return E_BOOL_TRUE; }
+E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id) { memcpy(puc_id, ucaOwn, 16); return E_BOOL_TRUE; }
 static int iStale;
 E_BOOL_T eFwupdPortStoreStale(void) { return iStale ? E_BOOL_TRUE : E_BOOL_FALSE; }
-const char *pcFwupdPortVersion(void) { return "1.3.0"; }
+const char* pcFwupdPortVersion(void) { return "1.3.0"; }
 /* hamis alairas: a kep CRC-je az elso 4 bajtban, a tobbi nulla */
-void vFwupdPortSigStart(const uint8_t *puc_sig) { memcpy(ucaSigWant, puc_sig, 64); ulSigCrc = fwupdCRC_INIT; }
-void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len) { ulSigCrc = ulFwupdCrc32(ulSigCrc, puc_data, ul_len); }
+void vFwupdPortSigStart(const uint8_t* puc_sig) { memcpy(ucaSigWant, puc_sig, 64); ulSigCrc = fwupdCRC_INIT; }
+void vFwupdPortSigAdd(const uint8_t* puc_data, uint32_t ul_len) { ulSigCrc = ulFwupdCrc32(ulSigCrc, puc_data, ul_len); }
 E_BOOL_T eFwupdPortSigFinish(void) {
   uint8_t uca_S[64] = { 0 };
   memcpy(uca_S, &ulSigCrc, 4);
@@ -75,8 +75,8 @@ E_BOOL_T eFwupdPortSigFinish(void) {
 uint32_t ulFwupdPortMs(void) { return ulMs; }
 void vFwupdPortReset(void) { iReset = 1; }
 
-const char *pcTestDevId = "192.168.48.71";
-const char *pcTestHwId = "MG-UgA4ABdRNTQ3NjQ0";
+const char* pcTestDevId = "192.168.48.71";
+const char* pcTestHwId = "MG-UgA4ABdRNTQ3NjQ0";
 
 /*------------------------------------------------------------------------------
  * Hamis UDP-port
@@ -89,11 +89,11 @@ static int iStepDone;
 static int iMaxDgram;             /* a leghosszabb datagram a szervertol */
 static int iDropStatus;           /* a kovetkezo status elveszik, a kuldes megis sikeres (ARP) */
 #define NQ 4096
-static char *pcaToSrv[NQ];
+static char* pcaToSrv[NQ];
 static int iToSrvN;
 
-E_BOOL_T eFwupdUdpPortSend(const uint8_t *puc_data, uint32_t ul_len) {
-  char *p;
+E_BOOL_T eFwupdUdpPortSend(const uint8_t* puc_data, uint32_t ul_len) {
+  char* p;
   if (!iReady || (iToSrvN >= NQ)) { return E_BOOL_FALSE; }
   CHECK(ul_len <= 1472U);
   if (iDropStatus && (ul_len > 11U) && (memcmp(puc_data, "FWU status ", 11) == 0)) { iDropStatus = 0; return E_BOOL_TRUE; }
@@ -110,7 +110,7 @@ E_BOOL_T eFwupdUdpPortIsIdle(void) {
 uint32_t ulFwupdUdpPortRxMax(void) { return ulRxMax; }
 void vFwupdUdpPortEraseStepDone(void) { iStepDone++; }
 
-static void vB64(const uint8_t *p, uint32_t n, char *out) {
+static void vB64(const uint8_t* p, uint32_t n, char* out) {
   static const char a[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   uint32_t i, o = 0;
   for (i = 0; i + 2 < n; i += 3) {
@@ -121,7 +121,7 @@ static void vB64(const uint8_t *p, uint32_t n, char *out) {
   else if (n - i == 2) { out[o++] = a[p[i] >> 2]; out[o++] = a[((p[i] & 3) << 4) | (p[i + 1] >> 4)]; out[o++] = a[(p[i + 1] & 15) << 2]; out[o++] = '='; }
   out[o] = 0;
 }
-static void vHex(const uint8_t *p, uint32_t n, char *out) { uint32_t i; for (i = 0; i < n; i++) { sprintf(out + 2 * i, "%02x", p[i]); } }
+static void vHex(const uint8_t* p, uint32_t n, char* out) { uint32_t i; for (i = 0; i < n; i++) { sprintf(out + 2 * i, "%02x", p[i]); } }
 
 
 /*------------------------------------------------------------------------------
@@ -138,15 +138,15 @@ static int iPolls, iReqs, iDataSent;
 static char caFrom[64];           /* <tipus>/<id> az utolso kerdesbol */
 
 /* a kartyanak: ketszer (PRP), mindket peldany kulon veszhet */
-static void vToDev(const char *pc) {
+static void vToDev(const char* pc) {
   int k;
   if ((int)strlen(pc) > iMaxDgram) { iMaxDgram = (int)strlen(pc); }
   for (k = 0; k < 2; k++) {
     if ((rand() % 1000) < iLossPermille) { continue; }
-    vFwupdUdpReceive((const uint8_t *)pc, (uint32_t)strlen(pc));
+    vFwupdUdpReceive((const uint8_t*)pc, (uint32_t)strlen(pc));
   }
 }
-static void vMakeData(uint32_t ul_i, char *out) {
+static void vMakeData(uint32_t ul_i, char* out) {
   static char ca_B64[1400];
   uint8_t uca_H[22];
   uint32_t ul_Ofs = ul_i * ulChunk;
@@ -162,9 +162,9 @@ static void vMakeData(uint32_t ul_i, char *out) {
   vHex(ucaImgId, 4, ca_Img);
   sprintf(out, "FWU data %s p=2 img=%s i=%u crc=%08x d=%s", caFrom, ca_Img, ul_i, c, ca_B64);
 }
-static void vServerReq(const char *pc_req) {
-  const char *f = strstr(pc_req, "from=");
-  const char *m = strstr(pc_req, "miss=");
+static void vServerReq(const char* pc_req) {
+  const char* f = strstr(pc_req, "from=");
+  const char* m = strstr(pc_req, "miss=");
   uint32_t ul_From, i, b;
   if ((f == NULL) || (m == NULL)) { return; }
   ul_From = (uint32_t)strtoul(f + 5, NULL, 10);
@@ -181,7 +181,7 @@ static int iNextQueued(void) {
   return -1;
 }
 /* a kartya datagramjai (a felado cimere valaszol) */
-static void vServerRx(char *pc) {
+static void vServerRx(char* pc) {
   char ca_Kind[16];
   char ca_Out[1600];
   int n = 0;
@@ -207,7 +207,7 @@ static void vServerTick(void) {
   if (i >= 0) { ucaQueued[i] = 0; vMakeData((uint32_t)i, ca_D); vToDev(ca_D); iDataSent++; }
 }
 
-static int iLogHas(const char *pc) { int i; for (i = 0; i < iLogN; i++) { if (strstr(caLog[i], pc)) { return 1; } } return 0; }
+static int iLogHas(const char* pc) { int i; for (i = 0; i < iLogN; i++) { if (strstr(caLog[i], pc)) { return 1; } } return 0; }
 
 static void vSetupImage(uint32_t ul_len, uint32_t ul_chunk) {
   uint32_t i, crc;
@@ -271,16 +271,16 @@ int main(void) {
   printf("2. idegen es hibas datagramok: eldobva\n");
   vReset();
   {
-    const char *pc_A = "FWU info ethwan/192.168.48.71 p=2 v=1";
-    const char *pc_B = "FWU info ethlan/192.168.48.72 p=2 v=1";
-    const char *pc_C = "AT+SXIP?";
-    const char *pc_D = "FWU frob ethlan/192.168.48.71 x";
-    const char *pc_E = "FWU data ethlan/192.168.48.71";
-    vFwupdUdpReceive((const uint8_t *)pc_A, (uint32_t)strlen(pc_A));
-    vFwupdUdpReceive((const uint8_t *)pc_B, (uint32_t)strlen(pc_B));
-    vFwupdUdpReceive((const uint8_t *)pc_C, (uint32_t)strlen(pc_C));
-    vFwupdUdpReceive((const uint8_t *)pc_D, (uint32_t)strlen(pc_D));
-    vFwupdUdpReceive((const uint8_t *)pc_E, (uint32_t)strlen(pc_E));
+    const char* pc_A = "FWU info ethwan/192.168.48.71 p=2 v=1";
+    const char* pc_B = "FWU info ethlan/192.168.48.72 p=2 v=1";
+    const char* pc_C = "AT+SXIP?";
+    const char* pc_D = "FWU frob ethlan/192.168.48.71 x";
+    const char* pc_E = "FWU data ethlan/192.168.48.71";
+    vFwupdUdpReceive((const uint8_t*)pc_A, (uint32_t)strlen(pc_A));
+    vFwupdUdpReceive((const uint8_t*)pc_B, (uint32_t)strlen(pc_B));
+    vFwupdUdpReceive((const uint8_t*)pc_C, (uint32_t)strlen(pc_C));
+    vFwupdUdpReceive((const uint8_t*)pc_D, (uint32_t)strlen(pc_D));
+    vFwupdUdpReceive((const uint8_t*)pc_E, (uint32_t)strlen(pc_E));
     CHECK(pxFwupdUdpStat()->ulNotMine == 2);
     CHECK(pxFwupdUdpStat()->ulFmtErr >= 3);
   }

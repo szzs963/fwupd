@@ -15,7 +15,7 @@
  * (eFwupdSerialLine()); a valasz a vonalra megy (eFwupdSerialPortSend()).
  *
  * Az eszkozazonositot a gazda adja (FWU id); a projekt fwupd_config.h-jaban:
- *   const char *pcFwupdSerialDeviceId(void);
+ *   const char* pcFwupdSerialDeviceId(void);
  *   #define fwupdDEVICE_ID()  pcFwupdSerialDeviceId()
  *----------------------------------------------------------------------------*/
 
@@ -84,17 +84,17 @@ static fwupd_serial_stat_t xSer;
  *----------------------------------------------------------------------------*/
 static E_BOOL_T prveErasing(void);
 static E_BOOL_T prveQuiet(void);
-static E_BOOL_T prveSendLine(const char *pc_kind, const char *pc_content);
+static E_BOOL_T prveSendLine(const char* pc_kind, const char* pc_content);
 static void prvvReplyNext(void);
-static E_BOOL_T prveIs(const uint8_t *puc_s, uint32_t ul_len, const char *pc_word);
-static E_BOOL_T prveSetId(const uint8_t *puc_v, uint32_t ul_len);
-static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len);
+static E_BOOL_T prveIs(const uint8_t* puc_s, uint32_t ul_len, const char* pc_word);
+static E_BOOL_T prveSetId(const uint8_t* puc_v, uint32_t ul_len);
+static void prvvHandleLine(const uint8_t* puc_l, uint32_t ul_len);
 void vFwupdTransportTask(void);
-E_BOOL_T eFwupdSerialLine(const uint8_t *puc_line, uint32_t ul_len);
+E_BOOL_T eFwupdSerialLine(const uint8_t* puc_line, uint32_t ul_len);
 void vFwupdTransportAbort(void);
-const char *pcFwupdSerialDeviceId(void);
-const fwupd_serial_stat_t *pxFwupdSerialStat(void);
-void vFwupdTransportStatusText(fwupd_txt_t *px_txt);
+const char* pcFwupdSerialDeviceId(void);
+const fwupd_serial_stat_t* pxFwupdSerialStat(void);
+void vFwupdTransportStatusText(fwupd_txt_t* px_txt);
 E_BOOL_T eFwupdTransportInit(void);
 
 #endif /* defined THIS_IS_FWUPD_SERIAL */
@@ -104,12 +104,12 @@ E_BOOL_T eFwupdTransportInit(void);
  * Prototypes
  *----------------------------------------------------------------------------*/
 /* Az eszkozazonosito, amelyet a gazda adott ("", amig nem adott). */
-const char *pcFwupdSerialDeviceId(void);
+const char* pcFwupdSerialDeviceId(void);
 /* Egy beerkezett FWU-sor kivulrol: CLI-s porton az FWU parancs adja at
  * (fwupdSERIAL_CLI). A teljes sor az "FWU " elotaggal, CR LF nelkul. Hamis,
  * ha az elozo valasz meg megy: a hivo kesobb ismetli. */
-E_BOOL_T eFwupdSerialLine(const uint8_t *puc_line, uint32_t ul_len);
-const fwupd_serial_stat_t *pxFwupdSerialStat(void);
+E_BOOL_T eFwupdSerialLine(const uint8_t* puc_line, uint32_t ul_len);
+const fwupd_serial_stat_t* pxFwupdSerialStat(void);
 
 /*------------------------------------------------------------------------------
  * Variables

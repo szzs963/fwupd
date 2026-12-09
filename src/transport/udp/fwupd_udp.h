@@ -64,15 +64,15 @@ static fwupd_udp_stat_t xUdp;
  * Prototypes
  *----------------------------------------------------------------------------*/
 static void prvvStepDone(void);
-static E_BOOL_T prveSend(const char *pc_kind, const char *pc_content);
-static E_BOOL_T prveIs(const uint8_t *puc_s, uint32_t ul_len, const char *pc_word);
-static E_BOOL_T prveIsMe(const uint8_t *puc_s, uint32_t ul_len);
+static E_BOOL_T prveSend(const char* pc_kind, const char* pc_content);
+static E_BOOL_T prveIs(const uint8_t* puc_s, uint32_t ul_len, const char* pc_word);
+static E_BOOL_T prveIsMe(const uint8_t* puc_s, uint32_t ul_len);
 static void prvvSendNext(void);
-void vFwupdUdpReceive(const uint8_t *puc_data, uint32_t ul_len);
+void vFwupdUdpReceive(const uint8_t* puc_data, uint32_t ul_len);
 void vFwupdTransportTask(void);
 void vFwupdTransportAbort(void);
-const fwupd_udp_stat_t *pxFwupdUdpStat(void);
-void vFwupdTransportStatusText(fwupd_txt_t *px_txt);
+const fwupd_udp_stat_t* pxFwupdUdpStat(void);
+void vFwupdTransportStatusText(fwupd_txt_t* px_txt);
 E_BOOL_T eFwupdTransportInit(void);
 
 #endif /* defined THIS_IS_FWUPD_UDP */
@@ -83,8 +83,8 @@ E_BOOL_T eFwupdTransportInit(void);
  *----------------------------------------------------------------------------*/
 /* Egy datagram a szerver felol (a projekt veteli visszahivasabol). Az adat a
  * hivas idejere ervenyes. */
-void vFwupdUdpReceive(const uint8_t *puc_data, uint32_t ul_len);
-const fwupd_udp_stat_t *pxFwupdUdpStat(void);
+void vFwupdUdpReceive(const uint8_t* puc_data, uint32_t ul_len);
+const fwupd_udp_stat_t* pxFwupdUdpStat(void);
 
 /*------------------------------------------------------------------------------
  * Variables

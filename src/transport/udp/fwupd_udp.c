@@ -16,7 +16,7 @@ static void prvvStepDone(void) {
 /*----------------------------------------------------------------------------*/
 
 /* Egy datagram: FWU <fajta> <tipus>/<id>[ <tartalom>]. Hamis, ha nem ment ki. */
-static E_BOOL_T prveSend(const char *pc_kind, const char *pc_content) {
+static E_BOOL_T prveSend(const char* pc_kind, const char* pc_content) {
   fwupd_txt_t x_Txt;
 
   vFwupdTxtInit(ptr(x_Txt), caTx, (uint32_t)(sizeof caTx));
@@ -26,12 +26,12 @@ static E_BOOL_T prveSend(const char *pc_kind, const char *pc_content) {
   vFwupdTxtStr(ptr(x_Txt), fwupdDEVICE_ID());
   if (pc_content not_eq ptrNULL) { vFwupdTxtChar(ptr(x_Txt), ' '); vFwupdTxtStr(ptr(x_Txt), pc_content); } else { ; }
   if (x_Txt.eOverflow eq_eq E_BOOL_TRUE) { vFwupdV2Trunc(); return E_BOOL_FALSE; } else { ; }
-  if (eFwupdUdpPortSend((const uint8_t *)caTx, ulFwupdStrLen(caTx)) not_eq E_BOOL_TRUE) { xUdp.ulTxFail++; return E_BOOL_FALSE; } else { ; }
+  if (eFwupdUdpPortSend((const uint8_t*)caTx, ulFwupdStrLen(caTx)) not_eq E_BOOL_TRUE) { xUdp.ulTxFail++; return E_BOOL_FALSE; } else { ; }
   return E_BOOL_TRUE;
 }
 /*----------------------------------------------------------------------------*/
 
-static E_BOOL_T prveIs(const uint8_t *puc_s, uint32_t ul_len, const char *pc_word) {
+static E_BOOL_T prveIs(const uint8_t* puc_s, uint32_t ul_len, const char* pc_word) {
   uint32_t ul_I;
 
   for (ul_I = 0UL; ul_I < ul_len; ul_I++) {
@@ -42,7 +42,7 @@ static E_BOOL_T prveIs(const uint8_t *puc_s, uint32_t ul_len, const char *pc_wor
 /*----------------------------------------------------------------------------*/
 
 /* <tipus>/<eszkozazonosito>: a mienk-e */
-static E_BOOL_T prveIsMe(const uint8_t *puc_s, uint32_t ul_len) {
+static E_BOOL_T prveIsMe(const uint8_t* puc_s, uint32_t ul_len) {
   uint32_t ul_Slash;
 
   for (ul_Slash = 0UL; (ul_Slash < ul_len) and (puc_s[ul_Slash] not_eq (uint8_t)'/'); ul_Slash++) { ; }
@@ -55,7 +55,7 @@ static E_BOOL_T prveIsMe(const uint8_t *puc_s, uint32_t ul_len) {
 /* Lepesenkent legfeljebb egy datagram: status, req, vagy (letoltesen kivul)
  * poll. */
 static void prvvSendNext(void) {
-  const char *pc_Msg;
+  const char* pc_Msg;
 
   pc_Msg = pcFwupdV2Status();
   if (pc_Msg not_eq ptrNULL) {
@@ -69,7 +69,7 @@ static void prvvSendNext(void) {
   } else { ; }
   if (eFwupdCoreState() not_eq E_FWUPD_ST_IDLE) { return; } else { ; }
   if ((ePollDue eq_eq E_BOOL_TRUE) or ((ulFwupdPortMs() - ulLastPoll) >= fwupdT_POLL_MS)) {
-    if (prveSend("poll", (const char *)ptrNULL) eq_eq E_BOOL_TRUE) {
+    if (prveSend("poll", (const char*)ptrNULL) eq_eq E_BOOL_TRUE) {
       xUdp.ulPolls++;
       ePollDue = E_BOOL_FALSE;
       ulLastPoll = ulFwupdPortMs();
@@ -81,10 +81,10 @@ static void prvvSendNext(void) {
 /*------------------------------------------------------------------------------
  * Vetel (a projekt veteli visszahivasabol)
  *----------------------------------------------------------------------------*/
-void vFwupdUdpReceive(const uint8_t *puc_data, uint32_t ul_len) {
+void vFwupdUdpReceive(const uint8_t* puc_data, uint32_t ul_len) {
   uint32_t ul_KindEnd;
   uint32_t ul_DevEnd;
-  const uint8_t *puc_Val;
+  const uint8_t* puc_Val;
   uint32_t ul_ValLen;
   E_BOOL_T e_Info;
 
@@ -136,12 +136,12 @@ void vFwupdTransportAbort(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-const fwupd_udp_stat_t *pxFwupdUdpStat(void) {
+const fwupd_udp_stat_t* pxFwupdUdpStat(void) {
   return ptr(xUdp);
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdTransportStatusText(fwupd_txt_t *px_txt) {
+void vFwupdTransportStatusText(fwupd_txt_t* px_txt) {
   vFwupdV2StatusText(px_txt, (eFwupdV2DlRunning() eq_eq E_BOOL_TRUE) ? "/run" : "");
   vFwupdTxtStr(px_txt, "\r\nudp="); vFwupdTxtStr(px_txt, (eFwupdUdpPortIsReady() eq_eq E_BOOL_TRUE) ? "up" : "down");
   vFwupdTxtStr(px_txt, " rx="); vFwupdTxtDec(px_txt, xUdp.ulRx);

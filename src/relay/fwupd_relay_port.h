@@ -13,10 +13,10 @@
 #include "fwupd_defs.h"
 
 /* A beerkezett bajtok kiolvasasa: legfeljebb ul_max bajt; a szamuk. */
-uint32_t ulFwupdRelayPortRead(uint8_t *puc_buf, uint32_t ul_max);
+uint32_t ulFwupdRelayPortRead(uint8_t* puc_buf, uint32_t ul_max);
 /* Egy sor kuldese; a puffer a kuldes vegeig ervenyes marad. Hamis, ha az
  * elozo kuldes meg tart. */
-E_BOOL_T eFwupdRelayPortSend(const uint8_t *puc_data, uint32_t ul_len);
+E_BOOL_T eFwupdRelayPortSend(const uint8_t* puc_data, uint32_t ul_len);
 /* Igaz, ha az utolso kuldes minden bajtja kiment. */
 E_BOOL_T eFwupdRelayPortTxDone(void);
 /* Igaz: az eszkoz torolhet (a CPU-ja all, a beerkezo bajtjai elvesznek) vagy

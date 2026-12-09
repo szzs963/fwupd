@@ -12,7 +12,7 @@ static void prvvSetState(E_FWUPD_ST_T e_state) {
 }
 /*----------------------------------------------------------------------------*/
 
-static void prvvSetWhy(const char *pc_why) {
+static void prvvSetWhy(const char* pc_why) {
   uint32_t ul_I;
 
   ul_I = 0UL;
@@ -30,9 +30,9 @@ static void prvvSetGot(uint32_t ul_idx) {
 /*----------------------------------------------------------------------------*/
 
 /* puc_sig: a bejelentes alairasa, vagy ptrNULL, ha nincs */
-static E_BOOL_T prveIsBad(const uint8_t *puc_id, const uint8_t *puc_sig) {
+static E_BOOL_T prveIsBad(const uint8_t* puc_id, const uint8_t* puc_sig) {
   uint32_t ul_I;
-  fwupd_bad_t *px_B;
+  fwupd_bad_t* px_B;
 
   for (ul_I = 0UL; ul_I < fwupdBAD_MAX; ul_I++) {
     px_B = ptr(xaBad[ul_I]);
@@ -48,11 +48,11 @@ static E_BOOL_T prveIsBad(const uint8_t *puc_id, const uint8_t *puc_sig) {
 /*----------------------------------------------------------------------------*/
 
 /* puc_sig csak E_BAD_SIG-nel kell */
-static void prvvAddBad(E_BAD_KIND_T e_kind, const uint8_t *puc_id, const uint8_t *puc_sig) {
+static void prvvAddBad(E_BAD_KIND_T e_kind, const uint8_t* puc_id, const uint8_t* puc_sig) {
   uint32_t ul_I;
-  fwupd_bad_t *px_B;
+  fwupd_bad_t* px_B;
 
-  if (prveIsBad(puc_id, (e_kind eq_eq E_BAD_UNSIGNED) ? (const uint8_t *)ptrNULL : puc_sig) eq_eq E_BOOL_TRUE) {
+  if (prveIsBad(puc_id, (e_kind eq_eq E_BAD_UNSIGNED) ? (const uint8_t*)ptrNULL : puc_sig) eq_eq E_BOOL_TRUE) {
     if (e_kind not_eq E_BAD_ANY) { return; } else { ; }
   } else { ; }
   px_B = ptr(xaBad[ulBadNext]);
@@ -64,7 +64,7 @@ static void prvvAddBad(E_BAD_KIND_T e_kind, const uint8_t *puc_id, const uint8_t
 /*----------------------------------------------------------------------------*/
 
 /* Rossz bejelentes: a cel (a jelenteshez) az uj kep, de nem ervenyes. */
-static void prvvRejectTarget(const uint8_t *puc_id, const char *pc_why) {
+static void prvvRejectTarget(const uint8_t* puc_id, const char* pc_why) {
   eTgtValid = E_BOOL_FALSE;
   vFwupdBytesCopy(ucaTgtId, puc_id, 16UL);
   prvvSetWhy(pc_why);
@@ -84,7 +84,7 @@ static E_BOOL_T prveChunkOk(uint32_t ul_chunk) {
 /*------------------------------------------------------------------------------
  * A bejelentes
  *----------------------------------------------------------------------------*/
-E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer) {
+E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t* px_offer) {
   uint32_t ul_I;
   E_BOOL_T e_Dl;
 
@@ -94,7 +94,7 @@ E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer) {
     if (e_Dl eq_eq E_BOOL_TRUE) { vFwupdCoreAbort("own"); } else { ; }
     return E_FWUPD_OFFER_OWN;
   } else { ; }
-  if (prveIsBad(px_offer->ucaId, (px_offer->eHasSig eq_eq E_BOOL_TRUE) ? px_offer->ucaSig : (const uint8_t *)ptrNULL) eq_eq E_BOOL_TRUE) {
+  if (prveIsBad(px_offer->ucaId, (px_offer->eHasSig eq_eq E_BOOL_TRUE) ? px_offer->ucaSig : (const uint8_t*)ptrNULL) eq_eq E_BOOL_TRUE) {
     return E_FWUPD_OFFER_IGNORE;
   } else { ; }
   /* mar ezt toltjuk; az alairas a legujabb bejelentese (ugyanaz a kep ujra
@@ -103,7 +103,7 @@ E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer) {
       and (eFwupdBytesEq(px_offer->ucaId, ucaTgtId, 16UL) eq_eq E_BOOL_TRUE)) {
     if (px_offer->eHasSig eq_eq E_BOOL_TRUE) {
       vFwupdBytesCopy(ucaTgtSig, px_offer->ucaSig, 64UL);
-      vFwupdBytesCopy((uint8_t *)caTgtVer, (const uint8_t *)px_offer->caVer, (uint32_t)(sizeof caTgtVer));
+      vFwupdBytesCopy((uint8_t*)caTgtVer, (const uint8_t*)px_offer->caVer, (uint32_t)(sizeof caTgtVer));
     } else { ; }
     return E_FWUPD_OFFER_SAME;
   } else { ; }
@@ -113,21 +113,21 @@ E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer) {
   if (e_Dl eq_eq E_BOOL_TRUE) { vFwupdCoreAbort("newimg"); } else { ; }
   if ((px_offer->ulLen eq_eq 0UL) or (px_offer->ulLen > fwupdSTORE_SIZE)) {
     prvvRejectTarget(px_offer->ucaId, "len");
-    prvvAddBad(E_BAD_ANY, px_offer->ucaId, (const uint8_t *)ptrNULL);
+    prvvAddBad(E_BAD_ANY, px_offer->ucaId, (const uint8_t*)ptrNULL);
     return E_FWUPD_OFFER_BAD_LEN;
   } else { ; }
   if (prveChunkOk(px_offer->ulChunk) not_eq E_BOOL_TRUE) {
     prvvRejectTarget(px_offer->ucaId, "chunk");
-    prvvAddBad(E_BAD_ANY, px_offer->ucaId, (const uint8_t *)ptrNULL);
+    prvvAddBad(E_BAD_ANY, px_offer->ucaId, (const uint8_t*)ptrNULL);
     return E_FWUPD_OFFER_BAD_CHUNK;
   } else { ; }
   /* alairas nelkuli kepet nem toltunk le (D-009) */
   if (px_offer->eHasSig not_eq E_BOOL_TRUE) {
     prvvRejectTarget(px_offer->ucaId, "sig");
-    prvvAddBad(E_BAD_UNSIGNED, px_offer->ucaId, (const uint8_t *)ptrNULL);
+    prvvAddBad(E_BAD_UNSIGNED, px_offer->ucaId, (const uint8_t*)ptrNULL);
     return E_FWUPD_OFFER_BAD_SIG;
   } else { ; }
-  vFwupdBytesCopy((uint8_t *)caTgtVer, (const uint8_t *)px_offer->caVer, (uint32_t)(sizeof caTgtVer));
+  vFwupdBytesCopy((uint8_t*)caTgtVer, (const uint8_t*)px_offer->caVer, (uint32_t)(sizeof caTgtVer));
   /* Folytathato: ugyanaz a kep, ugyanazzal a darabmerettel es alairassal, a tar
    * erre van torolve, es a bitterkep a RAM-ban. */
   if ((eTgtValid eq_eq E_BOOL_TRUE) and (eFwupdBytesEq(px_offer->ucaId, ucaTgtId, 16UL) eq_eq E_BOOL_TRUE)
@@ -155,7 +155,7 @@ E_FWUPD_OFFER_T eFwupdCoreOffer(const fwupd_offer_t *px_offer) {
 /*----------------------------------------------------------------------------*/
 
 /* A letoltes abbahagyasa (a bitterkep marad: ugyanarra a kepre folytathato). */
-void vFwupdCoreAbort(const char *pc_why) {
+void vFwupdCoreAbort(const char* pc_why) {
   if (eState not_eq E_FWUPD_ST_DL) { return; } else { ; }
   /* a folyo beiras felbeszakadna: a reszben irt terulet csak torlessel javithato */
   if (eChunkFull eq_eq E_BOOL_TRUE) { eTgtValid = E_BOOL_FALSE; } else { ; }
@@ -174,9 +174,9 @@ void vFwupdCoreRebootSent(void) {
 /*------------------------------------------------------------------------------
  * Darabok
  *----------------------------------------------------------------------------*/
-uint8_t *pucFwupdCoreChunkBuf(void) {
-  if (eState not_eq E_FWUPD_ST_DL) { return (uint8_t *)ptrNULL; } else { ; }
-  if (eChunkFull eq_eq E_BOOL_TRUE) { xStat.ulBusy++; return (uint8_t *)ptrNULL; } else { ; }
+uint8_t* pucFwupdCoreChunkBuf(void) {
+  if (eState not_eq E_FWUPD_ST_DL) { return (uint8_t*)ptrNULL; } else { ; }
+  if (eChunkFull eq_eq E_BOOL_TRUE) { xStat.ulBusy++; return (uint8_t*)ptrNULL; } else { ; }
   return ucaChunk;
 }
 /*----------------------------------------------------------------------------*/
@@ -232,7 +232,7 @@ static E_FWUPD_RES_T prveWriteStep(void) {
  * Ed25519 a teljes kepre, ahogy a tarban all (D-009).
  * Visszateres: BUSY, amig tart; OK: jo kep; ERR: rossz (eSigBad szerint).
  *----------------------------------------------------------------------------*/
-static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T *pe_sigBad) {
+static E_FWUPD_RES_T prveVerifyStep(E_BOOL_T* pe_sigBad) {
   E_FWUPD_RES_T e_Res;
   uint32_t ul_N;
 
@@ -371,7 +371,7 @@ E_FWUPD_EV_T eFwupdCoreStep(void) {
       /* rossz azonosito: csak a masodik egymas utani hiba utan tiltva (az
        * elso lehet atviteli hiba, amelyet a CRC sem fogott meg) */
       if ((ulIdFailCnt not_eq 0UL) and (eFwupdBytesEq(ucaIdFail, ucaTgtId, 16UL) eq_eq E_BOOL_TRUE)) {
-        prvvAddBad(E_BAD_ANY, ucaTgtId, (const uint8_t *)ptrNULL);
+        prvvAddBad(E_BAD_ANY, ucaTgtId, (const uint8_t*)ptrNULL);
         ulIdFailCnt = 0UL;
       } else {
         vFwupdBytesCopy(ucaIdFail, ucaTgtId, 16UL);
@@ -401,20 +401,20 @@ E_FWUPD_EV_T eFwupdCoreStep(void) {
  * Lekerdezesek
  *----------------------------------------------------------------------------*/
 E_FWUPD_ST_T eFwupdCoreState(void) { return eState; }
-const char *pcFwupdCoreStateName(void) { return pcaStateName[eState]; }
-const uint8_t *pucFwupdCoreTargetId(void) { return ucaTgtId; }
-const char *pcFwupdCoreTargetVer(void) { return caTgtVer; }
+const char* pcFwupdCoreStateName(void) { return pcaStateName[eState]; }
+const uint8_t* pucFwupdCoreTargetId(void) { return ucaTgtId; }
+const char* pcFwupdCoreTargetVer(void) { return caTgtVer; }
 E_BOOL_T eFwupdCoreTargetValid(void) { return eTgtValid; }
 uint32_t ulFwupdCoreLen(void) { return ulTgtLen; }
 uint32_t ulFwupdCoreChunk(void) { return ulTgtChunk; }
 uint32_t ulFwupdCoreChunkCount(void) { return ulTgtChunks; }
 uint32_t ulFwupdCoreGotBytes(void) { return ulGotBytes; }
 uint32_t ulFwupdCoreGotChunks(void) { return ulGotChunks; }
-const char *pcFwupdCoreWhy(void) { return (caWhy[0] not_eq (char)CHAR_CODE_NULL) ? caWhy : "-"; }
-const fwupd_core_stat_t *pxFwupdCoreStat(void) { return ptr(xStat); }
+const char* pcFwupdCoreWhy(void) { return (caWhy[0] not_eq (char)CHAR_CODE_NULL) ? caWhy : "-"; }
+const fwupd_core_stat_t* pxFwupdCoreStat(void) { return ptr(xStat); }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdCoreOwnId(uint8_t *puc_id) {
+E_BOOL_T eFwupdCoreOwnId(uint8_t* puc_id) {
   if (eOwnIdOk eq_eq E_BOOL_TRUE) { vFwupdBytesCopy(puc_id, ucaOwnId, 16UL); } else { ; }
   return eOwnIdOk;
 }

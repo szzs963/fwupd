@@ -15,7 +15,7 @@
  * Kikapcsolt D-cache mellett nincs teendo. */
 static void prvvFlushDCache(void) {
   if ((SCB->CCR bitand SCB_CCR_DC_Msk) not_eq 0UL) {
-    SCB_InvalidateDCache_by_Addr((void *)fwupdSTORE_ADDR, (int32_t)fwupdSTORE_SIZE);
+    SCB_InvalidateDCache_by_Addr((void*)fwupdSTORE_ADDR, (int32_t)fwupdSTORE_SIZE);
   } else { ; }
 }
 #else
@@ -66,13 +66,13 @@ static uint32_t prvulSectorSize(uint32_t ul_addr) {
 #endif
 /*----------------------------------------------------------------------------*/
 
-static uint32_t prvulLe32(const uint8_t *puc_p) {
+static uint32_t prvulLe32(const uint8_t* puc_p) {
   return ((uint32_t)puc_p[0]) bitor ((uint32_t)puc_p[1] << 8) bitor ((uint32_t)puc_p[2] << 16) bitor ((uint32_t)puc_p[3] << 24);
 }
 /*----------------------------------------------------------------------------*/
 
 /* Az MD5 a szabvanyos bajtsorrendben (H0..H3, mindegyik little endian). */
-static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t *puc_out) {
+static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t* puc_out) {
   uint32_t ula_H[4];
   uint32_t ul_I;
 
@@ -119,13 +119,13 @@ E_FWUPD_RES_T eFwupdPortErase(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len) {
-  return prveThreadRes(eFlashWrite(fwupdSTORE_ADDR + ul_ofs, (uint8_t *)puc_data, ul_len));
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t* puc_data, uint32_t ul_len) {
+  return prveThreadRes(eFlashWrite(fwupdSTORE_ADDR + ul_ofs, (uint8_t*)puc_data, ul_len));
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len) {
-  vFwupdBytesCopy(puc_data, (const uint8_t *)(fwupdSTORE_ADDR + ul_ofs), ul_len);
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t* puc_data, uint32_t ul_len) {
+  vFwupdBytesCopy(puc_data, (const uint8_t*)(fwupdSTORE_ADDR + ul_ofs), ul_len);
 }
 /*----------------------------------------------------------------------------*/
 
@@ -133,15 +133,15 @@ void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len) {
  * kep 0-tol a programhosszig, a programinformacios tabla MD5-mezojenek 16
  * bajtja helyen nullakkal; a tablaban az MD5 forditott bajtsorrendben all, a
  * programhossz a bejelentett hossz. Lepesenkent fwupdmyscMD5_STEP bajt. */
-E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len) {
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len) {
   static const uint8_t ucas_Zero[16] = { 0U };
-  const uint8_t *puc_Img;
+  const uint8_t* puc_Img;
   uint8_t uca_Md5[16];
   uint32_t ul_End;
   uint32_t ul_N;
   uint32_t ul_I;
 
-  puc_Img = (const uint8_t *)fwupdSTORE_ADDR;
+  puc_Img = (const uint8_t*)fwupdSTORE_ADDR;
   if (ulIdStep eq_eq 0UL) {
     prvvFlushDCache();
     /* a tabla: 55 55 55 55 ... aa aa aa aa */
@@ -159,13 +159,13 @@ E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len) {
   } else { ; }
   if (ulIdPos < ul_len) {
     if (ulIdPos eq_eq (ulTableIdx + 12UL)) {
-      vHashMd5AddData(ptr(xMd5), (uint8_t *)ucas_Zero, 16UL);
+      vHashMd5AddData(ptr(xMd5), (uint8_t*)ucas_Zero, 16UL);
       ulIdPos += 16UL;
     } else {
       ul_End = (ulIdPos < (ulTableIdx + 12UL)) ? (ulTableIdx + 12UL) : ul_len;
       ul_N = ul_End - ulIdPos;
       if (ul_N > fwupdmyscMD5_STEP) { ul_N = fwupdmyscMD5_STEP; } else { ; }
-      vHashMd5AddData(ptr(xMd5), (uint8_t *)ptr(puc_Img[ulIdPos]), ul_N);
+      vHashMd5AddData(ptr(xMd5), (uint8_t*)ptr(puc_Img[ulIdPos]), ul_N);
       ulIdPos += ul_N;
     }
     return E_FWUPD_RES_BUSY;
@@ -178,7 +178,7 @@ E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len) {
 /*----------------------------------------------------------------------------*/
 
 /* A futo program MD5-je: a bootloader szamolta (xgNoInitRam). */
-E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id) {
+E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id) {
   prvvMd5Bytes(xgNoInitRam.ulaMd5App[0], xgNoInitRam.ulaMd5App[1], xgNoInitRam.ulaMd5App[2], xgNoInitRam.ulaMd5App[3], puc_id);
   return ((xgNoInitRam.ulMd5Status bitand 0xff00ff00UL) eq_eq 0x5500aa00UL) ? E_BOOL_TRUE : E_BOOL_FALSE;
 }
@@ -193,17 +193,17 @@ E_BOOL_T eFwupdPortStoreStale(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-const char *pcFwupdPortVersion(void) {
+const char* pcFwupdPortVersion(void) {
   return fwupdSW_VERSION;
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdPortSigStart(const uint8_t *puc_sig) {
+void vFwupdPortSigStart(const uint8_t* puc_sig) {
   vEd25519VerifyStart(ptr(xSigVer), puc_sig, fwupdPUBKEY);
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len) {
+void vFwupdPortSigAdd(const uint8_t* puc_data, uint32_t ul_len) {
   vEd25519VerifyAddData(ptr(xSigVer), puc_data, ul_len);
 }
 /*----------------------------------------------------------------------------*/
@@ -226,7 +226,7 @@ void vFwupdPortReset(void) {
 /*------------------------------------------------------------------------------
  * Feladat es konzol
  *----------------------------------------------------------------------------*/
-static void prvvTask(sys_task_vars_t *px_pars) {
+static void prvvTask(sys_task_vars_t* px_pars) {
   (void)px_pars;
   vFwupdTransportTask();
 #ifdef fwupdRELAY_TYPE
@@ -235,28 +235,28 @@ static void prvvTask(sys_task_vars_t *px_pars) {
 }
 /*----------------------------------------------------------------------------*/
 
-threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars)) {
+threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char* pca_argv[], cli_cmd_vars_t* px_vars)) {
   fwupd_txt_t x_Txt;
   E_BOOL_T e_Ok;
 
   threadBEGIN(ptr(px_vars->xPt), fwupdTHREAD_ID_CMD_FW)
-  px_vars->pcStr = (char *)strFwCrLf;
+  px_vars->pcStr = (char*)strFwCrLf;
   threadYIELD(ptr(px_vars->xPt))
   e_Ok = E_BOOL_TRUE;
   if (uy_argc eq_eq 1U) { ; }
   else if ((uy_argc eq_eq 2U) and (yMylibStringCompare2(pca_argv[1], "ABORT") eq_eq 0)) { vFwupdTransportAbort(); }
   else { e_Ok = E_BOOL_FALSE; }
   if (uy_argc not_eq 1U) {
-    px_vars->pcStr = (e_Ok eq_eq E_BOOL_TRUE) ? (char *)"OK" : (char *)"ERROR";
+    px_vars->pcStr = (e_Ok eq_eq E_BOOL_TRUE) ? (char*)"OK" : (char*)"ERROR";
     threadYIELD(ptr(px_vars->xPt))
   } else {
-    vFwupdTxtInit(ptr(x_Txt), (char *)px_vars->ucaBuffer, cliVARS_BUFFER_ARRAY_SIZE);
+    vFwupdTxtInit(ptr(x_Txt), (char*)px_vars->ucaBuffer, cliVARS_BUFFER_ARRAY_SIZE);
     vFwupdTransportStatusText(ptr(x_Txt));
 #ifdef fwupdRELAY_TYPE
     vFwupdTxtStr(ptr(x_Txt), "\r\n");
     vFwupdRelayStatusText(ptr(x_Txt));
 #endif
-    px_vars->pcStr = (char *)px_vars->ucaBuffer;
+    px_vars->pcStr = (char*)px_vars->ucaBuffer;
     threadYIELD(ptr(px_vars->xPt))
   }
   threadEND(ptr(px_vars->xPt))
@@ -270,25 +270,25 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cm
  * A csonkolt sort (a CLI a puffer vegen a sor veget az utolso helyre irja) a
  * szallitas tul hosszukent dobja el (lovf=), nem CRC-hibakent. Minden
  * hivaskor ujra: a CLI a mezoket a kezelo hivasai elott ujratoltheti. */
-static E_BOOL_T prveFwuLine(cli_cmd_vars_t *px_vars) {
-  char *pc_Line;
+static E_BOOL_T prveFwuLine(cli_cmd_vars_t* px_vars) {
+  char* pc_Line;
   uint32_t ul_Len;
   uint32_t ul_I;
 
-  pc_Line = (char *)px_vars->pcLine;
+  pc_Line = (char*)px_vars->pcLine;
   ul_Len = px_vars->ulLineLen;
   for (ul_I = 0UL; ul_I < ul_Len; ul_I++) {
     if (pc_Line[ul_I] eq_eq (char)CHAR_CODE_NULL) { pc_Line[ul_I] = ' '; } else { ; }
   }
   if (ul_Len >= (cliCMD_ARRAY_SIZE - 1U)) { ul_Len = fwupdSERIAL_LINE_MAX + 1UL; } else { ; }
-  return eFwupdSerialLine((const uint8_t *)pc_Line, ul_Len);
+  return eFwupdSerialLine((const uint8_t*)pc_Line, ul_Len);
 }
 /*----------------------------------------------------------------------------*/
 
 /* FWU <fajta> ...*<crc>: egy FWU-sor a konzolrol (CLI-s port, D-006). A
  * valaszt a szallitas a portjan at irja ki (eFwupdSerialPortSend), a CLI
  * semmit sem ir hozza. Amig az elozo valasz megy, var. */
-threadSTATIC_FUNCTION(prveCliCmdFwu(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars)) {
+threadSTATIC_FUNCTION(prveCliCmdFwu(UBaseType_t uy_argc, char* pca_argv[], cli_cmd_vars_t* px_vars)) {
   (void)uy_argc;
   (void)pca_argv;
   threadBEGIN(ptr(px_vars->xPt), fwupdTHREAD_ID_CMD_FWU)

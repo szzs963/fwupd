@@ -24,28 +24,28 @@ typedef enum {
 E_FWUPD_RES_T eFwupdPortErase(void);
 
 /* Iras a tarba; a mag csak torolt teruletre ir, egyszer. */
-E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len);
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t* puc_data, uint32_t ul_len);
 
 /* Olvasas a tarbol (az iras es a torles utani allapot, cache nelkul). */
-void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len);
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t* puc_data, uint32_t ul_len);
 
 /* A kep azonositojanak ellenorzese a tarban (az eszkoztipus szabalya, docs/
  * protokoll.md "A kep azonositoja"). OK: egyezik; ERR: nem. */
-E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len);
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len);
 
 /* A futo program azonositoja; E_BOOL_FALSE, ha nem ismert. */
-E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id);
+E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id);
 
 /* Igaz, ha a tar indulaskor torlendo (mysc: a tarban a futo program all,
  * egy frissites utan). */
 E_BOOL_T eFwupdPortStoreStale(void);
 
 /* A futo program verzioja (szoveg, a st=run v= mezoje). */
-const char *pcFwupdPortVersion(void);
+const char* pcFwupdPortVersion(void);
 
 /* Ed25519-ellenorzes (RFC 8032, pure), darabonkent toltve. */
-void vFwupdPortSigStart(const uint8_t *puc_sig);
-void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len);
+void vFwupdPortSigStart(const uint8_t* puc_sig);
+void vFwupdPortSigAdd(const uint8_t* puc_data, uint32_t ul_len);
 E_BOOL_T eFwupdPortSigFinish(void);
 
 /* Ido ms-ban (atfordulo szamlalo). */

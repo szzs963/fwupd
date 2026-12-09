@@ -20,7 +20,7 @@
 /* Egy datagram a szervernek. Hamis, ha most nem ment ki (nincs kapcsolat,
  * nincs puffer); a szallitas kesobb ujra probalja. Az adat a hivas idejere
  * ervenyes. */
-E_BOOL_T eFwupdUdpPortSend(const uint8_t *puc_data, uint32_t ul_len);
+E_BOOL_T eFwupdUdpPortSend(const uint8_t* puc_data, uint32_t ul_len);
 /* Igaz, ha kuldhetunk: a link el, a sajat cim es a szerver cime ismert. */
 E_BOOL_T eFwupdUdpPortIsReady(void);
 /* Igaz, ha a torles egy lepese (a CPU allasa, F4: 1-2 s) most a legkevesbe

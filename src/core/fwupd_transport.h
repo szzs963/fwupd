@@ -22,6 +22,6 @@ void vFwupdTransportTask(void);
 /* A folyo letoltes megszakitasa (konzolparancs). */
 void vFwupdTransportAbort(void);
 /* Allapot a konzolhoz (tobb sor, CR LF-fel elvalasztva). */
-void vFwupdTransportStatusText(fwupd_txt_t *px_txt);
+void vFwupdTransportStatusText(fwupd_txt_t* px_txt);
 
 #endif /* not defined FWUPD_TRANSPORT_H */

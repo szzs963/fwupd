@@ -15,11 +15,11 @@
 /* A beerkezett bajtok kiolvasasa: legfeljebb ul_max bajt a puc_buf-ba; a
  * kiolvasott bajtok szama (0, ha nincs).
  * fwupdSERIAL_CLI mellett nem kell: a sorokat az FWU CLI-parancs adja at. */
-uint32_t ulFwupdSerialPortRead(uint8_t *puc_buf, uint32_t ul_max);
+uint32_t ulFwupdSerialPortRead(uint8_t* puc_buf, uint32_t ul_max);
 /* Egy sor kuldese. A puffer a kuldes vegeig ervenyes marad (a szallitas nem
  * irja at, amig az eFwupdSerialPortTxDone() hamis). Hamis, ha az elozo kuldes
  * meg tart. */
-E_BOOL_T eFwupdSerialPortSend(const uint8_t *puc_data, uint32_t ul_len);
+E_BOOL_T eFwupdSerialPortSend(const uint8_t* puc_data, uint32_t ul_len);
 /* Igaz, ha az utolso kuldes minden bajtja kiment a vonalra (F4: TC). A
  * torles csak ezutan kezdodhet (D-006). */
 E_BOOL_T eFwupdSerialPortTxDone(void);

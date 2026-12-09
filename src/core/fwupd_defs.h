@@ -27,7 +27,7 @@
 #define ptr(val)  &(val)
 #endif
 #ifndef ptrNULL
-#define ptrNULL ((void *)0)
+#define ptrNULL ((void*)0)
 #endif
 #ifndef CHAR_CODE_NULL
 #define CHAR_CODE_NULL 0x00U

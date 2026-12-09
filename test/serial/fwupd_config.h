@@ -7,8 +7,8 @@
 #define fwupdCHUNK_MAX        (512UL)
 #define fwupdWIN_BYTES        (16UL)
 /* az eszkozazonositot a gazda adja (FWU id), a hardverazonositot a proba */
-const char *pcFwupdSerialDeviceId(void);
-extern const char *pcTestHwId;
+const char* pcFwupdSerialDeviceId(void);
+extern const char* pcTestHwId;
 #define fwupdDEVICE_ID()      (pcFwupdSerialDeviceId())
 #define fwupdHW_ID()          (pcTestHwId)
 #endif

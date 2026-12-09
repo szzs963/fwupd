@@ -13,7 +13,7 @@ static uint32_t prvulSince(uint32_t ul_t) {
 }
 /*----------------------------------------------------------------------------*/
 
-static void prvvPutLe(uint8_t *puc_p, uint32_t ul_v, uint32_t ul_n) {
+static void prvvPutLe(uint8_t* puc_p, uint32_t ul_v, uint32_t ul_n) {
   uint32_t ul_I;
 
   for (ul_I = 0UL; ul_I < ul_n; ul_I++) { puc_p[ul_I] = (uint8_t)((ul_v >> (8UL * ul_I)) bitand 0xffUL); }
@@ -22,7 +22,7 @@ static void prvvPutLe(uint8_t *puc_p, uint32_t ul_v, uint32_t ul_n) {
 
 /* Igaz, ha pc_id ervenyes azonosito: 1..ul_max karakter a [A-Za-z0-9_.-]
  * halmazbol (a topicban es a mezokben ez megy at minden kliensen). */
-static E_BOOL_T prveIdOk(const char *pc_id, uint32_t ul_max) {
+static E_BOOL_T prveIdOk(const char* pc_id, uint32_t ul_max) {
   uint32_t ul_I;
   char c_C;
 
@@ -37,7 +37,7 @@ static E_BOOL_T prveIdOk(const char *pc_id, uint32_t ul_max) {
 }
 /*----------------------------------------------------------------------------*/
 
-E_BOOL_T eFwupdV2IdValid(const char *pc_id, uint32_t ul_max) {
+E_BOOL_T eFwupdV2IdValid(const char* pc_id, uint32_t ul_max) {
   return prveIdOk(pc_id, ul_max);
 }
 /*----------------------------------------------------------------------------*/
@@ -53,7 +53,7 @@ E_BOOL_T eFwupdV2IdsOk(void) {
 /*------------------------------------------------------------------------------
  * Allapotjelentes: p=2 st=...; egyszerre egy var kuldesre, az ujabb felulirja.
  *----------------------------------------------------------------------------*/
-static void prvvStatus(const char *pc_st, const char *pc_why) {
+static void prvvStatus(const char* pc_st, const char* pc_why) {
   fwupd_txt_t x_Txt;
   uint8_t uca_Own[16];
   uint32_t ul_Chunks;
@@ -92,8 +92,8 @@ static void prvvStatus(const char *pc_st, const char *pc_why) {
 }
 /*----------------------------------------------------------------------------*/
 
-const char *pcFwupdV2Status(void) {
-  return (eStatusDue eq_eq E_BOOL_TRUE) ? caStatus : (const char *)ptrNULL;
+const char* pcFwupdV2Status(void) {
+  return (eStatusDue eq_eq E_BOOL_TRUE) ? caStatus : (const char*)ptrNULL;
 }
 /*----------------------------------------------------------------------------*/
 
@@ -163,10 +163,10 @@ static E_BOOL_T prveWindowDone(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-const char *pcFwupdV2Req(void) {
-  if ((eReqDue not_eq E_BOOL_TRUE) or (eDlRunning not_eq E_BOOL_TRUE)) { return (const char *)ptrNULL; } else { ; }
-  if (eFwupdV2IdsOk() not_eq E_BOOL_TRUE) { return (const char *)ptrNULL; } else { ; }
-  if (prveBuildReq() not_eq E_BOOL_TRUE) { eReqDue = E_BOOL_FALSE; return (const char *)ptrNULL; } else { ; }
+const char* pcFwupdV2Req(void) {
+  if ((eReqDue not_eq E_BOOL_TRUE) or (eDlRunning not_eq E_BOOL_TRUE)) { return (const char*)ptrNULL; } else { ; }
+  if (eFwupdV2IdsOk() not_eq E_BOOL_TRUE) { return (const char*)ptrNULL; } else { ; }
+  if (prveBuildReq() not_eq E_BOOL_TRUE) { eReqDue = E_BOOL_FALSE; return (const char*)ptrNULL; } else { ; }
   return caReq;
 }
 /*----------------------------------------------------------------------------*/
@@ -181,9 +181,9 @@ void vFwupdV2ReqSent(void) {
 /*------------------------------------------------------------------------------
  * info: p=2 v=<verzio> md5=<32 hexa> len=<n> chunk=<n> [sig=<128 hexa>]
  *----------------------------------------------------------------------------*/
-static E_BOOL_T prveParseInfo(fwupd_offer_t *px_offer) {
+static E_BOOL_T prveParseInfo(fwupd_offer_t* px_offer) {
   fwupd_rd_t x_Rd;
-  const char *pc_V;
+  const char* pc_V;
   uint32_t ul_L;
   uint32_t ul_I;
 
@@ -230,12 +230,12 @@ static void prvvOnInfoTask(void) {
        * fwupdT_RUNSTAT_MS-onkent */
       if ((eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE)
           and ((eOwnInfoRun not_eq E_BOOL_TRUE) or (prvulSince(ulRunSentAt) >= fwupdT_RUNSTAT_MS))) {
-        prvvStatus("run", (const char *)ptrNULL);
+        prvvStatus("run", (const char*)ptrNULL);
         eOwnInfoRun = E_BOOL_TRUE;
       } else { ; }
       break;
     case E_FWUPD_OFFER_START:
-      prvvStatus("erase", (const char *)ptrNULL);
+      prvvStatus("erase", (const char*)ptrNULL);
       break;
     case E_FWUPD_OFFER_BAD_LEN:
       prvvStatus("bad", "len");
@@ -253,7 +253,7 @@ static void prvvOnInfoTask(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len) {
+void vFwupdV2Info(const uint8_t* puc_data, uint32_t ul_len) {
   uint32_t ul_I;
 
   xStat.ulInfos++;
@@ -267,9 +267,9 @@ void vFwupdV2Info(const uint8_t *puc_data, uint32_t ul_len) {
 
 /* data: p=2 img=<8 hexa> i=<index> crc=<8 hexa> d=<Base64>. A darab itt
  * dekodolodik a mag pufferebe; a beirast a mag lepese vegzi. */
-E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t *puc_data, uint32_t ul_len) {
+E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t* puc_data, uint32_t ul_len) {
   fwupd_rd_t x_Rd;
-  const char *pc_V;
+  const char* pc_V;
   uint32_t ul_L;
   uint8_t uca_Img[4];
   uint8_t uca_Crc[4];
@@ -278,14 +278,14 @@ E_FWUPD_V2_DATA_T eFwupdV2Data(const uint8_t *puc_data, uint32_t ul_len) {
   uint32_t ul_Expect;
   uint32_t ul_DLen;
   uint32_t ul_Crc;
-  uint8_t *puc_Buf;
-  const char *pc_D;
+  uint8_t* puc_Buf;
+  const char* pc_D;
   uint32_t ul_DTxt;
-  const uint8_t *puc_Tgt;
+  const uint8_t* puc_Tgt;
 
   if (eFwupdCoreState() not_eq E_FWUPD_ST_DL) { return E_FWUPD_V2_DATA_OK; } else { ; }
   xStat.ulRx++;
-  vFwupdRdInit(ptr(x_Rd), (const char *)puc_data, ul_len);
+  vFwupdRdInit(ptr(x_Rd), (const char*)puc_data, ul_len);
   if ((eFwupdRdField(ptr(x_Rd), "p", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE) or (ul_L not_eq 1UL) or (pc_V[0] not_eq fwupdPROTO[0])
       or (eFwupdRdField(ptr(x_Rd), "img", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE) or (eFwupdParseHex(pc_V, ul_L, uca_Img, 4UL) not_eq E_BOOL_TRUE)
       or (eFwupdRdField(ptr(x_Rd), "i", ptr(pc_V), ptr(ul_L)) not_eq E_BOOL_TRUE) or (eFwupdParseDec(pc_V, ul_L, ptr(ul_Idx)) not_eq E_BOOL_TRUE)
@@ -335,7 +335,7 @@ void vFwupdV2DlReady(void) {
   ulLastReqOrProg = ulLastProgress;
   ulLastDlStat = ulLastProgress;
   eReqDue = E_BOOL_TRUE;
-  prvvStatus("dl", (const char *)ptrNULL);
+  prvvStatus("dl", (const char*)ptrNULL);
 }
 /*----------------------------------------------------------------------------*/
 
@@ -356,7 +356,7 @@ void vFwupdV2Step(void) {
       if (prveWindowDone() eq_eq E_BOOL_TRUE) { eReqDue = E_BOOL_TRUE; } else { ; }
       break;
     case E_FWUPD_EV_VERIFY:
-      prvvStatus("verify", (const char *)ptrNULL);
+      prvvStatus("verify", (const char*)ptrNULL);
       break;
     case E_FWUPD_EV_BAD_MD5:
       prvvStatus("bad", "md5");
@@ -366,7 +366,7 @@ void vFwupdV2Step(void) {
       break;
     case E_FWUPD_EV_REBOOT:
       eRebootQueued = E_BOOL_FALSE;
-      prvvStatus("reboot", (const char *)ptrNULL);
+      prvvStatus("reboot", (const char*)ptrNULL);
       break;
     default:
       /* NONE, DL, ABORT: lent, a mag allapota szerint */
@@ -386,19 +386,19 @@ void vFwupdV2Step(void) {
       eReqDue = E_BOOL_FALSE;
     } else {
       if (prvulSince(ulLastReqOrProg) >= fwupdT_REQ_MS) { eReqDue = E_BOOL_TRUE; } else { ; }
-      if (prvulSince(ulLastDlStat) >= fwupdT_DLSTAT_MS) { ulLastDlStat = ulFwupdPortMs(); prvvStatus("dl", (const char *)ptrNULL); } else { ; }
+      if (prvulSince(ulLastDlStat) >= fwupdT_DLSTAT_MS) { ulLastDlStat = ulFwupdPortMs(); prvvStatus("dl", (const char*)ptrNULL); } else { ; }
     }
   } else { ; }
 
   /* indulas utan egyszer st=run */
-  if ((eRunSent not_eq E_BOOL_TRUE) and (eStatusDue not_eq E_BOOL_TRUE) and (eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE)) { prvvStatus("run", (const char *)ptrNULL); } else { ; }
+  if ((eRunSent not_eq E_BOOL_TRUE) and (eStatusDue not_eq E_BOOL_TRUE) and (eFwupdCoreState() eq_eq E_FWUPD_ST_IDLE)) { prvvStatus("run", (const char*)ptrNULL); } else { ; }
 }
 /*----------------------------------------------------------------------------*/
 
 /*------------------------------------------------------------------------------
  * Konzol
  *----------------------------------------------------------------------------*/
-const fwupd_v2_stat_t *pxFwupdV2Stat(void) {
+const fwupd_v2_stat_t* pxFwupdV2Stat(void) {
   return ptr(xStat);
 }
 /*----------------------------------------------------------------------------*/
@@ -408,8 +408,8 @@ void vFwupdV2Trunc(void) {
 }
 /*----------------------------------------------------------------------------*/
 
-void vFwupdV2StatusText(fwupd_txt_t *px_txt, const char *pc_dlFlag) {
-  const fwupd_core_stat_t *px_C;
+void vFwupdV2StatusText(fwupd_txt_t* px_txt, const char* pc_dlFlag) {
+  const fwupd_core_stat_t* px_C;
   uint8_t uca_Own[16];
   uint32_t ul_N;
   uint32_t ul_G;

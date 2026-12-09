@@ -163,27 +163,27 @@ static fwupd_relay_stat_t xStat;
  * Prototypes
  *----------------------------------------------------------------------------*/
 static uint32_t prvulSince(uint32_t ul_t);
-static E_BOOL_T prveStartsWith(const uint8_t *puc_s, uint32_t ul_len, const char *pc_p);
-static const char *prvpcField(const char *pc_msg, const char *pc_key);
-static E_BOOL_T prveValIs(const char *pc_val, const char *pc_v);
-static void prvvCopy(char *pc_dst, uint32_t ul_size, const uint8_t *puc_src, uint32_t ul_len);
+static E_BOOL_T prveStartsWith(const uint8_t* puc_s, uint32_t ul_len, const char* pc_p);
+static const char* prvpcField(const char* pc_msg, const char* pc_key);
+static E_BOOL_T prveValIs(const char* pc_val, const char* pc_v);
+static void prvvCopy(char* pc_dst, uint32_t ul_size, const uint8_t* puc_src, uint32_t ul_len);
 static E_BOOL_T prveInfoFresh(void);
 static void prvvDataClear(void);
-static void prvvOnInfo(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len);
-static void prvvOnData(const char *pc_topic, const uint8_t *puc_data, uint32_t ul_len);
-static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char *pc_kind, const char *pc_content, uint32_t ul_contentLen);
+static void prvvOnInfo(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len);
+static void prvvOnData(const char* pc_topic, const uint8_t* puc_data, uint32_t ul_len);
+static E_BOOL_T prveAsk(E_RELAY_Q_T e_q, const char* pc_kind, const char* pc_content, uint32_t ul_contentLen);
 static void prvvResend(void);
 static void prvvPatience(E_BOOL_T e_noLimit);
 static void prvvDone(void);
 static void prvvDataPop(void);
-static void prvvOnStatus(const char *pc_msg);
-static void prvvHandleLine(const uint8_t *puc_l, uint32_t ul_len);
+static void prvvOnStatus(const char* pc_msg);
+static void prvvHandleLine(const uint8_t* puc_l, uint32_t ul_len);
 static void prvvSerial(void);
 static E_BOOL_T prveBuildStatusTopic(void);
 static void prvvMqtt(void);
 void vFwupdRelayTask(void);
-const fwupd_relay_stat_t *pxFwupdRelayStat(void);
-void vFwupdRelayStatusText(fwupd_txt_t *px_txt);
+const fwupd_relay_stat_t* pxFwupdRelayStat(void);
+void vFwupdRelayStatusText(fwupd_txt_t* px_txt);
 E_BOOL_T eFwupdRelayInit(void);
 
 #endif /* defined THIS_IS_FWUPD_RELAY */
@@ -196,9 +196,9 @@ E_BOOL_T eFwupdRelayInit(void);
  * fogad akkora uzenetet, amekkora darabot a kozvetito tovabbit. */
 E_BOOL_T eFwupdRelayInit(void);
 void vFwupdRelayTask(void);
-const fwupd_relay_stat_t *pxFwupdRelayStat(void);
+const fwupd_relay_stat_t* pxFwupdRelayStat(void);
 /* Allapot a konzolhoz (tobb sor, CR LF-fel elvalasztva). */
-void vFwupdRelayStatusText(fwupd_txt_t *px_txt);
+void vFwupdRelayStatusText(fwupd_txt_t* px_txt);
 
 /*------------------------------------------------------------------------------
  * Variables

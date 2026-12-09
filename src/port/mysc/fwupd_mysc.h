@@ -93,25 +93,25 @@ static ed25519_verify_t xSigVer;
 static void prvvFlushDCache(void);
 static E_FWUPD_RES_T prveThreadRes(E_THREAD_RET_T e_ret);
 static uint32_t prvulSectorSize(uint32_t ul_addr);
-static uint32_t prvulLe32(const uint8_t *puc_p);
-static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t *puc_out);
+static uint32_t prvulLe32(const uint8_t* puc_p);
+static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_t ul_h3, uint8_t* puc_out);
 E_FWUPD_RES_T eFwupdPortErase(void);
-E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t *puc_data, uint32_t ul_len);
-void vFwupdPortRead(uint32_t ul_ofs, uint8_t *puc_data, uint32_t ul_len);
-E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t *puc_id, uint32_t ul_len);
-E_BOOL_T eFwupdPortOwnId(uint8_t *puc_id);
+E_FWUPD_RES_T eFwupdPortWrite(uint32_t ul_ofs, const uint8_t* puc_data, uint32_t ul_len);
+void vFwupdPortRead(uint32_t ul_ofs, uint8_t* puc_data, uint32_t ul_len);
+E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len);
+E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id);
 E_BOOL_T eFwupdPortStoreStale(void);
-const char *pcFwupdPortVersion(void);
-void vFwupdPortSigStart(const uint8_t *puc_sig);
-void vFwupdPortSigAdd(const uint8_t *puc_data, uint32_t ul_len);
+const char* pcFwupdPortVersion(void);
+void vFwupdPortSigStart(const uint8_t* puc_sig);
+void vFwupdPortSigAdd(const uint8_t* puc_data, uint32_t ul_len);
 E_BOOL_T eFwupdPortSigFinish(void);
 uint32_t ulFwupdPortMs(void);
 void vFwupdPortReset(void);
-static void prvvTask(sys_task_vars_t *px_pars);
-threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars));
+static void prvvTask(sys_task_vars_t* px_pars);
+threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char* pca_argv[], cli_cmd_vars_t* px_vars));
 #ifdef fwupdSERIAL_CLI
-static E_BOOL_T prveFwuLine(cli_cmd_vars_t *px_vars);
-threadSTATIC_FUNCTION(prveCliCmdFwu(UBaseType_t uy_argc, char *pca_argv[], cli_cmd_vars_t *px_vars));
+static E_BOOL_T prveFwuLine(cli_cmd_vars_t* px_vars);
+threadSTATIC_FUNCTION(prveCliCmdFwu(UBaseType_t uy_argc, char* pca_argv[], cli_cmd_vars_t* px_vars));
 #endif
 E_BOOL_T eFwupdMyscInitialize(void);
 
