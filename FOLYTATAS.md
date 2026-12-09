@@ -11,6 +11,10 @@
   felhasználó jóváhagyásával állhatnak át.
   A mysc_sam_s70 template átállt a `v0.6.0`-ra (-561b), fordul.
 - **Push a felhasználóé:** develop, main, `v0.6.0` (és a mysc 1.26.0 is).
+- Stílusátnézés (mbmc kérése, -4221; válasz -0dd8): a `*` a típushoz
+  tapad, `xor`/`xor_eq` (2603c8d, csak térköz; kiadás nélkül). **A
+  felhasználó dönt:** az utótag nélküli egész literálok (tömbméret, index,
+  shiftszám, enum = 0; kb. 140) átírása; és hogy legyen-e 0.6.1.
 - Nyitott (régebbi): a WAN-kártya frissítése a közvetítőn át mg/fw-n.
 
 ## SAMS70-es mysc-port (2026-12-09)
