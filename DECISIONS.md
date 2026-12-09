@@ -428,3 +428,33 @@ külön fájlban: `docs/protokoll_mqtt.md`, `docs/protokoll_serial.md`,
 „UDP-keretezés”) a `docs/protokoll.md` elején felsorolt új helyre mutatnak; a
 korábbi DECISIONS-bejegyzések szövege nem változik. A hivatkozó munkamenetek
 (fw_server, mqtt_protocol, rtum_io, sw_wan, sw_lan) értesítést kapnak.
+
+## D-010: A SAMS70-es mysc-port a `port/mysc`-ben, a mysc `flash.h`-ja választ (2026-12-09)
+
+**Állapot:** elfogadva
+
+**Helyzet:** A mysc SAMS70-es (Cortex-M7) változata (`mysc_sam_s70`) a
+fwupd-t a `port/mysc`-vel használná. A v0.5.0-s `fwupd_mysc.c`-ből két
+függvény STM32F4-függő: a flash adat-cache ürítése (`FLASH->ACR`) és a
+szektorméret (4 × 16 KB, 64 KB, 128 KB). A SAMS70-en a D-cache a
+Cortex-M7-é (SCB), a törlési egység egyforma 8 KB. A mysc_sam_s70 addig a
+mintaprojektjében saját példányt tartott (mysc_sam_s70 D-007, D-008; posta
+20261208-214722-f60d).
+
+**Döntés:** Egy fájl marad, a két függvénynek két ága van. A választó a
+`flashERASE_UNIT`: a mysc_sam_s70 `flash.h`-ja megadja (az egyforma törlési
+egység), az STM32F4-es mysc nem. Az STM32F4-es ág a régi kód.
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: külön `port/mysc_sams70` könyvtár. A fájl ~90%-a közös (MD5,
+  aláírás, feladat, FW parancs); minden javítás kétszer kellene.
+- Elvetve: csipnév szerinti kapcsoló (`__SAMS70Q21B__` …). Csipenként
+  bővülő lista; a `flashERASE_UNIT` azt jelzi, ami a portnak számít: a
+  mysc egyforma törlési egységet ad.
+- A felhasználó választotta (2026-12-09).
+
+**Következmények:** A SAMS70-es projektek `fwupd_copy.sh --port mysc`-kel
+másolnak; a mysc_sam_s70 saját példánya megszűnhet, ha ez kiadott tagbe
+kerül. Ha az STM32-es mysc valaha `flashERASE_UNIT`-ot kap, ezt a kapcsolót
+újra kell gondolni. Új mysc-család (pl. más Cortex-M7) a két függvény
+újabb ágát kéri.

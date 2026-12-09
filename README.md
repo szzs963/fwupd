@@ -19,7 +19,7 @@ src/transport/mqtt/  MQTT-darabprotokoll (2. változat), a kapcsolat portja (fwu
 src/transport/serial/ soros keretezés (FWU-sorok, D-006), a vonal portja (fwupd_serial_port.h)
 src/transport/udp/   UDP-keretezés (FWU-datagramok, D-008), a kapcsolat portja (fwupd_udp_port.h)
 src/relay/           közvetítő a gazdában (D-005): egy soros eszköz nevében MQTT-n
-src/port/mysc/       a platformport mysc-es megvalósítása (+ feladat, FW parancs)
+src/port/mysc/       a platformport mysc-es megvalósítása (+ feladat, FW parancs); STM32F4 és SAMS70
 config/              a projektben maradó beállító fejléc mintája
 test/                gazdagépes próba (bash test/run.sh)
 tools/               fwupd_copy.sh: másolat egy projektbe
@@ -43,7 +43,8 @@ utána a beállító fejléc, a kapcsolat portja és az indítás a
 ## Függőségek
 
 - mysc-es portnál: mysc ≥ 1.22.0 (`flash.h`, `hashes.h`, `ed25519.h`), a
-  projekt saját példányából.
+  projekt saját példányából; SAMS70-en a mysc_sam_s70
+  (`/media/wrkvol/Projects/mysc_sam_s70`).
 - MQTT-szállításnál: egy MQTT-kliens a projektben, amelyre a projekt a
   `fwupd_mqtt_port.h`-t megvalósítja (MasterGood:
   `../satrax/MasterGoodProject/szzs_sw_eth_ksz8863_wan_host`).

@@ -6,6 +6,19 @@
 /*------------------------------------------------------------------------------
  * Segedek
  *----------------------------------------------------------------------------*/
+/* A csalad valasztasa (D-010): a SAMS70-es mysc (mysc_sam_s70) flash.h-ja
+ * megadja az egyforma torlesi egyseget (flashERASE_UNIT), az STM32F4-ese nem. */
+#ifdef flashERASE_UNIT
+/* SAMS70: a Cortex-M7 adat-cache-e a tar soraibol regi tartalmat adhat a
+ * torles / iras utan (a mysc_sam_s70 flash.c a sajat muveletei utan mar
+ * ervenyteleniti; ez a visszaolvasas es az ellenorzes elotti biztositek).
+ * Kikapcsolt D-cache mellett nincs teendo. */
+static void prvvFlushDCache(void) {
+  if ((SCB->CCR bitand SCB_CCR_DC_Msk) not_eq 0UL) {
+    SCB_InvalidateDCache_by_Addr((void *)fwupdSTORE_ADDR, (int32_t)fwupdSTORE_SIZE);
+  } else { ; }
+}
+#else
 /* A flash adat-cache uritese: az F4 a programozas / torles utan nem
  * ervenyteleniti (RM0090 3.5.2); a visszaolvasas es az ellenorzes elott. */
 static void prvvFlushDCache(void) {
@@ -19,6 +32,7 @@ static void prvvFlushDCache(void) {
     FLASH->ACR and_eq compl(FLASH_ACR_DCRST);
   }
 }
+#endif
 /*----------------------------------------------------------------------------*/
 
 /* Egy mysc-szal (threadFUNCTION) eredmenye: csak az ENDED es az EXITED a vege
@@ -30,6 +44,15 @@ static E_FWUPD_RES_T prveThreadRes(E_THREAD_RET_T e_ret) {
 }
 /*----------------------------------------------------------------------------*/
 
+#ifdef flashERASE_UNIT
+/* SAMS70: a torles egysege 8 KB (EEFC EPA, 16 lap; mysc_sam_s70 flash.h
+ * flashERASE_UNIT). Egy lepes alatt a CPU a RAM-bol fut, a megszakitasok
+ * tiltva (flash.c prveEefcCommand). */
+static uint32_t prvulSectorSize(uint32_t ul_addr) {
+  (void)ul_addr;
+  return flashERASE_UNIT;
+}
+#else
 /* Az STM32F4 szektorai (mysc flash.c, RM0090 3.3): 4 x 16 KB, 64 KB, utana
  * 128 KB-osak. A szektor merete, amelynek az eleje ul_addr. */
 static uint32_t prvulSectorSize(uint32_t ul_addr) {
@@ -40,6 +63,7 @@ static uint32_t prvulSectorSize(uint32_t ul_addr) {
   if (ul_Ofs < (128UL * 1024UL)) { return 64UL * 1024UL; } else { ; }
   return 128UL * 1024UL;
 }
+#endif
 /*----------------------------------------------------------------------------*/
 
 static uint32_t prvulLe32(const uint8_t *puc_p) {
@@ -65,9 +89,10 @@ static void prvvMd5Bytes(uint32_t ul_h0, uint32_t ul_h1, uint32_t ul_h2, uint32_
 /*------------------------------------------------------------------------------
  * Portolasi reteg (fwupd_port.h)
  *----------------------------------------------------------------------------*/
-/* Lepesenkent egy szektor: a torles alatt a CPU all (a kod a flash-rol fut),
- * igy az eFlashErase() BSY-varasa nem ad vissza vezerlest, es egy hivassal
- * az egesz tarat torolne; a mag pedig minden lepes elott csendre var. */
+/* Lepesenkent egy szektor (SAMS70: egy 8 KB-os torlesi egyseg): a torles
+ * alatt a CPU all (STM32F4: a kod a flash-rol fut; SAMS70: a RAM-bol var,
+ * a megszakitasok tiltva), igy az eFlashErase() egy hivassal az egesz tarat
+ * megszakitas nelkul torolne; a mag pedig minden lepes elott csendre var. */
 E_FWUPD_RES_T eFwupdPortErase(void) {
   E_THREAD_RET_T e_Ret;
   uint32_t ul_Size;

@@ -9,6 +9,11 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- A mysc-es port a SAMS70-en (Cortex-M7, mysc_sam_s70) is fordul: `--port mysc`, a családot a mysc `flash.h`-ja választja (`flashERASE_UNIT`) (*fwupd_mysc.c*).
+  - SAMS70-en a törlés lépése a 8 KB-os törlési egység, a tár visszaolvasása előtt a Cortex-M7 D-cache-ét érvényteleníti
+  - az STM32F4-es ág változatlan; a tár eleje és vége ott is törlési-egység-határ legyen
+  - Részletek: DECISIONS.md D-010, *docs/mysc.md* „Törlés”
+
 ### Changed
 
 ### Deprecated
@@ -22,6 +27,9 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- SAMS70: a mysc_sam_s70 mintaprojektjének (template) fordítási beállításaival `arm-none-eabi-gcc`-vel fordul; az előfeldolgozott forrás a projekt eddigi saját példányáétól csak a protothread-sorszámokban tér el. Kártyán még nem futott.
+- STM32F4: az ág a v0.5.0-étól csak megjegyzésben tér el; `bash test/run.sh` hibátlan.
 
 ## [0.5.0] - 2026-12-06 15:55
 
