@@ -9,6 +9,7 @@
 - Értesítve: fwupd_server (-ec35; a felhasználó jóváhagyta a D-012
   commitjukat), mysc_sam_s70 (-9065), szzs_sw_mbmc (-7ca8): a v0.6.0-ra a
   felhasználó jóváhagyásával állhatnak át.
+  A mysc_sam_s70 template átállt a `v0.6.0`-ra (-561b), fordul.
 - **Push a felhasználóé:** develop, main, `v0.6.0` (és a mysc 1.26.0 is).
 - Nyitott (régebbi): a WAN-kártya frissítése a közvetítőn át mg/fw-n.
 
