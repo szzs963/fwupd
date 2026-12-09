@@ -45,6 +45,8 @@ utána a beállító fejléc, a kapcsolat portja és az indítás a
 - mysc-es portnál: mysc ≥ 1.22.0 (`flash.h`, `hashes.h`, `ed25519.h`), a
   projekt saját példányából; SAMS70-en a mysc_sam_s70
   (`/media/wrkvol/Projects/mysc_sam_s70`).
+  A konzollal közös soros porthoz (`fwupdSERIAL_CLI`, `FWU` CLI-parancs)
+  mysc ≥ 1.26.0, illetve a mysc_sam_s70 CLI-bővítéssel.
 - MQTT-szállításnál: egy MQTT-kliens a projektben, amelyre a projekt a
   `fwupd_mqtt_port.h`-t megvalósítja (MasterGood:
   `../satrax/MasterGoodProject/szzs_sw_eth_ksz8863_wan_host`).

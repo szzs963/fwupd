@@ -35,6 +35,8 @@
   port, a fwupd_server PC-s gazdájával FRISSÍTVE; CHANGELOG Verification
   beírva. A mysc értesítve (-e392; a mysc 1.26.0 erre várt). Következő: a
   felhasználó dönt a 0.6.0 kiadásáról.
+  A mysc 1.26.0 kiadva (-1c45; v1.26.0 = 769eb84, push a felhasználóé);
+  a README „Függőségek” ezt írja a CLI-s porthoz.
   **Vállalt értesítés:** a mysc 1.26.0 kiadása az első sikeres SAMS70-es
   FWU-letöltésre vár (a felhasználó döntése, levél -0900): a sikerről, vagy ha
   a CLI-n változtatni kell, szólni a `Projects/mysc` postáján.
