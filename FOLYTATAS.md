@@ -1,6 +1,18 @@
 # Folytatás (2026-12-09)
 
-## SAMS70-es mysc-port (2026-12-09) — ITT TARTUNK
+## 0.6.0 kiadva (2026-12-09) — ITT TARTUNK
+
+- A felhasználó jóváhagyta: **0.6.0** (tag `v0.6.0`, 55ed601; main
+  utánahúzva; a develop `0.6.1-dev`). Tartalma: SAMS70-es mysc-port (D-010)
+  és a konzollal közös soros port (`fwupdSERIAL_CLI`); a forrás a f6a6625-tól
+  csak a verziószámban tér el.
+- Értesítve: fwupd_server (-ec35; a felhasználó jóváhagyta a D-012
+  commitjukat), mysc_sam_s70 (-9065), szzs_sw_mbmc (-7ca8): a v0.6.0-ra a
+  felhasználó jóváhagyásával állhatnak át.
+- **Push a felhasználóé:** develop, main, `v0.6.0` (és a mysc 1.26.0 is).
+- Nyitott (régebbi): a WAN-kártya frissítése a közvetítőn át mg/fw-n.
+
+## SAMS70-es mysc-port (2026-12-09)
 
 - A mysc_sam_s70 kérte (levél -f60d, -28d6): a `port/mysc` a SAMS70-en is
   forduljon. A felhasználó választotta: kapcsoló a `port/mysc`-ben (D-010,
