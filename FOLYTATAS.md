@@ -1,6 +1,31 @@
-# Folytatás (2026-12-09)
+# Folytatás (2026-12-14)
 
-## 0.6.0 kiadva (2026-12-09) — ITT TARTUNK
+## 0.7.0 kiadva: induláskor csak a tár érvénytelenítése (2026-12-14) — ITT TARTUNK
+
+- Kérés: mbmc, -4ed3 (SAMS70-en a 30 × 8 KB-os indulási törlés
+  `Overrun`-t és UART-bájtvesztést okoz). A felhasználó a 2. változatot
+  választotta: `fwupdSTALE_INVALIDATE` (alapértéke ki), a port új
+  függvénye `eFwupdPortInvalidateStore()`, a mysc-portban a tár első
+  szektora (D-011; 1e881e8).
+- A felhasználó jóváhagyta: **0.7.0** (tag `v0.7.0`, 30d6cff; main
+  utánahúzva; a develop `0.7.1-dev`). Kipróbálva: `test/run.sh`; az
+  rtum_io (STM32F4) és a mysc_sam_s70 template (SAMS70) fordul, opcióval
+  és anélkül. Kártyán még nem.
+- Válasz az mbmc-nek: -fcf1 (átállás `--rev v0.7.0`, a felhasználó
+  dönt). Nyitott: a kártyás eredményük → CHANGELOG `Verification`.
+- **Push a felhasználóé:** develop, main, `v0.7.0`.
+
+## mbmc: why=md5 soros frissítésnél (2026-12-13)
+
+- Az mbmc kérdezte (-d97f), válasz (-0360): töréspont a `prvvSetWhy("md5")`-n,
+  mert rossz kép után a kártya maga törli a tárat (BADERASE).
+- Eredmény (-2ed2): az ok a mysc_sam_s70 `eFlashWrite`-ja D-cache mellett (a
+  lap második felének WP-je után 1–2 hibás 128 bites szó az első félben, ECC-
+  hibajelző); D-cache nélkül hibátlan. A javítás a mysc_sam_s70-é, az mbmc
+  szólt nekik. A fwupd-ben nincs teendő.
+- TODO.md „Ötletek”: külön why-kódok a CheckId hibaágaira (a felhasználó dönt).
+
+## 0.6.0 kiadva (2026-12-09)
 
 - A felhasználó jóváhagyta: **0.6.0** (tag `v0.6.0`, 55ed601; main
   utánahúzva; a develop `0.6.1-dev`). Tartalma: SAMS70-es mysc-port (D-010)
