@@ -9,6 +9,12 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- Új opció, `fwupdSTALE_INVALIDATE`: a frissítés utáni első induláskor a mag az elavult tárnak csak az elejét törli (mysc: az első szektort, SAMS70-en egy 8 KB-os egységet), a teljes törlés helyett (*fwupd_core.c*, *fwupd_mysc.c*).
+  - alapértéke: nincs megadva; a viselkedés változatlan (teljes törlés)
+  - a port új függvénye, `eFwupdPortInvalidateStore()`, csak az opcióval kell; a mysc-es port megadja
+  - SAMS70-en 30 megszakítás-tiltás (8 KB-onként 15–35 ms) helyett egy
+  - Részletek: DECISIONS.md D-011, *docs/mysc.md*
+
 ### Changed
 
 ### Deprecated
@@ -22,6 +28,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- `fwupdSTALE_INVALIDATE`: gazdagépes próba (*test_host.c* 10., opcióval és anélkül); opcióval és anélkül fordul a szzs_sw_rtum_io-ban (STM32F4) és a mysc_sam_s70 template beállításaival (SAMS70). Kártyán még nem próbáltuk; az első kártyás próba a szzs_sw_mbmc-ben lesz.
 
 ## [0.6.0] - 2026-12-09 15:24
 

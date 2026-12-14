@@ -101,6 +101,9 @@ void vFwupdPortRead(uint32_t ul_ofs, uint8_t* puc_data, uint32_t ul_len);
 E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len);
 E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id);
 E_BOOL_T eFwupdPortStoreStale(void);
+#ifdef fwupdSTALE_INVALIDATE
+E_FWUPD_RES_T eFwupdPortInvalidateStore(void);
+#endif
 const char* pcFwupdPortVersion(void);
 void vFwupdPortSigStart(const uint8_t* puc_sig);
 void vFwupdPortSigAdd(const uint8_t* puc_data, uint32_t ul_len);

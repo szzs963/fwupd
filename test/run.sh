@@ -15,6 +15,11 @@ gcc $F -DfwupdTOPIC_ROOT='"mg/fw"' -I"$D" -I"$D/../src/core" -I"$D/../src/transp
   "$D/test_host.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/mqtt/fwupd_mqtt.c" \
   -o "$O/test_host_mg"
 "$O/test_host_mg"
+# indulaskor csak a tar ervenytelenitese (D-011)
+gcc $F -DfwupdSTALE_INVALIDATE -I"$D" -I"$D/../src/core" -I"$D/../src/transport/mqtt" \
+  "$D/test_host.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/mqtt/fwupd_mqtt.c" \
+  -o "$O/test_host_inv"
+"$O/test_host_inv"
 # a soros szallitas (D-006)
 gcc $F -I"$D/serial" -I"$D/../src/core" -I"$D/../src/transport/serial" \
   "$D/test_serial.c" "$D/../src/core/fwupd_core.c" "$D/../src/core/fwupd_util.c" "$D/../src/core/fwupd_v2.c" "$D/../src/transport/serial/fwupd_serial.c" \

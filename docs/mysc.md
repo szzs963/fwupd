@@ -30,6 +30,14 @@ ezt ellenőrzi a `src/port/mysc/fwupd_mysc.c` (`eFwupdPortCheckId`).
 - **Indulás után** (`eFwupdPortStoreStale`): ha az AppStore érvényes és a futó
   programmal egyezik (egy frissítés után), a mag törli; különben egy későbbi
   SWD-s beírás után a bootloader ezt a régi képet másolná vissza.
+  A `fwupdSTALE_INVALIDATE`-tel (D-011) a mag ehelyett az
+  `eFwupdPortInvalidateStore()`-t hívja: ez csak a tár első szektorát
+  (SAMS70: egy 8 KB-os egységet) törli. A bootloader a programinformációs
+  táblát csak az első `PATT_SEARCH_LENGTH` (0x200) bájtban keresi; ha nincs
+  meg, nem másol, és az AppStore MD5-je sem egyezik többé a futó programéval.
+  Egy későbbi letöltés előtt a mag úgyis a teljes tárat törli. A tábla
+  helyét a projekt linkerszkriptje adja: az első 0x200 bájtban kell lennie
+  (a bootloadernek is ott kell).
 - **Törlés:** szektoronként, egy lépés egy szektor (`eFwupdPortErase()`): a
   CPU a törlés alatt áll (a kód a flash-ből fut), ezért az `eFlashErase()`
   egy hívással a teljes tárat megszakítás nélkül törölné. 128 KB-os

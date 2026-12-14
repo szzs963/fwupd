@@ -124,6 +124,9 @@ static E_BOOL_T eEraseStarted;   /* indulaskori torles: nem var csendre */
 static E_BOOL_T eQuietWait;      /* a torles lepese csendre var ulQuietSince ota */
 static uint32_t ulQuietSince;
 static E_FWUPD_ST_T eAfterErase;
+#ifdef fwupdSTALE_INVALIDATE
+static E_BOOL_T eInvalidateOnly;  /* indulaskori torles: csak a tar ervenytelenitese (D-011) */
+#endif
 static uint32_t ucVerifyStep;
 static uint32_t ulVerifyPos;
 static E_BOOL_T eRebootSent;

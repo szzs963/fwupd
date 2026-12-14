@@ -275,7 +275,16 @@ static E_FWUPD_RES_T prveEraseStep(void) {
     eQuietWait = E_BOOL_FALSE;
     e_Waited = E_BOOL_TRUE;
   } else { ; }
+#ifdef fwupdSTALE_INVALIDATE
+  if (eInvalidateOnly eq_eq E_BOOL_TRUE) {
+    e_Res = eFwupdPortInvalidateStore();
+    if (e_Res not_eq E_FWUPD_RES_BUSY) { eInvalidateOnly = E_BOOL_FALSE; } else { ; }
+  } else {
+    e_Res = eFwupdPortErase();
+  }
+#else
   e_Res = eFwupdPortErase();
+#endif
   /* az allas vege: a projekt felszabadithatja, amit a csendhez visszatartott */
   if ((e_Waited eq_eq E_BOOL_TRUE) and (vStepDoneFn not_eq ptrNULL)) { vStepDoneFn(); } else { ; }
   if (e_Res not_eq E_FWUPD_RES_BUSY) { eEraseStarted = E_BOOL_FALSE; eQuietWait = E_BOOL_FALSE; } else { ; }
@@ -294,9 +303,14 @@ E_FWUPD_EV_T eFwupdCoreStep(void) {
     case E_FWUPD_ST_INIT:
       /* Ha a tar elavult (mysc: a futo program all benne, egy frissites utan),
        * toroljuk: kulonben egy kesobbi SWD-s beiras utan a bootloader ezt
-       * masolna vissza. */
+       * masolna vissza. A fwupdSTALE_INVALIDATE-tel csak ervenytelenitjuk
+       * (a port a tar elejet torli, D-011): egy kesobbi letoltes elott ugyis
+       * teljes torles jon. */
       if (eFwupdPortStoreStale() eq_eq E_BOOL_TRUE) {
         eEraseStarted = E_BOOL_TRUE;
+#ifdef fwupdSTALE_INVALIDATE
+        eInvalidateOnly = E_BOOL_TRUE;
+#endif
         eAfterErase = E_FWUPD_ST_IDLE;
         prvvSetState(E_FWUPD_ST_ERASE);
       } else { prvvSetState(E_FWUPD_ST_IDLE); }
@@ -445,6 +459,9 @@ void vFwupdCoreInit(void) {
   eChunkFull = E_BOOL_FALSE;
   eEraseStarted = E_BOOL_FALSE;
   eQuietWait = E_BOOL_FALSE;
+#ifdef fwupdSTALE_INVALIDATE
+  eInvalidateOnly = E_BOOL_FALSE;
+#endif
   eRebootSent = E_BOOL_FALSE;
   ulTgtLen = 0UL;
   ulTgtChunk = 0UL;

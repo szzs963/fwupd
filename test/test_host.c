@@ -28,6 +28,9 @@ static uint32_t ulMs;
 static int iReset;
 static int iEraseCalls;
 static int iErases;
+static int iStale;          /* eFwupdPortStoreStale() */
+static int iInvalidates;    /* eFwupdPortInvalidateStore() (fwupdSTALE_INVALIDATE) */
+static int iInvCalls;
 static int iWriteBusy;
 static uint8_t ucaSigWant[64];
 static uint32_t ulSigCrc;
@@ -54,7 +57,15 @@ E_FWUPD_RES_T eFwupdPortCheckId(const uint8_t* puc_id, uint32_t ul_len) {
   return ((ul_len == ulImgLen) && (memcmp(puc_id, ucaImgId, 16) == 0) && (memcmp(ucaStore, ucaImg, ul_len) == 0)) ? E_FWUPD_RES_OK : E_FWUPD_RES_ERR;
 }
 E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id) { memcpy(puc_id, ucaOwn, 16); return E_BOOL_TRUE; }
-E_BOOL_T eFwupdPortStoreStale(void) { return E_BOOL_FALSE; }
+E_BOOL_T eFwupdPortStoreStale(void) { return iStale ? E_BOOL_TRUE : E_BOOL_FALSE; }
+/* a tar elso 1 KB-ja (mysc: az elso szektor) */
+E_FWUPD_RES_T eFwupdPortInvalidateStore(void) {
+  if (++iInvCalls < 3) { return E_FWUPD_RES_BUSY; }
+  iInvCalls = 0;
+  memset(ucaStore, 0xff, 1024);
+  iInvalidates++;
+  return E_FWUPD_RES_OK;
+}
 const char* pcFwupdPortVersion(void) { return "0.0.1"; }
 /* hamis alairas: a kep CRC-je az elso 4 bajtban, a tobbi nulla */
 void vFwupdPortSigStart(const uint8_t* puc_sig) { memcpy(ucaSigWant, puc_sig, 64); ulSigCrc = fwupdCRC_INIT; }
@@ -238,6 +249,7 @@ static void vNewImage(uint32_t ul_len, uint32_t ul_chunk, int i_goodSig) {
 static void vReinit(void) {
   memset(pxaSubs, 0, sizeof pxaSubs);
   iPendingDone = 0; iStatusN = 0; iReqNew = 0; iReqs = 0; iReset = 0; iErases = 0;
+  iStale = 0; iInvalidates = 0;
   iSubAdds = 0; iSubRemoves = 0; iDropPct = 0; iCorruptPct = 0; iSilent = 0;
   memset(ucaStore, 0xff, sizeof ucaStore);
   CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
@@ -406,6 +418,28 @@ int main(void) {
     CHECK(strcmp(pcFwupdCoreTargetVer(), pcSrvVer) == 0);
     pcSrvVer = "1.2.3";
   }
+
+  printf("10. indulas elavult tarral: teljes torles, fwupdSTALE_INVALIDATE-tel csak a tar eleje (D-011)\n");
+  vReinit();
+  memset(ucaStore, 0x5a, sizeof ucaStore);
+  iStale = 1;
+  CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
+  vRun(1000);
+  iStale = 0;
+  CHECK(eFwupdCoreState() == E_FWUPD_ST_IDLE);
+#ifdef fwupdSTALE_INVALIDATE
+  CHECK(iInvalidates == 1 && iErases == 0);
+  CHECK(ucaStore[0] == 0xff && ucaStore[1023] == 0xff && ucaStore[1024] == 0x5a);
+#else
+  CHECK(iInvalidates == 0 && iErases == 1);
+  CHECK(ucaStore[0] == 0xff && ucaStore[fwupdSTORE_SIZE - 1] == 0xff);
+#endif
+  /* egy letoltes utana az egesz tarat torli */
+  iErases = 0; iStatusN = 0;
+  vNewImage(3000, 256, 1);
+  vSrvInfo(); vRun(300000);
+  CHECK(iReset == 1 && iErases == 1);
+  CHECK(memcmp(ucaStore, ucaImg, 3000) == 0 && ucaStore[fwupdSTORE_SIZE - 1] == 0xff);
 
   printf("%s (%d hiba)\n", (iFails == 0) ? "OK" : "HIBAS", iFails);
   return (iFails == 0) ? 0 : 1;

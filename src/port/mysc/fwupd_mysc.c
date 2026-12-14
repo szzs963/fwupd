@@ -193,6 +193,19 @@ E_BOOL_T eFwupdPortStoreStale(void) {
 }
 /*----------------------------------------------------------------------------*/
 
+#ifdef fwupdSTALE_INVALIDATE
+/* Csak a tar elso szektora (SAMS70: egy 8 KB-os torlesi egyseg), D-011: a
+ * bootloader a programinformacios tablat csak a tar elso PATT_SEARCH_LENGTH
+ * (0x200) bajtjaban keresi; ha nincs meg, nem masol, es az AppStore MD5-je
+ * sem egyezik tobbe a futo programeval. Igy egy megszakitas-tiltas a 30
+ * helyett (SAMS70: 15-35 ms lepesenkent). Az ulEraseAddr-hez nem nyul: a
+ * kovetkezo eFwupdPortErase() a tar elejetol torol. */
+E_FWUPD_RES_T eFwupdPortInvalidateStore(void) {
+  return prveThreadRes(eFlashErase(fwupdSTORE_ADDR, prvulSectorSize(fwupdSTORE_ADDR)));
+}
+/*----------------------------------------------------------------------------*/
+#endif
+
 const char* pcFwupdPortVersion(void) {
   return fwupdSW_VERSION;
 }

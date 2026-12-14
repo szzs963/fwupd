@@ -458,3 +458,44 @@ másolnak; a mysc_sam_s70 saját példánya megszűnhet, ha ez kiadott tagbe
 kerül. Ha az STM32-es mysc valaha `flashERASE_UNIT`-ot kap, ezt a kapcsolót
 újra kell gondolni. Új mysc-család (pl. más Cortex-M7) a két függvény
 újabb ágát kéri.
+
+## D-011: Induláskor az elavult tár érvénytelenítése a teljes törlés helyett, opcióval (2026-12-14)
+
+**Állapot:** elfogadva
+
+**Helyzet:** Frissítés után az első induláskor a tárban a futó program áll
+(`eFwupdPortStoreStale()`); a mag ezt törli, különben egy későbbi SWD-s
+beírás után a bootloader visszamásolná. A mysc-es porton ez a teljes tár
+törlése; SAMS70-en (mysc_sam_s70) 30 × 8 KB, egy lépés a RAM-ból fut,
+tiltott megszakításokkal, teli blokknál 15–35 ms. Az mbmc-ben (20 ms-os
+ADC-blokkok) ez induláskor `Overrun`-t és UART-bájtvesztést okoz (posta
+20261214-124740-4ed3; mérés: szzs_sw_mbmc
+`docs/notes/2026-12-14-overrun-flashtorles.md`).
+
+**Döntés:** Új opció, `fwupdSTALE_INVALIDATE` (alapértéke: nincs megadva).
+Ha meg van adva, a mag induláskor a teljes törlés helyett a port új
+függvényét hívja, `eFwupdPortInvalidateStore()`, ugyanabban az `ERASE`
+állapotban (`st=erase`, lépésenként). A mysc-es port ebben a tár első
+szektorát törli: a mysc bootloadere a programinformációs táblát csak az
+első `PATT_SEARCH_LENGTH` (0x200) bájtban keresi (*bootloader.c*
+`prvulPatternSearch`), nélküle nem másol, és az AppStore MD5-je sem egyezik
+a futó programéval, így a tár a következő induláskor már nem elavult. Egy
+letöltés előtt a teljes törlés változatlan.
+
+**Indoklás és elvetett lehetőségek:**
+- Elvetve: csak a mysc-portban, rejtett kapcsolattal (a `StoreStale()`
+  igaz válasza után a következő `Erase()` csak egy szektort töröl). A mag
+  és a port-API nem változott volna, de a két hívás közti függés nem
+  látszik a felületen.
+- Elvetve: a mag az első `eFwupdPortErase()` lépés után leállítja a
+  törlést. A port a törlés helyét megjegyzi (`ulEraseAddr`), a következő
+  teljes törlés a tár közepéről folytatódna.
+- Az opció alapértéke a régi viselkedés (sw.md, közös könyvtár). A
+  függvényt a mag csak az opcióval hívja, így más portnak nem kell
+  megvalósítania.
+- A felhasználó választotta (2026-12-14).
+
+**Következmények:** Az opció a mysc bootloaderének keresési szabályán
+múlik: ha az a táblát valaha a tár más részén is keresné, vagy a tábla az
+első szektoron túl kerülne, az érvénytelenítést újra kell gondolni. Más
+platformon a port dönti el, mi elég az érvénytelenítéshez.

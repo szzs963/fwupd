@@ -50,6 +50,12 @@ const char *pcAppHwId(void);        /* a projekt sajat fuggvenye */
 #define fwupdPUBKEY_HEADER    "fw_pubkey.h"
 #define fwupdPUBKEY           ucaFwPubKey
 
+/* Indulaskor az elavult tarnak csak az elejet torli (a port
+ * eFwupdPortInvalidateStore()-ja), a teljes torles helyett (D-011). Alapertek:
+ * nincs megadva, teljes torles. Akkor jo, ha a megszakitasok tiltasa a
+ * torles alatt zavar (SAMS70: 8 KB-onkent 15-35 ms). */
+/* #define fwupdSTALE_INVALIDATE */
+
 /* mysc: a konzolparancs (FW) szalazonositojanak alapja (app_thread_id.h) */
 /* #define fwupdTHREAD_ID_BASE ... az app_thread_id.h-ban */
 

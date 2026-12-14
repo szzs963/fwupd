@@ -40,6 +40,13 @@ E_BOOL_T eFwupdPortOwnId(uint8_t* puc_id);
  * egy frissites utan). */
 E_BOOL_T eFwupdPortStoreStale(void);
 
+/* A tar ervenytelenitese indulaskor, a teljes torles helyett; csak a
+ * fwupdSTALE_INVALIDATE-tel hivja a mag (D-011), mas portnak nem kell.
+ * Utana a tar mar nem elavult (mysc: a tar eleje torolve, a bootloader nem
+ * talalja a programinformacios tablat), es egy kesobbi eFwupdPortErase() az
+ * egesz tarat torli. Lepesenkent, mint az eFwupdPortErase(). */
+E_FWUPD_RES_T eFwupdPortInvalidateStore(void);
+
 /* A futo program verzioja (szoveg, a st=run v= mezoje). */
 const char* pcFwupdPortVersion(void);
 
