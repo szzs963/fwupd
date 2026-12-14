@@ -23,7 +23,7 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Verification
 
-- A 0.8.0 `fwupdSERIAL_CLI_CMD`-je kártyán: szzs_sw_mbmc (ATSAMS70Q20) a J9-en át, a SAM9X60 sdaqd-jének relay-ével (fwupd 0.7.0, MQTT), fw_server 0.1.1-dev, chunk 512; 1 frissítés OK (405 darab, 69 s, kb. 3 kB/s; datadrop 0, badline 0, lost 0). A konzolos út ebben a próbában nem szerepelt. Részletek: sw_sam9x60_app *docs/notes/2026-12-14-fwu-proba.md*.
+- A 0.8.0 `fwupdSERIAL_CLI_CMD`-je kártyán: szzs_sw_mbmc (ATSAMS70Q20, v311; `fwupdSTALE_INVALIDATE`, D-cache be) a J9-en át, a SAM9X60 sdaqd-jének relay-ével (fwupd 0.7.0, MQTT), fw_server 0.1.1-dev, chunk 512; 1 frissítés OK (405 darab, 69 s, kb. 3 kB/s; datadrop 0, badline 0, lost 0). A mérés a javasolt lekérdezéssel (`eFwupdCoreState()`, `eFwupdCoreStartupDone()`) a törlés előtt leállt, 0 elveszett blokk. A konzolos út (`FWU` CLI-parancs) a 8f4789b-vel (kódban azonos a 0.8.0-val): 1 frissítés OK. Részletek: sw_sam9x60_app *docs/notes/2026-12-14-fwu-proba.md*, szzs_sw_mbmc *docs/notes/2026-12-14-fwu-j9-proba.md*.
 
 ## [0.8.0] - 2026-12-14 17:21
 

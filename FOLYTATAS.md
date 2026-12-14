@@ -5,7 +5,7 @@
 - v0.8.0 (2bce4a0): `fwupdSERIAL_CLI_CMD`. A develop most 0.8.1-dev.
 - A verziót megírtam a sam9x60-nak és az mbmc-nek (-f0cd, -0545).
 - Kártyán sikeres a J9-es út (sam9x60, -1e4c): CHANGELOG [Unreleased]
-  Verification. A konzolos út a 0.8.0-val még nincs kipróbálva.
+  Verification. Az mbmc (-f96b) a konzolos utat is (8f4789b), OK.
 - A felhasználóra vár: push (develop, main, v0.7.0, v0.8.0).
 
 ## fwupdSERIAL_CLI_CMD: vonal és konzol egyszerre (2026-12-14)
