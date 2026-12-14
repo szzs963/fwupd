@@ -9,7 +9,7 @@ Amit a fwupd a projekttől kér, azt portokon át kéri: a platformot
 
 ## Állapot
 
-fejlesztés alatt. Utolsó kiadás: 0.7.0 (lásd `CHANGELOG.md`).
+fejlesztés alatt. Utolsó kiadás: 0.8.0 (lásd `CHANGELOG.md`).
 
 ## Felépítés
 

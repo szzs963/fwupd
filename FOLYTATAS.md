@@ -1,5 +1,33 @@
 # Folytatás (2026-12-14)
 
+## fwupdSERIAL_CLI_CMD: vonal és konzol egyszerre (2026-12-14) — ITT TARTUNK
+
+- A felhasználó jóváhagyta (a sam9x60 -b7e5 levele nyomán): az mbmc a
+  J9-en (SAM-közvetítő, sima soros mód) és a konzolon (`FWU`) is
+  frissüljön. Az mbmc-vel egyeztetve (-49a3, -bd11, válasz -a529).
+- Commitolva: 8f4789b (develop; `fwupdSERIAL_CLI_CMD`, `eFwupdSerialSrc()`,
+  D-012, docs, `test_serial_clicmd`). Kártyán még nem.
+- Az mbmc (-200b): a lekérdezés elég, visszahívás nem kell; a 0.8.0-t
+  várja (J9 két kerettípusa, próba a sam9x60-nal).
+- A sam9x60 (-2967) a kiadást kérdezte; válasz (-91d1): a felhasználó
+  dönt, a relay a v0.7.0 óta változatlan, nem kell átvenni.
+- Következő: kiadás (0.8.0, a felhasználó dönt), utána a verziót megírni a
+  sam9x60-nak és az mbmc-nek.
+
+## sam9x60: az S70 frissítése a SAM-on át, MQTT-n (2026-12-14)
+
+- Kérés: sam9x60, -70eb (a fwupd_server is megkapta). Az S70 (mbmc)
+  konzolja nincs a SAM-hoz kötve, csak a J9 (COBS + CRC-32, 11 Mbaud).
+  Válasz: -f8a9, a fwupd véleménye, döntés nincs:
+  - járható fwupd-változás nélkül: a J9-keret kezelője `eFwupdSerialLine()`,
+    a válasz a projekt `Send`-jén J9-be csomagolva;
+  - felajánlva (**a felhasználó dönt**): a `fwupdSERIAL_CLI` szétbontása
+    („a sorok kívülről jönnek” ↔ `FWU` CLI-parancs);
+  - közvetítő: (a) a C `src/relay/` Linuxos porttal (libmosquitto) a
+    javaslat, nem a (b) Python;
+  - darab 512 B; törlés alatt `Hold`, a mérés STOP-ja az mbmc és a
+    felhasználó döntése; topic-gyökér pl. `sdaq/fw`.
+
 ## 0.7.0 kiadva: induláskor csak a tár érvénytelenítése (2026-12-14) — ITT TARTUNK
 
 - Kérés: mbmc, -4ed3 (SAMS70-en a 30 × 8 KB-os indulási törlés
@@ -12,7 +40,9 @@
   rtum_io (STM32F4) és a mysc_sam_s70 template (SAMS70) fordul, opcióval
   és anélkül. Kártyán még nem.
 - Válasz az mbmc-nek: -fcf1 (átállás `--rev v0.7.0`, a felhasználó
-  dönt). Nyitott: a kártyás eredményük → CHANGELOG `Verification`.
+  dönt). Tisztázás (-ec46, válasz -e438): a `--port mysc` a
+  mysc_sam_s70-re is jó, ≥ v0.1.1; az átállást a felhasználó jóváhagyta.
+  Nyitott: a kártyás eredményük → CHANGELOG `Verification`.
 - **Push a felhasználóé:** develop, main, `v0.7.0`.
 
 ## mbmc: why=md5 soros frissítésnél (2026-12-13)
