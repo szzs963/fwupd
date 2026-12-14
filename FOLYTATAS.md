@@ -1,6 +1,12 @@
 # Folytatás (2026-12-14)
 
-## fwupdSERIAL_CLI_CMD: vonal és konzol egyszerre (2026-12-14) — ITT TARTUNK
+## 0.8.0 kiadva (2026-12-14) — ITT TARTUNK
+
+- v0.8.0 (2bce4a0): `fwupdSERIAL_CLI_CMD`. A develop most 0.8.1-dev.
+- A verziót megírtam a sam9x60-nak és az mbmc-nek (-f0cd, -0545). Az mbmc kártyán kipróbálja (J9 + sam9x60); a Verification-t utána.
+- A felhasználóra vár: push (develop, main, v0.7.0, v0.8.0).
+
+## fwupdSERIAL_CLI_CMD: vonal és konzol egyszerre (2026-12-14)
 
 - A felhasználó jóváhagyta (a sam9x60 -b7e5 levele nyomán): az mbmc a
   J9-en (SAM-közvetítő, sima soros mód) és a konzolon (`FWU`) is
@@ -11,8 +17,6 @@
   várja (J9 két kerettípusa, próba a sam9x60-nal).
 - A sam9x60 (-2967) a kiadást kérdezte; válasz (-91d1): a felhasználó
   dönt, a relay a v0.7.0 óta változatlan, nem kell átvenni.
-- Következő: kiadás (0.8.0, a felhasználó dönt), utána a verziót megírni a
-  sam9x60-nak és az mbmc-nek.
 
 ## sam9x60: az S70 frissítése a SAM-on át, MQTT-n (2026-12-14)
 
