@@ -9,12 +9,6 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
-- Új opció, `fwupdSTALE_INVALIDATE`: a frissítés utáni első induláskor a mag az elavult tárnak csak az elejét törli (mysc: az első szektort, SAMS70-en egy 8 KB-os egységet), a teljes törlés helyett (*fwupd_core.c*, *fwupd_mysc.c*).
-  - alapértéke: nincs megadva; a viselkedés változatlan (teljes törlés)
-  - a port új függvénye, `eFwupdPortInvalidateStore()`, csak az opcióval kell; a mysc-es port megadja
-  - SAMS70-en 30 megszakítás-tiltás (8 KB-onként 15–35 ms) helyett egy
-  - Részletek: DECISIONS.md D-011, *docs/mysc.md*
-
 ### Changed
 
 ### Deprecated
@@ -26,6 +20,18 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Security
 
 ### Dependencies
+
+### Verification
+
+## [0.7.0] - 2026-12-14 15:26
+
+### Added
+
+- Új opció, `fwupdSTALE_INVALIDATE`: a frissítés utáni első induláskor a mag az elavult tárnak csak az elejét törli (mysc: az első szektort, SAMS70-en egy 8 KB-os egységet), a teljes törlés helyett (*fwupd_core.c*, *fwupd_mysc.c*).
+  - alapértéke: nincs megadva; a viselkedés változatlan (teljes törlés)
+  - a port új függvénye, `eFwupdPortInvalidateStore()`, csak az opcióval kell; a mysc-es port megadja
+  - SAMS70-en 30 megszakítás-tiltás (8 KB-onként 15–35 ms) helyett egy
+  - Részletek: DECISIONS.md D-011, *docs/mysc.md*
 
 ### Verification
 
