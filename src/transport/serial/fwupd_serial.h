@@ -14,6 +14,12 @@
  * ulFwupdSerialPortRead() nem kell), a sorokat az FWU CLI-parancs adja at
  * (eFwupdSerialLine()); a valasz a vonalra megy (eFwupdSerialPortSend()).
  *
+ * A vonal es a konzol egyszerre (D-012): fwupdSERIAL_CLI_CMD. A szallitas a
+ * vonalrol olvas (ulFwupdSerialPortRead()), es a mysc-port FWU CLI-parancsa is
+ * ad sorokat (eFwupdSerialLine()). Az eFwupdSerialSrc() megmondja, honnan jott
+ * az utolso sor: a projekt eFwupdSerialPortSend()-je es eFwupdSerialPortTxDone()-
+ * ja oda kuld, illetve azt figyeli. Egyszerre egy gazda frissit.
+ *
  * Az eszkozazonositot a gazda adja (FWU id); a projekt fwupd_config.h-jaban:
  *   const char* pcFwupdSerialDeviceId(void);
  *   #define fwupdDEVICE_ID()  pcFwupdSerialDeviceId()
@@ -40,6 +46,16 @@
 #if (fwupdSERIAL_LINE_MAX < fwupdserialDATA_LINE) or (fwupdSERIAL_LINE_MAX < fwupdserialINFO_LINE)
 #error "fwupd: a fwupdSERIAL_LINE_MAX kisebb a leghosszabb data- vagy info-sornal"
 #endif
+
+#if defined(fwupdSERIAL_CLI) and defined(fwupdSERIAL_CLI_CMD)
+#error "fwupd: a fwupdSERIAL_CLI es a fwupdSERIAL_CLI_CMD kozul csak az egyik (D-012)"
+#endif
+
+/* Honnan jott az utolso feldolgozott sor (a valasz utja, D-012). */
+typedef enum {
+  E_FWUPD_SERIAL_SRC_LINE = 0,  /* a vonalrol (ulFwupdSerialPortRead()) */
+  E_FWUPD_SERIAL_SRC_CLI        /* kivulrol (eFwupdSerialLine(): az FWU CLI-parancs) */
+} E_FWUPD_SERIAL_SRC_T;
 
 typedef struct {
   uint32_t ulLines;    /* feldolgozott (ervenyes) sor */
@@ -76,6 +92,7 @@ static char caTx[fwupdserialTX_MAX];
 static char caId[fwupdDEVICE_ID_MAX + 1UL];
 static E_BOOL_T eGrant;          /* a torles egy lepese mehet (a valasz kiment) */
 static E_BOOL_T eStatusDoneDue;  /* status ment ki: a kimenete utan vFwupdV2StatusDone() */
+static E_FWUPD_SERIAL_SRC_T eSrc;  /* az utolso sor forrasa (D-012) */
 
 static fwupd_serial_stat_t xSer;
 
@@ -91,6 +108,7 @@ static E_BOOL_T prveSetId(const uint8_t* puc_v, uint32_t ul_len);
 static void prvvHandleLine(const uint8_t* puc_l, uint32_t ul_len);
 void vFwupdTransportTask(void);
 E_BOOL_T eFwupdSerialLine(const uint8_t* puc_line, uint32_t ul_len);
+E_FWUPD_SERIAL_SRC_T eFwupdSerialSrc(void);
 void vFwupdTransportAbort(void);
 const char* pcFwupdSerialDeviceId(void);
 const fwupd_serial_stat_t* pxFwupdSerialStat(void);
@@ -109,6 +127,9 @@ const char* pcFwupdSerialDeviceId(void);
  * (fwupdSERIAL_CLI). A teljes sor az "FWU " elotaggal, CR LF nelkul. Hamis,
  * ha az elozo valasz meg megy: a hivo kesobb ismetli. */
 E_BOOL_T eFwupdSerialLine(const uint8_t* puc_line, uint32_t ul_len);
+/* Honnan jott az utolso feldolgozott sor: a valasz oda megy (D-012;
+ * fwupdSERIAL_CLI_CMD mellett a projekt Send / TxDone portja dont vele). */
+E_FWUPD_SERIAL_SRC_T eFwupdSerialSrc(void);
 const fwupd_serial_stat_t* pxFwupdSerialStat(void);
 
 /*------------------------------------------------------------------------------

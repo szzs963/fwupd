@@ -276,7 +276,7 @@ threadSTATIC_FUNCTION(prveCliCmdFw(UBaseType_t uy_argc, char* pca_argv[], cli_cm
 }
 /*----------------------------------------------------------------------------*/
 
-#ifdef fwupdSERIAL_CLI
+#if defined(fwupdSERIAL_CLI) or defined(fwupdSERIAL_CLI_CMD)
 /* Egy FWU-sor atadasa a soros szallitasnak; hamis, ha az elozo valasz meg
  * megy. A CLI a sort szavakra bontja (a szokozok helyen NUL), a nyers sort a
  * cli_cmd_vars_t pcLine / ulLineLen adja (mysc CLI): a szokozok visszaallnak.
@@ -331,7 +331,7 @@ E_BOOL_T eFwupdMyscInitialize(void) {
   xCliCmdFw.pcCmdHelp = strCmdFwHelp;
   xCliCmdFw.eHandler = prveCliCmdFw;
   vCliAddCmd(ptr(xCliCmdFw));
-#ifdef fwupdSERIAL_CLI
+#if defined(fwupdSERIAL_CLI) or defined(fwupdSERIAL_CLI_CMD)
   xCliCmdFwu.pcCmdName = strCmdFwuName;
   xCliCmdFwu.pcCmdDesc = strCmdFwuDesc;
   xCliCmdFwu.pcCmdHelp = strCmdFwuHelp;

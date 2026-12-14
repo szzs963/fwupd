@@ -9,6 +9,12 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 
 ### Added
 
+- Új opció, `fwupdSERIAL_CLI_CMD`: a soros szállítás a saját vonaláról (pl. egy közvetítőtől) és a konzol `FWU` CLI-parancsából is fogad sorokat; a válasz az utolsó kérés útján megy (*fwupd_serial.c*, *fwupd_mysc.c*).
+  - új függvény: `eFwupdSerialSrc()` (`E_FWUPD_SERIAL_SRC_LINE` / `E_FWUPD_SERIAL_SRC_CLI`); a projekt `eFwupdSerialPortSend()` / `eFwupdSerialPortTxDone()`-ja e szerint választ utat
+  - alapértéke: nincs megadva; a sima soros mód és a `fwupdSERIAL_CLI` változatlan; a `fwupdSERIAL_CLI` és a `fwupdSERIAL_CLI_CMD` együtt fordítási hiba
+  - egyszerre egy gazda frissít
+  - Részletek: DECISIONS.md D-012, *docs/protokoll_serial.md*, *docs/architektura.md*
+
 ### Changed
 
 ### Deprecated
@@ -22,6 +28,8 @@ szabályokat a `/media/wrkvol/Projects/claude/common/changelog.md` írja le.
 ### Dependencies
 
 ### Verification
+
+- A 0.7.0 `fwupdSTALE_INVALIDATE`-je kártyán: szzs_sw_mbmc (ATSAMS70Q20, v311), mysc_sam_s70 0.2.0.dev.1, soros szállítás a konzolon, fw_server; 4 frissítés, mind OK. Az első induláskor egy 8 KB-os törlés, 0 elveszett ADC-blokk (előtte frissítésenként 10–11); a bootloader az érvénytelenített tárat nem másolta vissza. Részletek: szzs_sw_mbmc *docs/notes/2026-12-14-overrun-flashtorles.md*.
 
 ## [0.7.0] - 2026-12-14 15:26
 

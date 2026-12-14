@@ -84,15 +84,30 @@ static uint32_t ulToDevHead;
 static uint32_t ulToDevTail;
 static char caFromDev[2048];
 static int iFromDevNew;
+#ifdef fwupdSERIAL_CLI_CMD
+/* vonal es konzol egyszerre (D-012): a gazda hol a vonalon, hol az FWU
+ * parancson at kerdez; a valasznak az utolso kerdes utjan kell mennie */
+static int iViaCli;               /* most a CLI-modell veszi a sorokat */
+static int iLastPath;             /* az utolso atadott sor utja: 0 vonal, 1 CLI */
+static int iSrcBad, iSrcLine, iSrcCli;
+#endif
 
 uint32_t ulFwupdSerialPortRead(uint8_t* puc_buf, uint32_t ul_max) {
   uint32_t ul_N = 0;
+#ifdef fwupdSERIAL_CLI_CMD
+  if (iViaCli) { return 0; }
+  if (ulToDevTail < ulToDevHead) { iLastPath = 0; }
+#endif
   while ((ul_N < ul_max) && (ulToDevTail < ulToDevHead)) { puc_buf[ul_N++] = ucaToDev[ulToDevTail++]; }
   if (ulToDevTail == ulToDevHead) { ulToDevTail = 0; ulToDevHead = 0; }
   return ul_N;
 }
 E_BOOL_T eFwupdSerialPortSend(const uint8_t* puc_data, uint32_t ul_len) {
   if (iTxLeft > 0) { return E_BOOL_FALSE; }
+#ifdef fwupdSERIAL_CLI_CMD
+  if ((int)eFwupdSerialSrc() != ((iLastPath == 1) ? (int)E_FWUPD_SERIAL_SRC_CLI : (int)E_FWUPD_SERIAL_SRC_LINE)) { iSrcBad++; }
+  if (iLastPath == 1) { iSrcCli++; } else { iSrcLine++; }
+#endif
   memcpy(caFromDev, puc_data, ul_len);
   caFromDev[ul_len] = 0;
   iFromDevNew = 1;
@@ -291,8 +306,8 @@ static void vReset(void) {
   CHECK(eFwupdTransportInit() == E_BOOL_TRUE);
 }
 
-#ifdef fwupdSERIAL_CLI
-/* A CLI modellje (fwupdSERIAL_CLI): a vonalrol sorokat vag, es az FWU
+#if defined(fwupdSERIAL_CLI) || defined(fwupdSERIAL_CLI_CMD)
+/* A CLI modellje (fwupdSERIAL_CLI, fwupdSERIAL_CLI_CMD): a vonalrol sorokat vag, es az FWU
  * parancs modjara atadja; ha a fwupd meg nem veszi at, kesobb ismetli. */
 static uint8_t ucaCliLine[2100];
 static uint32_t ulCliLen;
@@ -307,8 +322,18 @@ static void vCliTick(void) {
   }
   if (ulToDevTail == ulToDevHead) { ulToDevTail = 0; ulToDevHead = 0; }
   if (iCliHas) {
+#ifdef fwupdSERIAL_CLI_CMD
+    /* a valasz meg a hivason belul kimehet; ha nem vette at, a regi ut marad */
+    int i_Prev = iLastPath;
+    iLastPath = 1;
+#endif
     if (eFwupdSerialLine(ucaCliLine, ulCliLen) == E_BOOL_TRUE) { iCliHas = 0; ulCliLen = 0; }
-    else { iCliRetries++; }
+    else {
+#ifdef fwupdSERIAL_CLI_CMD
+      iLastPath = i_Prev;
+#endif
+      iCliRetries++;
+    }
   }
 }
 #endif
@@ -316,6 +341,12 @@ static void vCliTick(void) {
 static void vDevTick(void) {
 #ifdef fwupdSERIAL_CLI
   vCliTick();
+#endif
+#ifdef fwupdSERIAL_CLI_CMD
+  /* utvaltas csak sorhataron: ha nincs a vonalon fel sor, es a CLI-modell
+   * sem tart egy sort */
+  if (((ulMs % 37U) == 0U) && (ulToDevHead == ulToDevTail) && !iCliHas) { iViaCli = !iViaCli; }
+  if (iViaCli) { vCliTick(); }
 #endif
   vFwupdTransportTask();
 }
@@ -334,8 +365,10 @@ int main(void) {
   uint32_t c;
   srand(7);
 
-#ifdef fwupdSERIAL_CLI
+#if defined(fwupdSERIAL_CLI)
   printf("soros szallitas, CLI-s port (fwupdSERIAL_CLI)\n");
+#elif defined(fwupdSERIAL_CLI_CMD)
+  printf("soros szallitas, vonal es CLI felvaltva (fwupdSERIAL_CLI_CMD)\n");
 #else
   printf("soros szallitas\n");
 #endif
@@ -405,6 +438,10 @@ int main(void) {
   CHECK(iEraseDuringTx == 0);
   printf("  ido=%u ms data=%d req=%d busy=%d idotullepes=%d crcerr=%u\n", ulMs, iDataSent, iReqs, iBusys, iTimeouts, pxFwupdSerialStat()->ulCrcErr);
 
+#ifdef fwupdSERIAL_CLI_CMD
+  printf("5. a valasz utja: vonal=%d CLI=%d rossz=%d\n", iSrcLine, iSrcCli, iSrcBad);
+  CHECK(iSrcBad == 0 && iSrcLine > 100 && iSrcCli > 100);
+#endif
   printf("%s (%d hiba)\n", iFails ? "HIBA" : "OK", iFails);
   return iFails ? 1 : 0;
 }

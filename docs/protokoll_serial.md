@@ -50,6 +50,21 @@ amely a teljes sort a soros szállításnak adja (`fwupdSERIAL_CLI`,
 - **Törlés alatt** a gazda nem küld semmit (a konzolra sem gépelünk): a
   bájtok elvesznek, a CLI-be félsor kerülhet.
 
+### Saját vonal és konzol egyszerre (D-012)
+
+Egy eszköz két úton is kaphat `FWU`-sorokat: a saját vonalán (pl. egy
+közvetítőtől, az mbmc-nél a SAM-tól a J9-en, keretbe csomagolva) és a
+konzolján, `FWU` CLI-paranccsal (`fwupdSERIAL_CLI_CMD`). A keret, a fajták és
+a menet ugyanaz; **a válasz azon az úton megy, amelyen az utolsó kérés
+jött.**
+
+- **Egyszerre egy gazda.** A két út nem két párhuzamos frissítés: amíg az
+  egyiken frissítés megy, a másikon nem küldünk `FWU`-sort. Ha mégis, a
+  válaszok rossz úton mehetnek ki; a gazdák ezt időtúllépésnek látják és
+  ismételnek. Rossz kép így sem kerülhet be (MD5, aláírás).
+- A törlés alatti csend mindkét útra érvényes: a gazda nem küld, és a
+  konzolra sem gépelünk.
+
 ## Fajták
 
 | Irány | Fajta | Tartalom | Mi |

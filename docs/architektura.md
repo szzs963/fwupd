@@ -126,6 +126,17 @@ mysc-es porttal (`--port mysc`) az `FWU` parancsot a port adja
   `eFwupdSerialPortTxDone()` akkor igaz, ha a FIFO üres és az utolsó bájt is
   kiment.
 
+Saját vonal **és** konzol egyszerre (D-012; pl. az mbmc: a J9-en a SAM-on
+futó közvetítő, a konzolon a PC): a `fwupd_config.h`-ban
+`#define fwupdSERIAL_CLI_CMD` (a `fwupdSERIAL_CLI` helyett; a kettő együtt
+fordítási hiba). A fwupd olvas a vonalról (`ulFwupdSerialPortRead()`), és a
+mysc-port `FWU` CLI-parancsa is ad sorokat (a CLI-s feltételek, fent, itt is
+kellenek). Az `eFwupdSerialSrc()` megmondja, honnan jött az utolsó sor
+(`E_FWUPD_SERIAL_SRC_LINE` vagy `E_FWUPD_SERIAL_SRC_CLI`); a projekt
+`eFwupdSerialPortSend()`-je oda küld, a `eFwupdSerialPortTxDone()`-ja azt az
+utat figyeli. A válasz mindig egy sor feldolgozása után megy ki, így az
+utolsó kérés útján. Egyszerre egy gazda frissít.
+
 Az `FW` kimenet negyedik sora után egy ötödik: `lines= lcrcerr= lfmterr=
 lovf= lbusy= noid= txbusy=` (fogadott sor, rossz CRC, rossz keret vagy fajta,
 túl hosszú sor, `busy` és `noid` válasz, és a kérdés, amely az előző válasz

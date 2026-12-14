@@ -177,6 +177,7 @@ void vFwupdTransportTask(void) {
   if (eLineDue eq_eq E_BOOL_TRUE) {
     if (eFwupdSerialPortTxDone() not_eq E_BOOL_TRUE) { return; } else { ; }
     eLineDue = E_BOOL_FALSE;
+    eSrc = E_FWUPD_SERIAL_SRC_LINE;
     prvvHandleLine(ucaRx, ulLineLen);
     ulRxLen = 0UL;
   } else { ; }
@@ -194,7 +195,7 @@ void vFwupdTransportTask(void) {
       else {
         ul_L = ulRxLen;
         if ((ul_L > 0UL) and (ucaRx[ul_L - 1UL] eq_eq (uint8_t)'\r')) { ul_L--; } else { ; }
-        if (eFwupdSerialPortTxDone() eq_eq E_BOOL_TRUE) { prvvHandleLine(ucaRx, ul_L); ulRxLen = 0UL; }
+        if (eFwupdSerialPortTxDone() eq_eq E_BOOL_TRUE) { eSrc = E_FWUPD_SERIAL_SRC_LINE; prvvHandleLine(ucaRx, ul_L); ulRxLen = 0UL; }
         else { xSer.ulTxBusy++; eLineDue = E_BOOL_TRUE; ulLineLen = ul_L; }
       }
       eRxOverflow = E_BOOL_FALSE;
@@ -217,8 +218,14 @@ E_BOOL_T eFwupdSerialLine(const uint8_t* puc_line, uint32_t ul_len) {
   ul_L = ul_len;
   if ((ul_L > 0UL) and (puc_line[ul_L - 1UL] eq_eq (uint8_t)'\r')) { ul_L--; } else { ; }
   if (ul_L > fwupdSERIAL_LINE_MAX) { xSer.ulOverflow++; return E_BOOL_TRUE; } else { ; }
+  eSrc = E_FWUPD_SERIAL_SRC_CLI;
   prvvHandleLine(puc_line, ul_L);
   return E_BOOL_TRUE;
+}
+/*----------------------------------------------------------------------------*/
+
+E_FWUPD_SERIAL_SRC_T eFwupdSerialSrc(void) {
+  return eSrc;
 }
 /*----------------------------------------------------------------------------*/
 
@@ -263,6 +270,11 @@ E_BOOL_T eFwupdTransportInit(void) {
   caId[0] = (char)CHAR_CODE_NULL;
   eGrant = E_BOOL_FALSE;
   eStatusDoneDue = E_BOOL_FALSE;
+#ifdef fwupdSERIAL_CLI
+  eSrc = E_FWUPD_SERIAL_SRC_CLI;
+#else
+  eSrc = E_FWUPD_SERIAL_SRC_LINE;
+#endif
   return E_BOOL_TRUE;
 }
 /*----------------------------------------------------------------------------*/

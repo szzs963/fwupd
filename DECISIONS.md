@@ -499,3 +499,43 @@ letöltés előtt a teljes törlés változatlan.
 múlik: ha az a táblát valaha a tár más részén is keresné, vagy a tábla az
 első szektoron túl kerülne, az érvénytelenítést újra kell gondolni. Más
 platformon a port dönti el, mi elég az érvénytelenítéshez.
+
+## D-012: Soros frissítés a saját vonalon és a konzolon egyszerre; a válasz az utolsó kérés útján (2026-12-14)
+
+**Állapot:** elfogadva
+
+**Helyzet:** Az mbmc (SAMS70) ma a konzolján frissül (`fwupdSERIAL_CLI`, a
+PC a fw_server soros gazdájával). A SyncDAQ-panelen a SAM9X60 a J9 vonalon
+éri el, a konzolt nem; a felhasználó döntése (sam9x60, posta
+20261214-154539-b7e5): a SAM a fwupd közvetítője (D-005), MQTT-n az mbmc
+nevében, és a J9-en `FWU`-sorokkal frissíti. A konzolos frissítés is
+maradjon (SAM nélküli panelen, teszteléskor). A fwupd-ben a két mód kizárta
+egymást: a sima soros módban (a fwupd olvassa a vonalat, mint a WAN-
+kártyán) nincs `FWU` CLI-parancs, a `fwupdSERIAL_CLI`-nél nincs vonalolvasás.
+
+**Döntés:** Új opció, `fwupdSERIAL_CLI_CMD`: sima soros mód (a fwupd a
+`Read` portról olvas), és mellette a mysc-port `FWU` CLI-parancsa is. A
+szállítás megjegyzi az utolsó feldolgozott sor forrását; az
+`eFwupdSerialSrc()` lekérdezi. A projekt `Send` / `TxDone` portja ez
+szerint választ utat (az mbmc-ben: J9-keret vagy konzol TX FIFO). Egyszerre
+egy gazda frissít.
+
+**Indoklás és elvetett lehetőségek:**
+- A forrást a fwupd jegyzi meg, nem a projekt: az `FWU` CLI-parancs a
+  fwupd mysc-portjában van, a projekt nem látja, mikor jön onnan sor.
+- Elvetve: a forrás a `eFwupdSerialPortSend()` paramétere. A port felülete
+  minden soros projektben (WAN-kártya, mbmc) változott volna; a lekérdező
+  nem töri.
+- Elvetve: a `fwupdSERIAL_CLI` jelentésének bővítése (olvasson is). A
+  konzollal közös vonalon a fwupd nem olvashat a vonalról (elvenné a
+  konzol bájtjait); a régi jelentés marad, az új mód új név.
+- Elvetve: a J9-es út a `eFwupdSerialLine()`-on át (a sorok kívülről). A
+  J9 a sima soros mód (mint a WAN-kártya a közvetítő mögött): a fwupd
+  olvassa a kicsomagolt bájtokat, és ugyanaz a kipróbált út marad.
+- A felhasználó jóváhagyta (2026-12-14); az mbmc-vel egyeztetve (posta
+  20261214-155848-49a3).
+
+**Következmények:** Az mbmc `Send` / `TxDone`-ja két utat kezel. Ha egyszerre
+két gazda küld, a válaszok rossz úton mehetnek ki (a gazdák ismételnek,
+rossz kép nem kerülhet be). Ha egy eszköznek kettőnél több útja lesz, az
+`E_FWUPD_SERIAL_SRC_T` bővül, vagy a forrást a hívó adja meg.
